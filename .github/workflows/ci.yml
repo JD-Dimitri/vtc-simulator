@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  socle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      frontend: ${{ steps.modules.outputs.frontend }}
+      backend: ${{ steps.modules.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Contrôler le socle
+        run: bash scripts/verifier-socle.sh
+      - name: Détecter les modules présents
+        id: modules
+        run: |
+          [ -f frontend/package.json ] && f=true || f=false
+          [ -f backend/composer.json ] && b=true || b=false
+          echo "frontend=$f" >> "$GITHUB_OUTPUT"
+          echo "backend=$b" >> "$GITHUB_OUTPUT"
+
+  frontend:
+    needs: socle
+    if: needs.socle.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  backend:
+    needs: socle
+    if: needs.socle.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer audit
+      - run: vendor/bin/phpunit
