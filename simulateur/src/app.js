@@ -29,6 +29,10 @@ async function offerFile(filename,data){
 }
 function modal(html){ $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box">${html}</div></div>`; }
 function closeModal(){ $('#modal').innerHTML=''; }
+/* Fenêtres dans la page : celles du navigateur sont bloquées dans certains aperçus de téléphone. */
+function confirmer(titre,texte,oui,cb,non){ modal(`<h3>${titre}</h3><p>${texte}</p><div class="row"><button id="mOui">${oui}</button><button class="sec" id="mNon">Annuler</button></div>`); $('#mOui').onclick=()=>{ closeModal(); cb(); }; $('#mNon').onclick=()=>{ closeModal(); non&&non(); }; const f=$('#modal .modal'); f.onclick=e=>{ if(e.target===f) $('#mNon').click(); }; $('#mOui').focus(); }
+function informer(titre,texte){ modal(`<h3>${titre}</h3><p>${texte}</p><button onclick="closeModal()">D’accord</button>`); }
+window.CONFIRMER=confirmer;
 
 /* ---------------- Contenus complémentaires ---------------- */
 COURS.CALC={titre:'Calculs de l’activité VTC',chapitres:[
@@ -80,13 +84,16 @@ function renderGauge(){
 /* ---------------- Routeur ---------------- */
 const VIEWS={};
 function go(v){ if(location.hash==='#'+v) route(); else location.hash=v; }
+const ESPACE={fiche:'formation',parcours:'formation',cartes:'formation',revisions:'formation',panneaux:'formation',calculs:'formation',theorique:'examens',pratique:'examens',carte:'outils',chauffeur:'outils',gestion:'outils',conduite:'outils',limites:'accueil'};
+const SOUS={examens:[['theorique','Théorique'],['pratique','Pratique d’admission']],outils:[['carte','Carte pro'],['chauffeur','Courses'],['gestion','Gestion'],['conduite','Conduite']]};
+function sousMenu(tv,v){ const n=$('#sous'), L=SOUS[tv]; n.hidden=!L; n.innerHTML=L?L.map(([k,t])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${t}</a>`).join(''):''; }
 function route(){
   if(window.Drive && Drive.isRunning()) return;
   stopExamTimer();
   const h=(location.hash||'#accueil').slice(1); const [v,arg]=h.split('-');
-  const tv={fiche:'formation',parcours:'formation',cartes:'formation',revisions:'formation',limites:'accueil'}[v]||v; if(typeof arreterP==='function') arreterP();
+  const tv=ESPACE[v]||v; if(typeof arreterP==='function') arreterP();
   $$('#tabs a').forEach(a=>a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); $('#tabs').classList.remove('open'); $('.back').hidden=v==='accueil'; document.title=($('#tabs a[aria-current]')||{textContent:'VTC'}).textContent+' · VTC SIMULATOR';
-  const fn=VIEWS[v]||VIEWS.accueil; $('#app').innerHTML=''; fn(arg); window.scrollTo(0,0); renderGauge();
+  const fn=VIEWS[v]||VIEWS.accueil; $('#app').innerHTML=''; fn(arg); sousMenu(tv,v); window.scrollTo(0,0); renderGauge();
 }
 window.addEventListener('hashchange',route);
 
@@ -108,7 +115,7 @@ VIEWS.accueil=function(){
   </div>
   <p class="small muted" style="margin-top:14px">Contenus établis d’après l’arrêté du 6 avril 2017 modifié et le règlement d’examen de CMA France ; durées et coefficients à revérifier avant l’examen. Questions créées pour l’entraînement, non officielles. Ce simulateur est un outil d’entraînement : il ne remplace ni la formation en centre agréé ni les textes officiels.</p>
   <p class="small"><a href="#limites">Sources et limites de la simulation</a></p>
-  <div class="row"><button class="sec sm" onclick="if(confirm('Effacer toute la progression ?')){S=DEFAULT_STATE();save();route();}">Réinitialiser la progression</button><button class="sec sm" onclick="unlockAll()">Mode formateur : tout déverrouiller</button></div>`;
+  <div class="row"><button class="sec sm" onclick="confirmer('Effacer toute la progression ?','Fiches, notes, scores et gestion seront perdus. Exportez une sauvegarde avant si vous voulez les garder.','Tout effacer',()=>{S=DEFAULT_STATE();save();route();})">Réinitialiser la progression</button><button class="sec sm" onclick="unlockAll()">Mode formateur : tout déverrouiller</button></div>`;
   $('#nom').oninput=e=>{S.nom=e.target.value; save();};
 };
 function card(t,d,v,to,btn,dis){ return `<div class="card"><h3>${t}</h3><p class="small muted">${d}</p>${v!=null?`<div class="pbar"><i style="width:${Math.round(v*100)}%;background:${v>=1?'var(--ok)':'var(--cy)'}"></i></div><p class="small muted">${Math.round(v*100)} %</p>`:''}<button ${dis?'disabled':''} onclick="go('${to}')">${btn}</button></div>`; }
@@ -117,19 +124,18 @@ function unlockAll(){ if(!S.admiss) S.admiss={date:Date.now(),formateur:true,ten
 /* ---------------- Formation ---------------- */
 VIEWS.formation=function(arg){
   if(arg) return moduleView(arg);
-  $('#app').innerHTML=`<h1>Cours</h1><p class="lead">Avancez étape par étape. Cochez « Compris » quand vous sauriez l’expliquer à quelqu’un : c’est vous qui décidez, un bon score ne coche rien à votre place.</p><div class="card" style="margin-bottom:14px"><b>Compréhension déclarée, tous cours réunis : ${comprisGlobal().a} étapes sur ${comprisGlobal().b}</b><div class="pbar"><i style="width:${comprisGlobal().v*100}%"></i></div></div>
-  ${blocParcours()}<h2>Préparer chaque épreuve</h2><p class="muted">Cours courts et quiz au format de l’examen, à travailler après les fiches.</p>
-  <div class="grid">${FORM_MODULES.map(m=>{ const c=COURS[m]; const p=modProgress(m); const ep=EPS.find(e=>e.id===m);
-    return `<div class="card click" onclick="go('formation-${m}')"><h3>${esc(c.titre)}</h3><p class="small muted">${ep?`Épreuve ${m} · ${ep.duree} min · coef. ${ep.coef} · éliminatoire &lt; ${ep.elim}/20`:m==='CODE'?'Panneaux et règles de circulation':m==='CALC'?'Formules et exercices chiffrés':'Déroulement et grille de notation'}</p><div class="pbar"><i style="width:${Math.round(p*100)}%;background:${p>=1?'var(--ok)':'var(--cy)'}"></i></div>${indic(m)}</div>`; }).join('')}</div>`;
+  $('#app').innerHTML=`<h1>La formation VTC et ses modules</h1><p class="lead">Avancez étape par étape. Cochez « Compris » quand vous sauriez l’expliquer à quelqu’un : c’est vous qui décidez, un bon score ne coche rien à votre place.</p><div class="card" style="margin-bottom:14px"><b>Compréhension déclarée, tous cours réunis : ${comprisGlobal().a} étapes sur ${comprisGlobal().b}</b><div class="pbar"><i style="width:${comprisGlobal().v*100}%"></i></div></div>
+  ${blocParcours()}`;
   brancherRecherche();
 };
+const carteModule=m=>{ const c=COURS[m], p=modProgress(m), ep=EPS.find(e=>e.id===m); return `<div class="card click" onclick="go('formation-${m}')"><h3><a href="#formation-${m}">${esc(c.titre)}</a></h3><p class="small muted">${ep?`Épreuve ${m} · ${ep.duree} min · coef. ${ep.coef} · éliminatoire &lt; ${ep.elim}/20`:m==='CODE'?'Panneaux et règles de circulation':m==='CALC'?'Rattaché au module B : formules et exercices chiffrés':'Déroulement et grille de notation'}</p><div class="pbar"><i style="width:${Math.round(p*100)}%;background:${p>=1?'var(--ok)':'var(--cy)'}"></i></div>${indic(m)}</div>`; };
 function moduleView(m){
   const c=COURS[m]; if(!c) return go('formation');
   const rd=S.read[m]||{};
-  $('#app').innerHTML=`<p><a href="#formation">← Cours</a></p><h1>${esc(c.titre)}</h1><div class="card" id="jm" style="margin-bottom:14px"></div>
+  $('#app').innerHTML=`<p><a href="#formation">← La formation</a></p><h1>${esc(c.titre)}</h1><div class="card" id="jm" style="margin-bottom:14px"></div>
   ${c.chapitres.map((ch,i)=>`<details class="lesson" data-et="${i}"><summary><span><small>Étape ${i+1}</small>${esc(ch.t)}</span><span class="tag ${rd[i]?'ok':''}">${rd[i]?'Compris':((S.vu||{})[m]||{})[i]?'Parcouru':'À découvrir'}</span></summary><div class="body">${ch.h}<p><label class="row small"><input type="checkbox" data-ch="${i}" ${rd[i]?'checked':''}> <b>Compris</b> : je saurais l’expliquer</label></p></div></details>`).join('')}
   ${m==='CODE'?`<div class="row"><button onclick="go('panneaux')">Tests de panneaux</button><button class="sec" onclick="go('panneaux-situations')">Situations de conduite</button><button class="sec" onclick="startFree({signTrack:true})">Rouler sur le parcours de tous les panneaux</button></div>`:''}
-  ${m==='CALC'?`<div class="row"><button onclick="go('calculs')">Ouvrir les calculateurs</button></div>`:''}
+  ${m==='CALC'||m==='B'?`<section class="card" style="margin-top:16px"><h3>Calculs de l’activité VTC</h3><p class="muted">Les mêmes ateliers servent dans les fiches de gestion et dans la gestion de votre activité.</p><div class="subtabs">${Object.entries(ATELIERS.labs).map(([k,t])=>`<button onclick="go('calculs-${k}')">${t}</button>`).join('')}</div><div class="row"><button onclick="go('${m==='B'?'formation-CALC':'calculs'}')">${m==='B'?'Exercices chiffrés notés':'Tous les calculateurs'}</button>${m==='CALC'?'<button class="sec" onclick="go(\'formation-B\')">Module B, Gestion</button>':''}</div></section>`:''}
   <h2>Quiz d’entraînement</h2><div id="quiz"></div>`;
   const jm=()=>{ $('#jm').innerHTML='<b>Compréhension du chapitre</b><div class="pbar"><i style="width:'+modProgress(m)*100+'%"></i></div>'+indic(m); }; jm();
   $$('#app details[data-et]').forEach(d=>d.ontoggle=()=>{ if(!d.open) return; const i=d.dataset.et; S.vu=S.vu||{}; S.vu[m]=S.vu[m]||{}; if(!S.vu[m][i]){ S.vu[m][i]=1; save(); jm(); const t=d.querySelector('.tag'); if(!t.classList.contains('ok')) t.textContent='Parcouru'; } });
@@ -219,76 +225,11 @@ const CALCS=[
 const HYP={tva:'Une seule opération. 10 % : transport de voyageurs.',prix:'Une course, montants TTC. Ce qui reste après commission n’est pas un revenu : il faut encore payer TVA, carburant, charges et cotisations.',crk:'Période : un an, montants HT. Kilomètres en charge et à vide réunis.',micro:'Période au choix, la même partout. Avant impôt sur le revenu si le versement libératoire est à 0.',conso:'Un trajet, à consommation constante.',arret:'Formules du Code, sol plat, pneus en bon état. Ordre de grandeur.',renta:'Une journée, encaissements TTC. C’est de la trésorerie, pas un bénéfice.',exces:'Barème des radars, contrôle isolé, sans récidive.'};
 VIEWS.calculs=function(arg){
   const at=ATELIERS.labs[arg]?arg:'marge';
-  $('#app').innerHTML=`<h1>Calculs</h1><p class="lead">Changez une valeur, prévoyez le résultat, puis vérifiez la formule et les unités.</p><p class="note">Toutes les valeurs proposées sont fictives. Remplacez-les par les vôtres, et gardez la même période partout.</p><h2>Ateliers du parcours</h2><div class="subtabs">${Object.entries(ATELIERS.labs).map(([k,t])=>`<button class="${k===at?'on':''}" onclick="go('calculs-${k}')">${t}</button>`).join('')}</div><div class="card">${ATELIERS.html(at)}</div><h2>Calculateurs rapides</h2><p class="muted">Exercices notés : <a href="#formation-CALC">Cours, Calculs</a>.</p><div class="grid" id="cg" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>`;
+  $('#app').innerHTML=`<p><a href="#formation-B">← Module B, Gestion</a> · <a href="#gestion">Gestion de mon activité</a></p><h1>Calculs de l’activité VTC</h1><p class="lead">Changez une valeur, prévoyez le résultat, puis vérifiez la formule et les unités.</p><p class="note">Toutes les valeurs proposées sont fictives. Remplacez-les par les vôtres, et gardez la même période partout.</p><h2>Ateliers du parcours</h2><div class="subtabs">${Object.entries(ATELIERS.labs).map(([k,t])=>`<button class="${k===at?'on':''}" onclick="go('calculs-${k}')">${t}</button>`).join('')}</div><div class="card">${ATELIERS.html(at)}</div><h2>Calculateurs rapides</h2><p class="muted">Exercices notés : <a href="#formation-CALC">Cours, Calculs</a>.</p><div class="grid" id="cg" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>`;
   $('#cg').innerHTML=CALCS.map(c=>`<div class="card" id="c_${c.id}"><h3>${c.t}</h3><p class="small muted">${HYP[c.id]||''}</p><div class="calcx">${c.in.map(([k,l,v])=>`<div><label>${l}</label><input type="text" inputmode="decimal" data-k="${k}" value="${String(v).replace('.',',')}"></div>`).join('')}</div><div class="res"></div></div>`).join('');
   CALCS.forEach(c=>{ const el=$('#c_'+c.id); const upd=()=>{ const v={}; el.querySelectorAll('input').forEach(i=>v[i.dataset.k]=parseFloat(i.value.replace(',','.'))||0); el.querySelector('.res').innerHTML=c.f(v); }; el.querySelectorAll('input').forEach(i=>i.oninput=upd); upd(); });
   ATELIERS.brancher(at);
 };
-
-/* ---------------- Examen théorique ---------------- */
-let EX=null, exTimer=null;
-function stopExamTimer(){ if(exTimer){ clearInterval(exTimer); exTimer=null; } }
-VIEWS.theorique=function(arg){
-  if(arg==='bilan') return bilanView();
-  const last=S.theo[S.theo.length-1];
-  $('#app').innerHTML=`<h1>Examen théorique d’admissibilité</h1>
-  <div class="card"><p>Sept épreuves écrites, enchaînées comme le jour de l’examen. Chaque épreuve est chronométrée ; à la fin du temps, la copie est ramassée automatiquement. Les QCM peuvent avoir <b>une ou plusieurs</b> bonnes réponses : seule une réponse complète et exacte rapporte les points.</p>
-  <div class="tblwrap"><table class="tbl"><tr><th>Épreuve</th><th>Composition</th><th>Durée</th><th>Coef.</th><th>Éliminatoire</th></tr>${EPS.map(e=>`<tr><td><b>${e.id}</b> — ${esc(e.nom)}</td><td>${e.nQCM} QCM${e.nQRC?' + '+e.nQRC+' QRC':''}</td><td>${e.duree} min</td><td>${e.coef}</td><td>&lt; ${e.elim}/20</td></tr>`).join('')}</table></div>
-  <p class="small muted">Admissible si la moyenne pondérée est d’au moins 10/20 (total des coefficients : 17) sans aucune note éliminatoire.</p>
-  <div class="row"><label class="row small"><input type="checkbox" id="fast"> Mode entraînement : durées divisées par 3</label></div>
-  <div class="row" style="margin-top:10px"><button onclick="startExam(document.getElementById('fast').checked)">Commencer l’examen (≈ 3 h 50)</button>
-  <select id="one" style="max-width:260px"><option value="">— ou une seule épreuve —</option>${EPS.map(e=>`<option value="${e.id}">Épreuve ${e.id} seule</option>`).join('')}</select><button class="sec" onclick="const v=document.getElementById('one').value; if(v) startExam(document.getElementById('fast').checked,v)">Lancer</button></div></div>
-  ${S.theo.length?`<h2>Historique</h2><div class="tblwrap"><table class="tbl"><tr><th>Date</th><th>Moyenne</th><th>Résultat</th></tr>${S.theo.slice().reverse().map((x,i)=>`<tr><td>${new Date(x.date).toLocaleString('fr-FR')}</td><td>${x.partiel?'Épreuve '+x.partiel+' : '+num(x.notes[x.partiel],2)+'/20':num(x.moyenne,2)+'/20'}</td><td>${x.partiel?'Entraînement':x.admissible?'<span class="tag ok">Admissible</span>':'<span class="tag ko">Non admissible</span>'}</td></tr>`).join('')}</table></div>${last&&!last.partiel?`<button class="sec" onclick="go('theorique-bilan')">Voir le dernier bilan détaillé</button>`:''}`:''}`;
-};
-function startExam(fast,only){
-  const eps=(only?EPS.filter(e=>e.id===only):EPS).map(e=>{
-    let qs;
-    if(e.id==='D'){ const t=pick(QB.D); qs=[{t:'text',titre:t.titre,texte:t.texte}].concat(t.qs.map(q=>Object.assign({},q))); }
-    else { const b=QB[e.id]; qs=shuffle(b.filter(q=>q.t==='q')).slice(0,e.nQCM).concat(shuffle(b.filter(q=>q.t==='r')).slice(0,e.nQRC)).map(q=>Object.assign({},q)); }
-    return {e,qs,time:e.duree*60/(fast?3:1),answers:{},override:{}};
-  });
-  EX={eps,cur:0,fast,only,start:Date.now()};
-  renderEpreuve();
-}
-function renderEpreuve(){
-  stopExamTimer();
-  const ep=EX.eps[EX.cur], e=ep.e;
-  let k=0; ep.qs.forEach(q=>{ if(q.t!=='text'){ k++; q.num=k; } });
-  $('#app').innerHTML=`<div class="exbar"><div><b>Épreuve ${e.id}</b> <span class="muted small">(${EX.cur+1}/${EX.eps.length}) ${esc(e.nom)}</span></div><div class="timer" id="tm"></div><div style="margin-left:auto" class="row"><button class="ok" id="rendre">Rendre la copie</button></div></div>
-  <p class="small muted">Barème : QCM ${e.ptQCM} pt${e.ptQCM>1?'s':''}${e.nQRC?' · QRC '+e.ptQRC+' pts':''} · note sur 20 · éliminatoire &lt; ${e.elim}/20</p>
-  <div id="eq">${ep.qs.map((q,i)=>qHTML(q,i,'ex')).join('')}</div><button class="ok" id="rendre2">Rendre la copie de l’épreuve ${e.id}</button>`;
-  drawSignCanvases($('#eq')); bindOptToggles($('#eq'));
-  const submit=()=>{ collect(); stopExamTimer(); EX.cur++; if(EX.cur<EX.eps.length){ modal(`<h3>Épreuve ${e.id} terminée</h3><p>Copie ramassée. Prochaine épreuve : <b>${EX.eps[EX.cur].e.id} — ${esc(EX.eps[EX.cur].e.nom)}</b> (${Math.round(EX.eps[EX.cur].time/60)} min).</p><button onclick="closeModal();renderEpreuve()">Commencer</button>`); } else finishExam(); };
-  $('#rendre').onclick=()=>{ if(confirm('Rendre la copie de cette épreuve ?')) submit(); }; $('#rendre2').onclick=$('#rendre').onclick;
-  const tick=()=>{ ep.time--; const m=Math.floor(Math.max(0,ep.time)/60), s=Math.max(0,ep.time)%60|0; const el=$('#tm'); if(!el) return stopExamTimer(); el.textContent=`⏱ ${m}:${s<10?'0':''}${s}`; el.classList.toggle('low',ep.time<120); if(ep.time<=0){ submit(); } };
-  tick(); exTimer=setInterval(tick,1000);
-  function collect(){ ep.qs.forEach((q,i)=>{ if(q.t==='text') return; const el=$(`#eq .q[data-i="${i}"]`); if(!el) return; ep.answers[i]=gradeQ(q,el); if(q.t==='q') ep.answers[i].sel=[...el.querySelectorAll('input:checked')].map(x=>+x.value); }); }
-}
-function noteOf(ep){ const e=ep.e; let n=0; ep.qs.forEach((q,i)=>{ if(q.t==='text') return; const a=ep.answers[i]; const ok=ep.override[i]!=null?ep.override[i]:(a&&a.ok); if(ok) n+= q.t==='q'?e.ptQCM:e.ptQRC; }); return Math.min(20,n); }
-function computeResult(){
-  const notes={}; let sum=0,coef=0,elim=[];
-  EX.eps.forEach(ep=>{ const n=noteOf(ep); notes[ep.e.id]=n; sum+=n*ep.e.coef; coef+=ep.e.coef; if(n<ep.e.elim) elim.push(ep.e.id); });
-  const moy=Math.round(sum/coef*100)/100;
-  return {notes,moyenne:moy,elim,admissible:!EX.only && moy>=10 && !elim.length};
-}
-function finishExam(){
-  const r=computeResult();
-  S.theo.push({date:Date.now(),notes:r.notes,moyenne:r.moyenne,elim:r.elim,admissible:r.admissible,partiel:EX.only||null});
-  if(r.admissible && !S.admiss){ S.admiss={date:Date.now(),tentatives:0}; }
-  save(); go('theorique-bilan');
-}
-function bilanView(){
-  if(!EX){ $('#app').innerHTML=`<p>Aucun examen en mémoire pour ce bilan détaillé. <a href="#theorique">Retour</a></p>`; return; }
-  const r=computeResult();
-  $('#app').innerHTML=`<h1>Bilan ${EX.only?'de l’épreuve '+EX.only:'de l’examen d’admissibilité'}</h1>
-  ${EX.only?'':`<div class="verdict ${r.admissible?'ok':'ko'}"><div class="big">${r.admissible?'ADMISSIBLE':'NON ADMISSIBLE'}</div><div>Moyenne pondérée : <b>${num(r.moyenne,2)}/20</b>${r.elim.length?' · Note(s) éliminatoire(s) : épreuve(s) '+r.elim.join(', '):''}</div>${r.admissible?'<p>Vous pouvez vous présenter à l’épreuve pratique d’admission (3 tentatives dans un délai d’un an).</p><button onclick="go(\'pratique\')">Aller à l’examen pratique</button>':'<p>Revoyez les modules concernés puis représentez-vous.</p><button onclick="go(\'formation\')">Retour à la formation</button>'}</div>`}
-  <div class="tblwrap"><table class="tbl"><tr><th>Épreuve</th><th>Note /20</th><th>Coef.</th><th>Points</th><th>Statut</th></tr>${EX.eps.map(ep=>{ const n=r.notes[ep.e.id]; return `<tr><td><b>${ep.e.id}</b> — ${esc(ep.e.nom)}</td><td>${num(n,2)}</td><td>${ep.e.coef}</td><td>${num(n*ep.e.coef,2)}</td><td>${n<ep.e.elim?'<span class="tag ko">Éliminatoire</span>':n>=10?'<span class="tag ok">Validée</span>':'<span class="tag warn">Insuffisante</span>'}</td></tr>`; }).join('')}
-  ${EX.only?'':`<tr><th colspan="3">Total</th><th>${num(Object.keys(r.notes).reduce((s,k)=>s+r.notes[k]*EPS.find(e=>e.id===k).coef,0),2)} / 340</th><th>${num(r.moyenne,2)}/20</th></tr>`}</table></div>
-  <h2>Correction détaillée</h2><p class="small muted">Les réponses courtes (QRC) sont corrigées par mots-clés. Si votre réponse est juste mais formulée autrement, cochez « compter juste » : la note est recalculée.</p>
-  ${EX.eps.map((ep,ei)=>`<details class="lesson"><summary><span>Épreuve ${ep.e.id} — ${num(r.notes[ep.e.id],2)}/20</span></summary><div class="body">${ep.qs.map((q,i)=>{ if(q.t==='text') return ''; const a=ep.answers[i]||{}; const ok=ep.override[i]!=null?ep.override[i]:a.ok;
-    return `<div class="q"><div class="qt">${q.num}. ${esc(q.q)} <span class="tag ${ok?'ok':'ko'}">${ok?'Juste':'Faux'}</span></div>${q.t==='q'?q.o.map((o,j)=>`<div class="opt ${q.a.includes(j)?'good':(a.sel||[]).includes(j)?'bad':''}">${(a.sel||[]).includes(j)?'☑':'☐'} ${esc(o)}</div>`).join(''):`<p class="small">Votre réponse : <i>${esc(a.given||'(vide)')}</i><br>Réponse attendue : <b>${esc(q.r)}</b></p><label class="row small"><input type="checkbox" data-ov="${ei}:${i}" ${ep.override[i]?'checked':''}> Compter juste</label>`}${q.ex?`<p class="small muted">${esc(q.ex)}</p>`:''}</div>`; }).join('')}</div></details>`).join('')}`;
-  $$('#app input[data-ov]').forEach(cb=>cb.onchange=()=>{ const [ei,i]=cb.dataset.ov.split(':').map(Number); EX.eps[ei].override[i]=cb.checked?true:null; const r2_=computeResult(); const last=S.theo[S.theo.length-1]; if(last){ Object.assign(last,{notes:r2_.notes,moyenne:r2_.moyenne,elim:r2_.elim,admissible:r2_.admissible}); if(r2_.admissible&&!S.admiss) S.admiss={date:Date.now(),tentatives:0}; save(); } bilanView(); });
-}
 
 /* ---------------- Examen pratique ---------------- */
 let PR=null;
@@ -395,8 +336,8 @@ VIEWS.carte=function(){
   </div><button style="margin-top:10px" onclick="saveEnt()">Enregistrer</button></div>
   ${CARTE_STEPS.every(x=>S.carte[x.id])?'<div class="verdict ok"><div class="big">Carte professionnelle obtenue 🎉</div><p>Votre activité peut démarrer.</p><button onclick="go(\'chauffeur\')">Prendre le volant</button></div>':''}`;
 };
-function carteAns(id,k){ const s=CARTE_STEPS.find(x=>x.id===id); if(k===s.a){ S.carte[id]=true; save(); route(); } else alert('Ce n’est pas la bonne réponse. Relisez l’explication.'); }
-function saveEnt(){ Object.assign(S.ent,{raison:$('#e_r').value,statut:$('#e_s').value,siren:$('#e_n').value,registre:$('#e_g').value,adresse:$('#e_a').value,immat:$('#e_i').value,franchise:$('#e_f').value==='1'}); save(); alert('Entreprise enregistrée.'); }
+function carteAns(id,k){ const s=CARTE_STEPS.find(x=>x.id===id); if(k===s.a){ S.carte[id]=true; save(); route(); } else informer('Ce n’est pas la bonne réponse','Relisez l’explication au-dessus de la question, puis réessayez.'); }
+function saveEnt(){ Object.assign(S.ent,{raison:$('#e_r').value,statut:$('#e_s').value,siren:$('#e_n').value,registre:$('#e_g').value,adresse:$('#e_a').value,immat:$('#e_i').value,franchise:$('#e_f').value==='1'}); save(); informer('Entreprise enregistrée','Vos notes et vos factures utiliseront ces informations.'); }
 
 /* ---------------- Mode chauffeur ---------------- */
 const RIDES=[
@@ -506,7 +447,7 @@ VIEWS.gestion=function(arg){
   if(arg) GTAB=arg;
   $('#app').innerHTML=`<h1>Plateforme de gestion de l’activité</h1>
   <p class="muted small">${esc(S.ent.raison||'Mon entreprise VTC')} · ${S.ent.statut==='micro'?'Micro-entreprise':S.ent.statut.toUpperCase()} · SIREN ${esc(S.ent.siren||'—')} · ${S.ent.franchise?'Franchise en base de TVA':'TVA 10 % sur les courses'}</p>
-  <div class="subtabs">${[['dash','Tableau de bord'],['recettes','Livre des recettes'],['charges','Charges'],['courses','Courses'],['notes','Notes / factures'],['params','Paramètres'],['export','Exporter / importer']].map(([k,l])=>`<button class="${GTAB===k?'on':''}" onclick="GTAB='${k}';route()">${l}</button>`).join('')}</div><div id="gt"></div>`;
+  <div class="subtabs">${[['dash','Tableau de bord'],['recettes','Livre des recettes'],['charges','Charges'],['courses','Courses'],['notes','Notes / factures'],['params','Paramètres'],['export','Exporter / importer']].map(([k,l])=>`<button class="${GTAB===k?'on':''}" onclick="GTAB='${k}';route()">${l}</button>`).join('')}<button onclick="go('calculs')">Calculateurs</button></div><div id="gt"></div>`;
   ({dash:gDash,recettes:gRec,charges:gCh,courses:gCourses,notes:gNotes,params:gParams,export:gExport})[GTAB]();
 };
 function gDash(){
@@ -537,7 +478,7 @@ function edTable(list,cols,kind){
 }
 function bindEd(list,cols,rerender){
   $$('#gt [data-k]').forEach(inp=>{ inp.onchange=()=>{ const r=list[+inp.dataset.i], c=cols.find(x=>x.k===inp.dataset.k); r[c.k]=c.bool?inp.checked:c.num?(parseFloat(inp.value.replace(',','.'))||0):inp.value; save(); rerender(); }; });
-  $$('#gt [data-del]').forEach(b=>b.onclick=()=>{ if(confirm('Supprimer cette ligne ?')){ list.splice(+b.dataset.del,1); save(); rerender(); } });
+  $$('#gt [data-del]').forEach(b=>b.onclick=()=>{ confirmer('Supprimer cette ligne ?','Elle disparaît aussi du tableau de bord.','Supprimer',()=>{ list.splice(+b.dataset.del,1); save(); rerender(); }); });
 }
 const REC_COLS=[{k:'date',l:'Date'},{k:'libelle',l:'Libellé'},{k:'mode',l:'Encaissement',opts:['Plateforme','CB (client direct)','Espèces','Virement','Chèque']},{k:'ttc',l:'Montant TTC',num:1},{k:'taux',l:'TVA %',num:1},{l:'HT',calc:r=>eur(ht(r))},{l:'TVA',calc:r=>eur(r.ttc-ht(r))}];
 function gRec(){ const t=S.recettes.reduce((s,r)=>s+(+r.ttc||0),0);
@@ -561,7 +502,7 @@ function invoiceHTML(r,n){
   <p><b>Total TTC : ${eur(r.ttc)}</b> · Réglé par : ${esc(r.mode)}</p>${r.taux?'':'<p>TVA non applicable, art. 293 B du CGI</p>'}<p style="font-size:11px;color:#555">Note établie conformément aux règles de délivrance des notes pour les prestations de service.</p></div>`;
 }
 function showInvoice(id){
-  const i=S.recettes.findIndex(r=>r.id===id); const r=S.recettes[i]; if(!r) return alert('Recette introuvable.');
+  const i=S.recettes.findIndex(r=>r.id===id); const r=S.recettes[i]; if(!r) return informer('Recette introuvable','Elle a peut-être été supprimée du livre des recettes.');
   const n=new Date().getFullYear()+'-'+String(i+1).padStart(4,'0'); const inner=invoiceHTML(r,n);
   modal(`${inner}<div class="row" style="margin-top:10px"><button id="invdl">Télécharger (HTML)</button><button class="sec" onclick="closeModal()">Fermer</button></div>`);
   $('#invdl').onclick=()=>offerFile('note-'+n+'.html',`<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Note ${n}</title><style>body{font-family:Arial;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px}</style>${inner}</html>`);
@@ -580,7 +521,7 @@ function gExport(){
   <div class="card"><h3>Rapport de gestion (HTML)</h3><p class="small muted">Document complet : indicateurs, recettes et charges.</p><button onclick="exportReport()">Exporter</button></div>
   <div class="card"><h3>Sauvegarde complète (JSON)</h3><p class="small muted">Toute votre progression et votre activité.</p><button onclick="offerFile('vtc-simulateur-sauvegarde.json',JSON.stringify(S,null,1))">Exporter</button></div>
   <div class="card"><h3>Importer une sauvegarde</h3><p class="small muted">Sauvegarde de ce simulateur, ou progression exportée depuis le guide VTC.</p><input type="file" id="imp" accept=".json,application/json"></div></div>`;
-  $('#imp').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ try{ const j=JSON.parse(rd.result), n=importerGuide(j); if(n){ save(); alert('Progression du guide reprise : '+(n-1)+' fiche(s).'); return route(); } if(!j||typeof j!=='object'||!('quiz' in j)) throw 0; S=migrer(Object.assign(DEFAULT_STATE(),j)); save(); alert('Sauvegarde importée.'); route(); }catch(err){ alert('Fichier invalide.'); } }; rd.readAsText(f); };
+  $('#imp').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ try{ const j=JSON.parse(rd.result), n=importerGuide(j); if(n){ save(); route(); return informer('Progression du guide reprise',(n-1)+' fiche(s) mises à jour.'); } if(!j||typeof j!=='object'||!('quiz' in j)) throw 0; S=migrer(Object.assign(DEFAULT_STATE(),j)); save(); route(); informer('Sauvegarde importée','Votre progression est à jour.'); }catch(err){ informer('Fichier non reconnu','Choisissez une sauvegarde .json exportée depuis ce simulateur ou depuis le guide VTC.'); } }; rd.readAsText(f); };
 }
 function exportReport(){
   const k=kpi();
@@ -624,4 +565,4 @@ loadLocal(); migrer(S); repriseGuide(); route();
 const themeUi=c=>{ document.documentElement.dataset.ui=c?'clair':'sombre'; $$('.ui').forEach(b=>b.setAttribute('aria-checked',c)); try{localStorage.setItem('vtc-ui',c?'clair':'sombre')}catch(e){} };
 $$('.ui').forEach(b=>b.onclick=e=>{ e.stopPropagation(); themeUi(document.documentElement.dataset.ui!=='clair'); }); let u0='';try{u0=localStorage.getItem('vtc-ui')}catch(e){} themeUi(u0==='clair');
 $('.burger').onclick=e=>{ e.currentTarget.setAttribute('aria-expanded',$('#tabs').classList.toggle('open')); };
-$('.back').onclick=()=>{ const [v,a]=location.hash.slice(1).split('-'); go(v==='fiche'?'parcours-'+(fiche(a)||{group:'A'}).group:['parcours','cartes','revisions'].includes(v)?'formation':a?v:'accueil'); };
+$('.back').onclick=()=>{ const [v,a]=location.hash.slice(1).split('-'); go(v==='fiche'?'parcours-'+(fiche(a)||{group:'A'}).group:['parcours','cartes','revisions'].includes(v)?'formation':['panneaux'].includes(v)&&!a?'fiche-C1':v==='calculs'?'formation-B':a?v:ESPACE[v]&&ESPACE[v]!==v?ESPACE[v]:'accueil'); };

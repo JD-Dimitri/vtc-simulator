@@ -82,6 +82,9 @@ Un exemple cité dans une demande illustre une règle générale : l'appliquer �
 ## Monde 3D
 
 - Suivi des lots, des approximations et des décisions : `docs/FEUILLE_DE_ROUTE_3D.md`.
+- Une commande sans effet est signalée comme non fonctionnelle ; elle ne doit pas sembler utilisable.
+- Données d'élève : droits de `docs/COMPTES_ET_ACCES.md`, appliqués côté serveur, jamais par simple masquage.
+- Pas de `alert` ni de `confirm` du navigateur : ils sont bloqués dans certains aperçus de téléphone.
 - Position : une seule source, `simulateur/src/geo.js`. Aucun écran ne recalcule la sienne.
 - Annoncer comme réel seulement ce qui est documenté (route, tronçon, procédure, sanction, performance).
 - Pas de logo ni de copie d'un modèle de marque sans ressource 3D dont la licence le permet.

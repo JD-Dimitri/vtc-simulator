@@ -18,6 +18,11 @@ Mise à jour : 23/12/2026 (Europe/Paris)
   notes, révisions, recherche, cartes mémoire, reprise de la progression du guide autonome.
 - Sécurité routière : 124 panneaux dessinés, entraînement, 14 situations de conduite, examen blanc,
   révision des erreurs.
+- Cinq espaces : Entrée, La formation VTC et ses modules, Examens, Outils VTC numériques interactifs, Car History.
+  Les anciennes adresses et les identifiants de progression sont conservés.
+- Examen théorique : une épreuve avec note immédiate, ou les sept avec remise finale ; copie reprise après
+  fermeture, copie corrigée conservée.
+- Car History : 12 faits sourcés, le reste signalé « à compléter ».
 - Préparation des 7 épreuves, examen théorique, examen pratique, carte professionnelle.
 - Neuf ateliers de calcul et huit calculateurs.
 - Conduite 3D : course guidée, conduite libre, exposition des panneaux, examen, courses payées.
@@ -54,18 +59,19 @@ Mise à jour : 23/12/2026 (Europe/Paris)
 4. Fiches incomplètes : T3P 9 et 11, VTC 9, Route 7 et 8, régimes sociaux.
 5. Pictogrammes du tableau de bord à contrôler sur la norme ISO 2575.
 6. Durées et coefficients d'examen à vérifier sur l'arrêté du 6 avril 2017 en vigueur.
-7. API Symfony, comptes, base de données ; portage React ; hébergement.
+7. Comptes élève et administrateur (`docs/COMPTES_ET_ACCES.md`), API Symfony, base de données ; portage React ; hébergement.
 
 ## Décisions attendues
 
 - Images de panneaux : droits, ou abandon des images d'origine.
+- Modèle Porsche à choisir.
 - Modèles 3D de voitures de marque : ressources sous licence à fournir ou à choisir.
 - Architecture : garder l'application autonome ou la porter en React.
 - Licence du projet ; hébergement.
 
 ## Prochaine action concrète
 
-Lot 2 du monde 3D : vent, végétation, animaux et véhicules de service.
+Équipements interactifs de la berline (lot 3 bis) : contact, essuie-glaces, vitres, portes et verrouillage.
 
 ## Progression
 

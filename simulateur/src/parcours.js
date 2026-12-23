@@ -16,20 +16,28 @@ function etiquette(l){ const f=etatFiches(); return nbFiche('ok',l)===3?['ok','C
 function ligneFiche(l){ const e=etiquette(l), a=etatFiches().ans[l.id]; return `<a class="lf" href="#fiche-${l.id}"><small>${nomFiche(l)}</small><span>${esc(l.title)}<i>${a==null?'Exercice à faire':a===l.answer?'Exercice juste':'Exercice à reprendre'}</i></span><b class="tag ${e[0]}">${e[1]}</b></a>`; }
 function aRevoir(){ const f=etatFiches(); return FICHES.filter(l=>f.rev[l.id]||(f.ans[l.id]!=null&&f.ans[l.id]!==l.answer)); }
 
+/* Les modules gardent leurs identifiants : seule leur présentation est regroupée. */
+const MODULES=[
+ {t:'Réglementation',d:'Deux épreuves distinctes, à travailler ensemble : le transport de personnes en général, puis les règles propres au VTC.',g:['A','B'],m:['A','G']},
+ {t:'Gestion',d:'Comprendre, puis calculer. Les ateliers sont placés dans les fiches et dans le module B.',g:['D'],m:['B','CALC']},
+ {t:'Sécurité routière',d:'Les panneaux et leurs tests se trouvent dans Route 1, « Appliquer le Code de la route ».',g:['C'],m:['C','CODE']},
+ {t:'Relation client et langues',d:'Vendre, accueillir, s’exprimer en français et en anglais.',g:[],m:['F','D','E']},
+ {t:'Préparer la pratique',d:'Le déroulement et les critères avant de passer l’épreuve dans Examens.',g:[],m:['PRAT']}];
+const carteGroupe=g=>`<div class="card click" onclick="go('parcours-${g}')"><h3><a href="#parcours-${g}">Fiches ${GROUPES[g].n} : ${GROUPES[g].t}</a></h3><p class="small muted">${GROUPES[g].d}</p><p class="small"><b>${fichesDe(g).length} fiches</b></p>${indicFiches(fichesDe(g))}</div>`;
 function blocParcours(){
   const f=etatFiches(), d=fiche(f.last)||FICHES[0];
   return `<h2>Parcours VTC</h2><p class="muted">${FICHES.length} fiches reliées par une même histoire : Christophe Delmas, chauffeur fictif, et sa berline hybride. Chaque fiche se lit en trois étapes.</p>
   <div class="card"><div class="row" style="justify-content:space-between"><b>Compréhension du parcours</b><button onclick="go('fiche-${d.id}')">${f.last?'Reprendre':'Commencer'} : ${nomFiche(d)}</button></div>${indicFiches(FICHES)}</div>
-  <div class="grid gp">${Object.keys(GROUPES).map(g=>`<div class="card click" onclick="go('parcours-${g}')"><h3><a href="#parcours-${g}">${GROUPES[g].t}</a></h3><p class="small muted">${GROUPES[g].d}</p><p class="small"><b>${fichesDe(g).length} fiches</b></p>${indicFiches(fichesDe(g))}</div>`).join('')}</div>
   <div class="row outils"><button class="sec" onclick="go('calculs')">Ateliers de calcul</button><button class="sec" onclick="go('panneaux')">Tests de panneaux</button><button class="sec" onclick="go('cartes')">Cartes mémoire</button><button class="sec" onclick="go('revisions')">Mes révisions (${aRevoir().length+panErreurs().length})</button></div>
-  <div class="card"><label for="chf">Chercher une notion dans les fiches</label><input id="chf" type="search" placeholder="Exemple : amortissement, registre, constat" autocomplete="off"><div id="rchf" class="lfs" aria-live="polite"></div></div>`;
+  <div class="card"><label for="chf">Chercher une notion dans les fiches</label><input id="chf" type="search" placeholder="Exemple : amortissement, registre, constat" autocomplete="off"><div id="rchf" class="lfs" aria-live="polite"></div></div>
+  ${MODULES.map(M=>`<h2>${M.t}</h2><p class="muted">${M.d}</p><div class="grid">${M.g.map(carteGroupe).join('')}${M.m.map(carteModule).join('')}</div>`).join('')}`;
 }
 function brancherRecherche(){ const i=$('#chf'); if(!i) return; i.oninput=()=>{ const q=norm(i.value.trim()); if(q.length<2){ $('#rchf').innerHTML=''; return; } const L=FICHES.filter(l=>norm([l.title,l.idea,l.body,l.example,l.trap].join(' ')).includes(q)); $('#rchf').innerHTML=L.length?L.slice(0,12).map(ligneFiche).join(''):'<p class="muted small">Aucune fiche ne contient ce mot. Essayez un terme plus court.</p>'; }; }
 
 VIEWS.parcours=function(g){
   if(!GROUPES[g]) return go('formation'); const G=GROUPES[g], plan=(window.PRIVE&&PRIVE.plan||{})[g];
-  $('#app').innerHTML=`<p><a href="#formation">← Cours</a></p><h1>${G.t}</h1><p class="lead">${G.d}</p><div class="card">${indicFiches(fichesDe(g))}</div>
-  ${g==='C'?`<div class="card" style="margin-top:14px"><h3>Tests de panneaux</h3><p class="muted">Reconnaître le panneau, puis décider quoi faire au volant.</p>${indicPanneaux()}<div class="row" style="margin-top:12px"><button onclick="go('panneaux-entrainement')">S’entraîner</button><button class="sec" onclick="go('panneaux-situations')">Situations de conduite</button><button class="sec" onclick="go('panneaux-examen')">Examen blanc</button></div></div>`:''}
+  $('#app').innerHTML=`<p><a href="#formation">← La formation</a></p><h1>${G.t}</h1><p class="lead">${G.d}</p><div class="card">${indicFiches(fichesDe(g))}</div>
+  ${g==='C'?`<div class="card" style="margin-top:14px"><h3>Panneaux, dans Route 1</h3><p class="muted">Reconnaître le panneau, puis décider quoi faire au volant. <a href="#fiche-C1">Ouvrir la fiche Route 1</a></p>${indicPanneaux()}<div class="row" style="margin-top:12px"><button onclick="go('panneaux-entrainement')">S’entraîner</button><button class="sec" onclick="go('panneaux-situations')">Situations de conduite</button><button class="sec" onclick="go('panneaux-examen')">Examen blanc</button></div></div>`:''}
   <h2>Les fiches</h2><div class="lfs">${fichesDe(g).map(ligneFiche).join('')}</div>
   <div class="row outils">${G.ep.map(([m,t])=>`<button class="sec" onclick="go('formation-${m}')">${t}</button>`).join('')}</div>
   ${plan?`<details class="lesson"><summary><span>Sommaire du cours suivi</span></summary><div class="body"><ul>${plan.map(([t,ids])=>`<li>${esc(t)} : ${ids.map(i=>`<a href="#fiche-${i}">${nomFiche(fiche(i))}</a>`).join(', ')}</li>`).join('')}</ul></div></details>`:''}`;
@@ -48,6 +56,7 @@ VIEWS.fiche=function(id){
   <div class="card" id="jf" style="margin-bottom:14px"></div>
   ${corps.map((c,k)=>`<details class="lesson" data-et="${k}"><summary><span><small>Étape ${k+1} sur 3</small>${ETAPES_FICHE[k]}</span><span class="tag ${ok[k]?'ok':''}">${ok[k]?'Compris':vu[k]?'Parcouru':'À découvrir'}</span></summary><div class="body">${c}<p><label class="row small"><input type="checkbox" data-ok="${k}" ${ok[k]?'checked':''}> <b>Compris</b> : je saurais l’expliquer</label></p></div></details>`).join('')}
   <h2>Exercice</h2><form class="q" id="exo"><div class="qt">${esc(l.q)}</div>${l.options.map((o,k)=>`<label class="opt"><input type="radio" name="ex" value="${k}" ${f.ans[id]===k?'checked':''}> <span>${esc(o)}</span></label>`).join('')}<div class="row"><button type="submit">Vérifier ma réponse</button></div><div id="exr" aria-live="polite"></div></form>
+  ${id==='C1'?`<h2 id="pan">Panneaux</h2><div class="card"><p>Apprenez à les reconnaître, puis à décider au volant.</p>${indicPanneaux()}<div class="row outils" style="margin-bottom:0"><button type="button" onclick="go('panneaux-entrainement')">S’entraîner</button><button type="button" class="sec" onclick="go('panneaux-situations')">Situations de conduite</button><button type="button" class="sec" onclick="go('panneaux-examen')">Examen blanc</button><button type="button" class="sec" onclick="go('panneaux')">Catalogue des ${SIGNS.list.length} panneaux</button></div></div>`:''}
   <h2>Mes notes</h2><div class="card"><label for="nt">Avec mes mots, mon exemple, ma question</label><textarea id="nt" rows="4" maxlength="20000">${esc(f.notes[id]||'')}</textarea><p class="small"><label class="row"><input type="checkbox" id="rv" ${f.rev[id]?'checked':''}> Remettre cette fiche dans mes révisions</label></p></div>
   <div class="row pages"><button class="sec" ${i?'':'disabled'} onclick="go('fiche-${(FICHES[i-1]||l).id}')">← Précédente</button><button onclick="go('${FICHES[i+1]?'fiche-'+FICHES[i+1].id:'formation'}')">${FICHES[i+1]?'Suivante →':'Retour aux cours'}</button></div>`;
   const jauge=()=>{ $('#jf').innerHTML='<b>Compréhension de la fiche</b>'+indicFiches([l]); renderGauge(); }; jauge();
@@ -64,13 +73,13 @@ VIEWS.fiche=function(id){
 let carteN=0, carteVue=false;
 VIEWS.cartes=function(){
   const l=FICHES[carteN];
-  $('#app').innerHTML=`<p><a href="#formation">← Cours</a></p><h1>Cartes mémoire</h1><p class="lead">Répondez à voix haute avant de retourner la carte.</p><button class="memo" id="memo" aria-live="polite"><small>${nomFiche(l)} · carte ${carteN+1} sur ${FICHES.length}</small><strong>${esc(l.title)}</strong><span>${carteVue?esc(l.idea):'Quel est le principe essentiel ?'}</span></button>
+  $('#app').innerHTML=`<p><a href="#formation">← La formation</a></p><h1>Cartes mémoire</h1><p class="lead">Répondez à voix haute avant de retourner la carte.</p><button class="memo" id="memo" aria-live="polite"><small>${nomFiche(l)} · carte ${carteN+1} sur ${FICHES.length}</small><strong>${esc(l.title)}</strong><span>${carteVue?esc(l.idea):'Quel est le principe essentiel ?'}</span></button>
   <div class="row"><button class="sec" id="cp">← Précédente</button><button id="cr">${carteVue?'Masquer la réponse':'Retourner la carte'}</button><button class="sec" id="cs">Suivante →</button><a href="#fiche-${l.id}">Ouvrir la fiche</a></div>`;
   const va=(d,v)=>{ carteN=(carteN+d+FICHES.length)%FICHES.length; carteVue=v; VIEWS.cartes(); }; $('#cp').onclick=()=>va(-1,false); $('#cs').onclick=()=>va(1,false); $('#cr').onclick=$('#memo').onclick=()=>va(0,!carteVue);
 };
 VIEWS.revisions=function(){
   const L=aRevoir(), P=panErreurs();
-  $('#app').innerHTML=`<p><a href="#formation">← Cours</a></p><h1>Mes révisions</h1><p class="lead">Les exercices à reprendre et les fiches que vous avez mises de côté.</p><h2>Fiches (${L.length})</h2>${L.length?`<div class="lfs">${L.map(ligneFiche).join('')}</div>`:'<p class="muted">Aucune fiche à revoir pour l’instant.</p>'}<h2>Panneaux (${P.length})</h2>${P.length?`<p>${P.length} panneau(x) à consolider.</p><button onclick="go('panneaux-revision')">Réviser ces panneaux</button>`:'<p class="muted">Aucun panneau à revoir pour l’instant.</p>'}`;
+  $('#app').innerHTML=`<p><a href="#formation">← La formation</a></p><h1>Mes révisions</h1><p class="lead">Les exercices à reprendre et les fiches que vous avez mises de côté.</p><h2>Fiches (${L.length})</h2>${L.length?`<div class="lfs">${L.map(ligneFiche).join('')}</div>`:'<p class="muted">Aucune fiche à revoir pour l’instant.</p>'}<h2>Panneaux (${P.length})</h2>${P.length?`<p>${P.length} panneau(x) à consolider.</p><button onclick="go('panneaux-revision')">Réviser ces panneaux</button>`:'<p class="muted">Aucun panneau à revoir pour l’instant.</p>'}`;
 };
 
 /* Reprise de la sauvegarde du guide autonome (« progression-vtc-….json »). */

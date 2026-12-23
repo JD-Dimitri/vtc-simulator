@@ -22,16 +22,51 @@ agents, livraisons, arbres de rue à la place des conifères.
 
 ## Lot 3 : véhicules
 
-BMW, Toyota, Lexus et Mercedes-Benz ; Bugatti Chiron, Koenigsegg Jesko Absolut, Hennessey Venom F5.
+BMW, Toyota, Lexus, Mercedes-Benz et Porsche (**modèle Porsche à choisir**) ; Bugatti Chiron, Koenigsegg Jesko Absolut, Hennessey Venom F5.
 **Décision** : une reproduction fidèle demande des modèles 3D dont la licence autorise l'usage, avec la
 génération, la source et l'auteur. Sans eux, des véhicules originaux aux noms inventés, chacun avec sa
 propre cabine. Ne jamais présenter la cabine générique comme l'intérieur d'un modèle réel.
+
+## Lot 3 bis : équipements interactifs et physique (tous les véhicules, présents et futurs)
+
+Les listes sont des exemples : inventorier d'abord les équipements réels de chaque modèle. Une commande sans
+effet doit être signalée comme telle, jamais laissée utilisable en apparence.
+
+| Équipement de la berline fictive | État |
+|---|---|
+| Direction, accélérateur, frein, sélecteur P R D B | fait |
+| Clignotants, détresse, feux de croisement, klaxon, ceinture du conducteur | fait |
+| Batterie, moteur thermique et puissance à l'écran | fait ; pas de compte-tours |
+| Essuie-glaces | approché : automatiques sous la pluie, sans commande ni eau sur le vitrage |
+| Démarrage et contact, frein de stationnement séparé | à faire |
+| Vitesses d'essuyage, intermittence, lave-glace, désembuage, climatisation, ventilation | à faire |
+| Vitres, position partielle, verrouillage des commandes | à faire |
+| Poignées, portes, serrures, verrouillage centralisé, alarme | à faire |
+| Rétroviseurs, sièges, appuie-têtes, ceintures des passagers, éclairage intérieur | à faire |
+| Coffre, capot, compartiments, prise accessoires | à faire |
+
+Physique. Aujourd'hui : modèle longitudinal et latéral simplifié ; une collision est détectée, ralentit la
+voiture et compte comme faute ; elle ne dépend ni de l'angle, ni de la masse de l'autre objet. À faire : moteur
+physique 3D à pas fixe avec détection continue ; masse, inertie, angle et point d'impact, frottement,
+restitution ; objets fixes, déplaçables, déformables, cassables, personnes articulées ; dommages avec effets.
+Tests : chocs avant, latéral et arrière, faible et forte vitesse, même résultat à 30 et 120 images par seconde.
+Limites à afficher : ni validation des lois physiques, ni reconstitution d'accident, ni prévision de blessure.
+États partagés par toutes les places et caméras. Fumée ou vapeur : seulement avec une cause simulée.
 
 ## Lot 4 : simulation fantaisiste, à ne pas reproduire (à faire)
 
 Mode séparé, 345 km/h et plus ; vitesse de la scène, compteur, accélération, freinage, sons et adhérence issus
 du même calcul ; performances documentées et paramètres inventés distingués ; aucun effet sur « Compris »,
 les scores, les examens ou la gestion.
+
+Scénario « Excès de vitesse sur autoroute : poursuite policière », dans ce mode seulement :
+
+- excès, détection, intervention, gyrophares et sirènes, demande d'arrêt ; suite selon les décisions ;
+- ralentir et s'arrêter à un endroit approprié est toujours possible ; commande pour quitter à tout moment ;
+- police, trafic, GPS, sons, lumières, rétroviseurs, freinage et chocs dans le même calcul ;
+- véhicules et signalisation du pays représenté ; effets cinématographiques annoncés ;
+- aucune récompense pour la fuite, aucun conseil d'évasion, aucune procédure présentée comme exacte ;
+- récapitulatif final : physique simulée, éléments fantaisistes, limites et conséquences.
 
 ## Lot 5 : police et conséquences (à faire)
 
@@ -51,7 +86,20 @@ conséquences, jamais comment éviter un contrôle.
 | Fond de carte | à faire | OpenStreetMap (ODbL) envisagé : attribution et obligations de partage à respecter |
 | Intersections au choix, détour, recalcul, sens inverse | à faire | demande un réseau routier ; le moteur suit aujourd'hui une seule route |
 
+Exigences pour tout tronçon annoncé comme réel, dans tous les modes :
+
+- tracé, courbure, voies, largeurs, échangeurs, ponts, tunnels, passages à niveau, marquages, signalisation ;
+- deux routes qui se croisent sur la carte ne forment pas toujours une intersection : niveaux respectés ;
+- altitudes et pentes tirées de données de terrain ; la chaussée ne flotte pas et ne traverse pas le sol ;
+- distances et dénivelés identiques dans la scène, le GPS et les calculs de conduite ;
+- registre par tronçon : source, date, résolution, licence, limites, points de référence contrôlés ;
+- donnée manquante signalée comme approximative ; décor inventé jamais présenté comme un lieu réel.
+
 Les Autobahn ne sont pas toutes sans limitation : reprendre la signalisation du tronçon documenté.
+
+## Lot 7 : passagers difficiles et situations à risque (à faire)
+
+Cahier des scénarios : `SCENARIOS_PASSAGERS.md`. Personnages, dialogues à choix, conséquences et débriefing.
 
 ## Piste future, hors chantier : monde commun avec Cockpit School
 

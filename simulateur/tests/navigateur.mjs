@@ -13,18 +13,47 @@ const erreurs = []; const reseau = [];
 for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['téléphone', 390, 844, true]]) {
   const c = await nav.newContext({ viewport: { width, height }, hasTouch: tactile, isMobile: tactile, offline: true, acceptDownloads: true });
   const p = await c.newPage(); const U = page0.href; const t = (ms) => p.waitForTimeout(ms); const e = (f, a) => p.evaluate(f, a);
-  p.on('pageerror', (x) => erreurs.push(`${n} ${String(x).slice(0, 200)}`)); p.on('request', (r) => r.url().startsWith('http') && reseau.push(r.url())); p.on('dialog', (d) => d.accept());
+  p.on('pageerror', (x) => erreurs.push(`${n} ${String(x).slice(0, 200)}`)); p.on('request', (r) => r.url().startsWith('http') && reseau.push(r.url())); p.on('dialog', (d) => { erreurs.push('fenêtre du navigateur : ' + d.message()); d.dismiss(); });
   const aller = async (r) => { await e((x) => { location.hash = x; }, r); await t(90); };
   const photo = async (nom) => { if (captures) await p.screenshot({ path: `${captures}/${n}_${nom}.png` }); };
   await p.goto(U); await t(400);
 
   // Toutes les pages : pas de débordement, un titre, pas de « undefined »
-  const pages = ['accueil', 'formation', 'cartes', 'revisions', 'limites', 'panneaux', 'panneaux-entrainement', 'panneaux-situations', 'panneaux-examen', 'panneaux-revision', 'theorique', 'pratique', 'carte', 'chauffeur', 'gestion', 'conduite', ...'ABCD'.split('').map((g) => `parcours-${g}`), ...(await e(() => FICHES.map((l) => `fiche-${l.id}`))), ...(await e(() => FORM_MODULES.map((m) => `formation-${m}`))), ...(await e(() => Object.keys(ATELIERS.labs).map((k) => `calculs-${k}`)))];
+  const pages = ['accueil', 'formation', 'examens', 'outils', 'histoire', 'theorique-bilan', 'cartes', 'revisions', 'limites', 'panneaux', 'panneaux-entrainement', 'panneaux-situations', 'panneaux-examen', 'panneaux-revision', 'theorique', 'pratique', 'carte', 'chauffeur', 'gestion', 'conduite', ...'ABCD'.split('').map((g) => `parcours-${g}`), ...(await e(() => FICHES.map((l) => `fiche-${l.id}`))), ...(await e(() => FORM_MODULES.map((m) => `formation-${m}`))), ...(await e(() => Object.keys(ATELIERS.labs).map((k) => `calculs-${k}`)))];
   for (const r of pages) {
     await aller(r); await e(() => document.querySelectorAll('#app details').forEach((d) => { d.open = true; })); await t(30);
     const z = await e(() => ({ l: document.documentElement.scrollWidth <= innerWidth, h: !!document.querySelector('#app h1'), u: /undefined|NaN|\[object/.test(document.querySelector('#app').innerText) }));
     v(`${n} ${r}`, z.l && z.h && !z.u, JSON.stringify(z));
   }
+
+  // Cinq espaces, sous-rubriques, anciens raccourcis
+  v(`${n} cinq onglets`, (await e(() => [...document.querySelectorAll('#tabs a')].map((a) => a.textContent).join('|'))) === 'Entrée|La formation VTC et ses modules|Examens|Outils VTC numériques interactifs|Car History');
+  for (const [r, onglet, sous] of [['theorique', 'examens', 2], ['pratique', 'examens', 2], ['carte', 'outils', 4], ['gestion', 'outils', 4], ['conduite', 'outils', 4], ['panneaux', 'formation', 0], ['calculs', 'formation', 0], ['histoire', 'histoire', 0]]) {
+    await aller(r); v(`${n} raccourci ${r}`, await e(([o, k]) => document.querySelector('#tabs a[aria-current]')?.dataset.v === o && document.querySelectorAll('#sous a').length === k, [onglet, sous]));
+  }
+  await aller('outils'); v(`${n} outils ouvre une rubrique`, (await e(() => document.querySelectorAll('#sous a').length)) === 4 && await e(() => document.querySelector('#app h1').textContent.startsWith('Outils')));
+  await aller('fiche-C1'); v(`${n} panneaux accessibles depuis Route 1`, await e(() => ['panneaux-entrainement', 'panneaux-situations', 'panneaux-examen', "'panneaux'"].every((k) => document.querySelector('#app').innerHTML.includes(k))));
+  await aller('formation-B'); v(`${n} calculs accessibles depuis le module Gestion`, (await e(() => document.querySelectorAll('#app [onclick*="calculs-"]').length)) === 9);
+  await aller('gestion'); v(`${n} calculs accessibles depuis la gestion pratique`, await e(() => !!document.querySelector('#app [onclick*="calculs"]')));
+  await aller('formation'); v(`${n} tous les modules présents une fois`, await e(() => FORM_MODULES.every((m) => document.querySelectorAll(`#app a[href="#formation-${m}"]`).length === 1) && 'ABCD'.split('').every((g) => document.querySelectorAll(`#app a[href="#parcours-${g}"]`).length === 1)));
+
+  // Examens : une épreuve, puis toutes
+  const bonnes = () => e(() => { const ep = EX.eps[EX.cur]; ep.qs.forEach((q, i) => { if (q.t === 'text') return; const el = document.querySelector(`#eq .q[data-i="${i}"]`); if (q.t === 'q') q.a.forEach((k) => { const c = el.querySelectorAll('input')[k]; if (!c.checked) c.click(); }); else { el.querySelector('.qrc').value = q.r; el.querySelector('.qrc').dispatchEvent(new Event('change', { bubbles: true })); } }); });
+  await e(() => { S = DEFAULT_STATE(); EX = null; gardeEX(); save(); }); await aller('theorique');
+  await p.locator('[data-ep=B]').click(); await bonnes(); await p.reload(); await t(300); await aller('theorique'); await p.locator('#repr').click();
+  v(`${n} copie reprise après fermeture`, (await e(() => document.querySelectorAll('#eq input:checked').length)) > 5);
+  await p.locator('#rendre').click(); await photo('rendre_copie'); await p.locator('#mNon').click(); v(`${n} annuler garde la copie`, await e(() => exEnCours()));
+  await p.locator('#rendre').click(); await p.locator('#mOui').click(); await t(200); await photo('note');
+  v(`${n} une épreuve : note reçue`, await e(() => /20,00 \/ 20/.test(document.querySelector('#note').innerText.replace(/\s/g, ' ')) && S.theo.length === 1 && S.theo[0].partiel === 'B' && S.theo[0].notes.B === 20), await e(() => document.querySelector('#note')?.innerText));
+  await p.reload(); await t(300); await aller('theorique-bilan'); v(`${n} note conservée`, await e(() => !!document.querySelector('#note')));
+  await aller('theorique'); await p.locator('#tout').click();
+  for (let i = 0; i < 7; i += 1) { await bonnes(); await p.locator('#rendre').click(); await p.locator('#mOui').click(); await t(60); if (i < 6) v(`${n} épreuve ${i + 1} : pas de note avant la fin`, await e((k) => S.theo.length === 1 && EX.cur === k + 1, i)); }
+  v(`${n} toutes validées : bouton de remise`, await e(() => !!document.querySelector('#toutrendre') && S.theo.length === 1));
+  await p.locator('#toutrendre').click(); await t(200);
+  const tous = await e(() => ({ n: Object.keys(S.theo[1].notes).length, m: S.theo[1].moyenne, a: S.theo[1].admissible, l: document.querySelectorAll('#app .tbl tr').length }));
+  v(`${n} toutes les notes reçues`, tous.n === 7 && tous.l === 8 && tous.m > 18 && tous.a, JSON.stringify(tous));
+  await aller('theorique'); await p.locator('[data-ep=G]').click(); await e(() => { EX.eps[0].time = 1; }); await t(1600); v(`${n} temps écoulé : copie rendue et notée`, await e(() => S.theo.length === 3 && !!document.querySelector('#note')));
+  v(`${n} une note ne coche pas « Compris »`, (await e(() => comprisGlobal().a)) === 0);
 
   // Parcouru, compris et exercice restent séparés
   await e(() => { S = DEFAULT_STATE(); save(); }); await p.goto(`${U}#fiche-D17`); await p.reload(); await t(250);
@@ -80,17 +109,18 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   v(`${n} facture réelle sans double compte`, proche(k.b.fixes, 200 + 7320 / 365 * 3), k.b.fixes);
 
   // Conduite : cinq modes, puis course payée
-  await e(() => unlockAll());
+  await e(() => { closeModal(); unlockAll(); });
   const fige = () => e(() => { Drive.getState().renderer.render = () => {}; });
   for (const [nom, js] of [['guidée', 'courseGuidee()'], ['libre', 'startFree({z:"mix"})'], ['panneaux', 'startFree({signTrack:true})'], ['autoroute de nuit', 'startFree({z:"auto",n:true})'], ['montagne', 'startFree({z:"mont"})']]) {
     await e(js); await t(2500); await photo(nom.replaceAll(' ', '_'));
     v(`${n} conduite ${nom}`, await e(() => Drive.isRunning() && Drive.getState().t > 0));
     const coupes = await e(() => [...document.querySelectorAll('#drive button,.p-bandeau')].filter((x) => { const b = x.getBoundingClientRect(); return x.offsetParent && (b.left < 0 || b.right > innerWidth || b.bottom > innerHeight); }).map((x) => x.textContent)); v(`${n} conduite ${nom} : rien de coupé`, !coupes.length, coupes);
     const lim = await e(() => { const s = Drive.getState(); return [s.T.LIM[2], s.T.lims[0]?.v]; }); if (nom === 'montagne' || nom === 'autoroute de nuit') v(`${n} ${nom} : limite cohérente au départ`, lim[0] >= 70, lim);
-    await fige(); await p.locator('.p-barre [data-a=retour]').click(); await t(1000); v(`${n} conduite ${nom} : retour`, !(await e(() => Drive.isRunning()))); await e(() => closeModal());
+    await fige(); await p.locator('.p-barre [data-a=retour]').click(); await p.locator('#mOui').click(); await t(1000); v(`${n} conduite ${nom} : retour`, !(await e(() => Drive.isRunning()))); await e(() => closeModal());
   }
   // Places, regard, personnages
-  await e(() => courseGuidee()); await p.waitForFunction(() => window.VIE.pret && Drive.getState().occ && Drive.getState().occ[4] && (Drive.getState().passants || []).length > 1, null, { timeout: 120000 }); await photo('personnages');
+  await e(() => courseGuidee()); await p.waitForFunction(() => window.VIE.pret && Drive.getState().occ && Drive.getState().occ[4] && (Drive.getState().passants || []).length > 1, null, { timeout: 240000 }); await photo('personnages'); // ensuite, l'image n'est plus dessinée : seuls les calculs comptent
+  await e(() => { const s = Drive.getState(); window.__dessin = s.renderer.render; s.renderer.render = () => {}; });
   const oeil = () => e(() => { const c2 = Drive.getState().cam2; return [c2.position.x, c2.position.z]; });
   for (let i = 0; i < 5; i += 1) {
     await e((k) => HABITACLE.asseoir(Drive.getState(), k), i); await t(700);
@@ -99,14 +129,15 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
     v(`${n} place ${i + 1} : on ne voit pas son propre corps`, z.v.every(([a, b]) => b === (a !== i)), JSON.stringify(z.v));
     for (const [d, test] of [['ar', (y) => Math.abs(y) > 2.8], ['g', (y) => y > 1.2], ['d', (y) => y < -1.2], ['av', (y) => Math.abs(y) < 0.1]]) { await e((x) => HABITACLE.regarder(Drive.getState(), x), d); await p.waitForFunction(() => !Drive.getState().vue.but, null, { timeout: 60000 }); v(`${n} place ${i + 1} : regard ${d}`, test(await e(() => Drive.getState().vue.y))); }
   }
+  if (tactile) v(`${n} pédales et volant entièrement accessibles`, await e(() => ['.ped.fr', '.ped.ac', '.p-volant'].every((q) => { const b = document.querySelector(q).getBoundingClientRect(); return [[0.5, 0.1], [0.5, 0.5], [0.5, 0.95]].every(([x, y]) => document.elementFromPoint(b.left + b.width * x, b.top + b.height * y)?.closest(q)); })));
   await p.keyboard.press('v'); v(`${n} touche V : place suivante`, (await e(() => Drive.getState().siege)) === 0);
-  await p.locator('.p-barre [data-a=siege]').click(); await t(300); await photo('places');
+  await p.locator('.p-barre [data-a=siege]').click(); await t(300); if (captures) { await e(() => { Drive.getState().renderer.render = window.__dessin; }); await t(2500); await photo('places'); await e(() => { Drive.getState().renderer.render = () => {}; }); }
   v(`${n} panneau des places entier à l'écran`, await e(() => { const b = document.querySelector('.p-places').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= document.querySelector('.p-barre').getBoundingClientRect().top + 1; }));
   const nav2 = await e(() => { const s = Drive.getState(); const a = GEO.position(s); const w = s.api.wpos(s.T, s.car.s, s.car.d, 0); s.car.d += 1; const b = GEO.position(s); s.car.d += 12; const h = GEO.position(s); s.car.d -= 13; const k = GEO.position(s); return { pareil: a.x === w[0] && a.z === w[2] && k.x === a.x, bouge: Math.hypot(b.x - a.x, b.z - a.z), hors: !h.surRoute && a.surRoute, fictive: a.fictive && a.geo === null, lieu: a.lieu }; });
   v(`${n} GPS : même position que la voiture, sans recalage artificiel`, nav2.pareil && Math.abs(nav2.bouge - 1) < 0.01 && nav2.hors && nav2.fictive && nav2.lieu === 'Villebourg', JSON.stringify(nav2));
   const foule = await e(() => { const s = Drive.getState(); const L = s.passants; return { rue: L.every((q) => q.oa > 0.9 && q.oa < 3.1), croise: L.every((a, i) => L.every((b, j) => i === j || a.cote !== b.cote || Math.hypot(a.s - b.s, a.oa - b.oa) > 0.35)) }; });
   v(`${n} passants sur le trottoir, sans se traverser`, foule.rue && foule.croise, JSON.stringify(foule));
-  await e(() => { const s = Drive.getState(); s.renderer.render = () => {}; }); await p.locator('.p-barre [data-a=retour]').click(); await t(1000); await e(() => closeModal());
+  await e(() => { const s = Drive.getState(); s.renderer.render = () => {}; }); await p.locator('.p-barre [data-a=retour]').click(); await p.locator('#mOui').click(); await t(1000); await e(() => closeModal());
   v(`${n} personnages libérés en quittant`, (await e(() => window.__PS_HUMAN__.H.mix.length)) === 0);
 
   await e(() => { S.courses = []; S.recettes = []; S.charges = []; go('chauffeur'); }); await t(150); await p.getByRole('button', { name: 'Accepter' }).first().click(); await p.locator('#wgo').click(); await t(2200); await fige();

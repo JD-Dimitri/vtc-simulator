@@ -16,7 +16,7 @@ const polices = [
 ].flatMap(([nom, cle, graisses]) => graisses.map((g) =>
   `@font-face{font-family:'${nom}';font-weight:${g};font-display:swap;src:url(data:font/woff2;base64,${base64(`node_modules/@fontsource/${cle}/files/${cle}-latin-${g}-normal.woff2`)}) format('woff2')}`)).join('\n');
 
-const onglets = [['accueil', 'Entrée'], ['formation', 'Cours'], ['panneaux', 'Panneaux'], ['calculs', 'Calculs'], ['theorique', 'Théorique'], ['pratique', 'Pratique'], ['carte', 'Carte pro'], ['chauffeur', 'Courses'], ['gestion', 'Gestion'], ['conduite', 'Conduite']];
+const onglets = [['accueil', 'Entrée'], ['formation', 'La formation VTC et ses modules'], ['examens', 'Examens'], ['outils', 'Outils VTC numériques interactifs'], ['histoire', 'Car History']];
 const theme = '<button type="button" class="ui" role="switch" aria-checked="false" aria-label="Thème clair"><span aria-hidden="true">☾</span><i></i><span aria-hidden="true">☀</span></button>';
 const prive = process.argv.includes('--prive') && existsSync(join(racine, 'prive/prive.js')) ? script(lire('prive/prive.js')) : '';
 const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'geo.js', 'vie.js', 'habitacle.js', 'moteur.js', 'ateliers.js'];
@@ -29,6 +29,7 @@ ${lire('src/styles/app.css')}</style></head><body>
 <a class="brand" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 11h6.6M14.6 11h6.6M12 14.6v6.6"/></svg><span>VTC <em>SIMULATOR</em></span></a>${theme}
 <nav id="tabs" aria-label="Navigation principale">${theme}${onglets.map(([v, t]) => `<a href="#${v}" data-v="${v}">${t}</a>`).join('')}</nav><span class="drap" role="img" aria-label="Langue : français"></span></header>
 <div class="gauge"><div class="gbar"><div class="gfill" id="gfill"></div></div><div class="gsteps" id="gsteps"></div><span id="who" hidden></span></div>
+<nav id="sous" class="sous" aria-label="Rubriques" hidden></nav>
 <main id="app"></main><footer class="foot">VTC SIMULATOR · projet J3DS · outil d’entraînement, données fictives. Ne remplace ni une auto-école, ni une formation agréée, ni l’examen officiel. <a href="#limites">Sources et limites</a></footer><div id="drive"></div><div id="modal"></div>
 ${script(lire('node_modules/three/build/three.min.js'))}
 ${personnages()}
@@ -49,7 +50,7 @@ function assembleApp() {
   const app = lire('src/app.js');
   const repere = 'loadLocal(); migrer(S); repriseGuide(); route();';
   if (app.split(repere).length !== 2) throw new Error('Point de démarrage introuvable dans src/app.js');
-  return app.replace(repere, () => `${lire('src/donnees/explications.js')}\n${lire('src/parcours.js')}\n${lire('src/securite.js')}\n${repere}`);
+  return app.replace(repere, () => `${lire('src/donnees/explications.js')}\n${lire('src/parcours.js')}\n${lire('src/securite.js')}\n${lire('src/examens.js')}\n${lire('src/histoire.js')}\n${repere}`);
 }
 
 mkdirSync(join(racine, 'dist'), { recursive: true });
