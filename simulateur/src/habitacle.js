@@ -94,7 +94,7 @@ function construire(st){
   // feux de détresse
   const hz=add(arrondi(.03,.022,.012,.004,.002),m.noir,.035,.755,-.728); const tr=new T3.Mesh(new T3.RingGeometry(.0052,.0074,3,1,Math.PI/2),m.rouge); tr.position.z=.0068; hz.add(tr); st.hz=tr;
   // boîte à gants
-  add(arrondi(.44,.15,.02,.025,.006),m.cuir,.47,.655,-.722,.12,0,0); add(arrondi(.07,.012,.012,.005,.002),m.laiton,.47,.70,-.708);
+  const oGant=add(arrondi(.44,.15,.02,.025,.006),m.cuir,.47,.655,-.722,.12,0,0); { const b=new T3.Mesh(arrondi(.07,.012,.012,.005,.002),m.laiton); b.position.set(0,.12,.014); oGant.add(b); }
 
   // Volant
   const col=new T3.Group(); col.position.set(-.37,.902,-.395); col.rotation.x=-.42; G.add(col);
@@ -122,25 +122,21 @@ function construire(st){
   [0,1].forEach(i=>{ const p=add(new T3.CylinderGeometry(.037,.034,.05,40,1,true),m.noir,.055,.60,-.40+i*.10); const r=new T3.Mesh(new T3.TorusGeometry(.0375,.0022,10,48),m.laiton); r.rotation.x=Math.PI/2; r.position.y=.0252; p.add(r); const f=new T3.Mesh(new T3.CircleGeometry(.036,32),m.noir); f.rotation.x=-Math.PI/2; f.position.y=.014; p.add(f); });
 
   // Portes, montants, pavillon
+  const retros=[];
   [-1,1].forEach(k=>{
-    const prof=lisse([[.985,.865],[.978,.835],[.94,.82],[.86,.822],[.78,.805],[.74,.765],[.715,.76],[.68,.80],[.55,.825],[.35,.82],[.2,.80]],34);
-    add(nappe(serie(-1.02,1.62,34),z=>prof.map(p=>[k*(p[1]+.012*Math.pow(clamp((z+.2)/1.2,-1,1),2)),p[0],z])),m.cuir);
-    fil(serie(-1.0,1.6,20).map(z=>[k*(.8195+.012*Math.pow(clamp((z+.2)/1.2,-1,1),2)),.905,z]),.0024,m.laiton,G);
-    couture(new T3.CatmullRomCurve3(serie(-.95,.9,14).map(z=>new T3.Vector3(k*(.8175+.012*Math.pow(clamp((z+.2)/1.2,-1,1),2)),.955,z))),170,m.fil,G);
-    add(arrondi(.10,.030,.035,.012,.004),m.laiton,k*.805,.845,-.50,0,Math.PI/2,0); // poignée
-    for(let i=0;i<4;i++) add(arrondi(.020,.010,.034,.004,.002),m.noir,k*.772,.752,-.42+i*.045,0,0,0);
+    // portes, poignées, vitres : equipements.js
     // montant avant, custode, montant central
     poutre([k*.845,.93,-1.14],[k*.625,1.415,-.23],.052,.075,m.tissu,G);
-    poutre([k*.625,1.415,-.25],[k*.60,1.44,1.0],.06,.05,m.tissu,G); poutre([k*.60,1.44,.98],[k*.555,1.365,1.62],.06,.05,m.tissu,G); poutre([k*.55,1.375,1.56],[k*.70,.955,2.08],.20,.05,m.tissu,G); add(arrondi(.09,.028,.03,.012,.004),m.laiton,k*.805,.845,.62,0,Math.PI/2,0); // poignée arrière
+    poutre([k*.625,1.415,-.25],[k*.60,1.44,1.0],.06,.05,m.tissu,G); poutre([k*.60,1.44,.98],[k*.555,1.365,1.62],.06,.05,m.tissu,G); poutre([k*.55,1.375,1.56],[k*.70,.955,2.08],.20,.05,m.tissu,G);
     poutre([k*.83,.93,.36],[k*.615,1.43,.30],.11,.05,m.tissu,G);
     // ceinture
     if(k<0){ const s=add(nappe(serie(0,1,8),t=>[[-.625+t*.05,1.12-t*.62,.27-t*.05],[-.60+t*.05,1.12-t*.62,.235-t*.05]]),m.noir); s.visible=true; }
     // rétroviseur extérieur
-    const rx=k*1.02, g=new T3.Group(); g.position.set(rx,1.0,-.74); g.rotation.y=k<0?.42:-.62; G.add(g);
+    const rx=k*1.02, g=new T3.Group(); g.position.set(rx,1.0,-.74); g.rotation.y=k<0?.42:-.62; retros.push([k,g]);
     const cq=new T3.Mesh(new T3.SphereGeometry(1,28,18),m.carros); cq.scale.set(.115,.082,.052); cq.position.z=-.048; g.add(cq);
     const cd=new T3.Mesh(arrondi(.196,.128,.03,.04,.006),m.noir); g.add(cd);
     const mi=new T3.Mesh(arrondi(.178,.110,.004,.034,0),k<0?null:m.alu); mi.position.z=.0155; g.add(mi); if(k<0) st.miroirG=mi; else { mi.material=m.alu; st.miroirD=mi; }
-    poutre([k*.86,.945,-.80],[k*.96,.965,-.76],.05,.03,m.noir,G);
+    retros.push([k,poutre([k*.86,.945,-.80],[k*.96,.965,-.76],.05,.03,m.noir,G)]);
   });
   // pavillon et traverse avant
   add(nappe(serie(-.62,.62,20),x=>[[-.215,.0],[-.20,.018],[0,.03],[.5,.036],[1.0,.03],[1.35,.0],[1.66,-.048]].map(p=>[x,1.425+p[1]*(1.4-Math.pow(Math.abs(x)/.62,2)),p[0]])),m.tissu);
@@ -150,9 +146,9 @@ function construire(st){
   poutre([-.07,1.315,-.615],[0,1.43,-.30],.018,.018,m.noir,G);
 
   // Capot, auvent, essuie-glaces
-  add(nappe(serie(-.86,.86,24),x=>lisse([[.93,-1.50],[.955,-1.72],[.935,-2.1],[.88,-2.5],[.76,-2.78]],18).map(p=>[x,p[0]-.075*Math.pow(Math.abs(x)/.86,2.6)+.012*Math.exp(-Math.pow((Math.abs(x)-.5)/.1,2)),p[1]])),m.carros);
+  const oCapot=add(nappe(serie(-.86,.86,24),x=>lisse([[.93,-1.50],[.955,-1.72],[.935,-2.1],[.88,-2.5],[.76,-2.78]],18).map(p=>[x,p[0]-.075*Math.pow(Math.abs(x)/.86,2.6)+.012*Math.exp(-Math.pow((Math.abs(x)-.5)/.1,2)),p[1]])),m.carros);
   add(nappe(serie(-.88,.88,12),x=>[[.905,-1.52],[.952,-1.47],[.955,-1.42]].map(p=>[x,p[0]-.03*Math.pow(Math.abs(x)/.88,2),p[1]])),m.noir);
-  st.essuie=[-.62,.08].map(x=>{ const g=new T3.Group(); g.position.set(x,.968,-1.40); g.rotation.set(-.98,0,0); G.add(g); const r=new T3.Group(); g.add(r); const b=new T3.Mesh(arrondi(.60,.011,.010,.004,.002),m.noir); b.position.x=.31; r.add(b); return r; });
+  st.essuie=[-.62,.08].map(x=>{ const g=new T3.Group(); g.position.set(x,.968,-1.40); g.rotation.set(1.2,0,0); g.position.z-=.045; G.add(g); const r=new T3.Group(); g.add(r); const b=new T3.Mesh(arrondi(.60,.011,.010,.004,.002),m.noir); b.position.x=.31; r.add(b); return r; });
 
   // Sièges
   const siege=(x,z)=>{ z=z||0; add(arrondi(.50,.14,.52,.06,.04),m.cuirB,x,.50,.12+z,.08,0,0); add(arrondi(.50,.62,.14,.10,.05),m.cuirB,x,.86,.46+z,.22,0,0); add(arrondi(.27,.17,.09,.06,.03),m.cuirB,x,1.255,.55+z,.15,0,0); [-.06,.06].forEach(k=>add(new T3.CylinderGeometry(.006,.006,.10,10),m.alu,x+k,1.165,.535+z,.15,0,0));
@@ -162,12 +158,13 @@ function construire(st){
   [-.40,0,.40].forEach(x=>{ add(arrondi(x?.25:.22,x?.16:.12,.08,.05,.03),m.cuirB,x,x?1.215:1.18,1.475,.16,0,0); });
   [-1,1].forEach(k=>add(nappe(serie(0,1,8),t=>[[k*(.60-t*.12),1.13-t*.56,1.375-t*.17],[k*(.565-t*.12),1.13-t*.56,1.37-t*.17]]),m.noir));
   add(nappe(serie(-.80,.80,16),x=>[[.965,1.47],[.955,1.62],[.945,1.90],[.945,2.10]].map(p=>[x,p[0]-.02*Math.pow(Math.abs(x)/.8,3),p[1]])),m.tissu); add(new T3.PlaneGeometry(1.7,.8),m.noir,0,.56,1.5);
-  add(nappe(serie(-.80,.80,16),x=>lisse([[.955,2.08],[.965,2.2],[.955,2.45],[.92,2.62],[.80,2.68]],12).map(p=>[x,p[0]-.05*Math.pow(Math.abs(x)/.8,2.6),p[1]])),m.carros);
+  const oCoffre=add(nappe(serie(-.80,.80,16),x=>lisse([[.955,2.08],[.965,2.2],[.955,2.45],[.92,2.62],[.80,2.68]],12).map(p=>[x,p[0]-.05*Math.pow(Math.abs(x)/.8,2.6),p[1]])),m.carros);
   poutre([-.55,1.385,1.62],[.55,1.385,1.62],.05,.03,m.tissu,G); const feu3=add(arrondi(.22,.022,.02,.006,.002),new T3.MeshBasicMaterial({color:0x4a0d0a}),0,.965,2.02); st.feu3=feu3;
   // plancher et cloison avant : ferme tout l'habitacle
   add(new T3.PlaneGeometry(1.72,3.2),m.noir,0,.21,.3,-Math.PI/2,0,0); add(arrondi(.30,.20,1.0,.06,.03),m.tissu,0,.27,.95); add(new T3.PlaneGeometry(1.72,.8),m.noir,0,.55,-.97);
   [[-.30,.06,.11],[-.44,.085,.075]].forEach(p=>add(arrondi(p[1],p[2],.012,.01,.003),m.alu,p[0],.40,-.86,-.6,0,0));
 
+  EQUIP.construire(st,{sc,G,m,nappe,serie,lisse,fil,couture,arrondi,poutre,add,toile,col,gant:oGant,capot:[oCapot],coffre:[oCoffre]}); retros.forEach(([k,g])=>st.porteAv[k].add(g));
   st.sc2=sc; st.tex1=e1.t; st.tex2=e2.t;
   // Rétroviseurs : rendus réels, inversés horizontalement comme un miroir
   const inv=(o,w,h)=>{ const p=o.geometry.attributes.position, u=new Float32Array(p.count*2); for(let i=0;i<p.count;i++){ u[i*2]=.5-p.getX(i)/w; u[i*2+1]=.5+p.getY(i)/h; } o.geometry.setAttribute('uv',new T3.BufferAttribute(u,2)); };
@@ -235,7 +232,7 @@ function instruments(st){
   const so=Math.round((c.soc-.15)/.67*100); g.fillStyle='#15191d'; rr(g,px-92,346,184,18,6); g.fill(); g.fillStyle=so<15?'#ff8a2a':'#3ddc84'; rr(g,px-92,346,Math.max(12,184*so/100),18,6); g.fill(); g.fillStyle='#a39a8a'; g.font='600 23px '+COND; g.fillText('BATTERIE '+so+' %',px,394);
   // témoins
   const cl=Math.floor(st.t*2.6)%2===0; fleche(g,330,50,-1,(c.blinkState==='L'||c.blinkState==='W')&&cl); fleche(g,810,50,1,(c.blinkState==='R'||c.blinkState==='W')&&cl);
-  temoin(g,'ceinture',68,48,!st.ceinture,'#ff5a50'); temoin(g,'parking',148,48,c.gear==='P','#ff5a50'); temoin(g,'croisement',1000,48,c.lights,'#3ddc84');
+  temoin(g,'ceinture',68,48,!st.ceinture,'#ff5a50'); temoin(g,'parking',148,48,c.park,'#ff5a50'); temoin(g,'croisement',1000,48,c.lights,'#3ddc84');
   g.fillStyle='#a39a8a'; g.font='600 23px '+COND; g.textAlign='left'; g.fillText(Math.round(c.odo)+' km',60,400); g.textAlign='center';
 }
 function prochaine(st){ // prochain point à surveiller sur l'itinéraire
@@ -284,7 +281,7 @@ H.controles=function(st){
   const dock=E('div','p-dock'); dock.append(st.cvI,st.cvG); st.cvI.setAttribute('role','img'); st.cvI.setAttribute('aria-label','Instruments : vitesse, limite, puissance, témoins'); st.cvG.setAttribute('role','img'); st.cvG.setAttribute('aria-label','Navigation et course en cours');
   const vol=E('div','p-volant','<i aria-hidden="true"></i><span>Volant : glissez</span>'); vol.setAttribute('role','slider'); vol.setAttribute('aria-label','Volant'); vol.setAttribute('aria-valuemin','-100'); vol.setAttribute('aria-valuemax','100'); vol.setAttribute('aria-valuenow','0');
   const pd=E('div','p-pedales','<button type="button" class="ped fr">Frein</button><button type="button" class="ped ac">Accél.</button>');
-  const bar=E('div','p-barre vis',`<button type="button" data-a="retour" class="vert">← Retour</button><button type="button" data-a="menu" aria-expanded="false">☰ Menu</button><button type="button" data-a="etapes" aria-expanded="false"><span class="ico">🧭 </span>Étapes</button><button type="button" data-a="siege" aria-expanded="false">Places</button><span class="sep"></span><button type="button" data-a="L" aria-label="Clignotant gauche">◀</button><button type="button" data-a="W" aria-label="Feux de détresse">⚠</button><button type="button" data-a="R" aria-label="Clignotant droit">▶</button><button type="button" data-a="feux">Feux</button><button type="button" data-a="klaxon">Klaxon</button><button type="button" data-a="rapport" aria-label="Sélecteur de marche">P</button><button type="button" data-a="vue" class="cy">Vue 2D</button>`);
+  const bar=E('div','p-barre vis',`<button type="button" data-a="retour" class="vert">← Retour</button><button type="button" data-a="menu" aria-expanded="false">☰ Menu</button><button type="button" data-a="etapes" aria-expanded="false"><span class="ico">🧭 </span>Étapes</button><button type="button" data-a="siege" aria-expanded="false">Places</button><button type="button" data-a="equip" aria-expanded="false">Équip.</button><span class="sep"></span><button type="button" data-a="L" aria-label="Clignotant gauche">◀</button><button type="button" data-a="W" aria-label="Feux de détresse">⚠</button><button type="button" data-a="R" aria-label="Clignotant droit">▶</button><button type="button" data-a="feux">Feux</button><button type="button" data-a="klaxon">Klaxon</button><button type="button" data-a="rapport" aria-label="Sélecteur de marche">P</button><button type="button" data-a="vue" class="cy">Vue 2D</button>`);
   const menu=E('div','p-panneau vis'); menu.hidden=true; const voile=E('div','p-voile'); voile.hidden=true;
   const $=(s,p)=>(p||r).querySelector(s), B=n=>$(`[data-a="${n}"]`,bar), A=st.api;
   st.ctl={dialog:E('div','dialog'),flash:null}; st.ctl.dialog.style.display='none'; st.ctl.dialog.setAttribute('role','dialog'); st.ctl.dialog.setAttribute('aria-label','Échange avec le client'); const sig=E('div','p-sign','<canvas width="256" height="256"></canvas><span></span>'); sig.hidden=true; st.ctl.flash=E('div','p-flash');
@@ -300,7 +297,7 @@ H.controles=function(st){
     <fieldset><legend>Qualité graphique</legend>${[['eco','Économie'],['standard','Standard'],['haute','Haute']].map(q=>`<label><input type="radio" name="q" value="${q[0]}" ${(o.qualite||'standard')===q[0]?'checked':''}> ${q[1]}</label>`).join('')}</fieldset>
     <button type="button" class="btn ghost" data-m="appliquer">Appliquer et recommencer</button>`:''}
     <button type="button" class="btn ghost" data-m="incliner">${st.tilt.on?'Arrêter le volant par inclinaison':'Tourner en inclinant le téléphone'}</button>
-    <p class="aide">Clavier : ↑ accélérer · ↓ freiner · ← → volant · A et E clignotants · W détresse · L feux · H klaxon · R marche arrière · Échap menu. V change de place · U et O regardent à gauche et à droite · I et K en haut et en bas · X derrière · C devant. Faites glisser l’image pour tourner la tête.</p>`;
+    <p class="aide">Clavier : ↑ accélérer · ↓ freiner · ← → volant · A et E clignotants · W détresse · L feux · H klaxon · R marche arrière · Échap menu. V change de place · U et O regardent à gauche et à droite · I et K en haut et en bas · X derrière · C devant · F essuie-glaces · G contact · P frein de stationnement · N feux de route. Touchez un bouton, une poignée ou un levier pour l’utiliser. Faites glisser l’image pour tourner la tête.</p>`;
     menu.onclick=e=>{ const a=e.target.dataset.m; if(!a) return; if(a==='reprendre') basc(); if(a==='incliner'){ st.tilt.on?A.disableTilt(st,true):A.enableTilt(st); basc(); }
       if(a==='appliquer'){ const q=menu.querySelector('[name=q]:checked').value; st.opts.relancer({night:$('[data-c=night]',menu).checked,weather:$('[data-c=pluie]',menu).checked?'pluie':'sec',qualite:q,vue:st.vue.mode}); } };
     menu.querySelector('.btn').focus();
@@ -311,20 +308,23 @@ H.controles=function(st){
   dessEtape(); dessListe();
   bar.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset.a,c=st.car; A.resumeAudio(st);
     if(a==='retour'){ if(st.opts.retour) st.opts.retour(); else { const avant=st.paused; st.paused=true; window.CONFIRMER('Quitter la conduite ?','La course s’arrête ici.','Quitter',()=>{ st.paused=avant; A.endRun(st,'abandon'); },()=>{ st.paused=avant; }); } } else if(a==='menu') basc(); else if(a==='etapes'){ if(st.etape>=ETAPES.length) st.etape=0; con.hidden=!con.hidden; dessListe(); dessEtape(); }
-    else if(a==='siege'){ pl.hidden=!pl.hidden; pl.style.bottom=(r.getBoundingClientRect().bottom-bar.getBoundingClientRect().top+8)+'px'; b.setAttribute('aria-expanded',!pl.hidden); }
+    else if(a==='equip') st.montreEq(eq.hidden); else if(a==='siege'){ st.montreEq(false); pl.hidden=!pl.hidden; pl.style.bottom=(r.getBoundingClientRect().bottom-bar.getBoundingClientRect().top+8)+'px'; b.setAttribute('aria-expanded',!pl.hidden); }
     else if(a==='L'||a==='R'||a==='W') A.toggleBlink(st,a); else if(a==='feux'){ c.lights=!c.lights; st.ui.maj(); }
     else if(a==='rapport') A.setGear(st,{P:'D',D:'B',B:'R',R:'P'}[c.gear]); else if(a==='vue'){ st.vue.mode=st.vue.mode==='3d'?'2d':'3d'; H.taille(st); } };
   const kx=B('klaxon'); kx.onpointerdown=()=>{ A.resumeAudio(st); A.horn(st,true); }; kx.onpointerup=kx.onpointerleave=()=>A.horn(st,false);
   // places et direction du regard
-  const pl=E('div','p-places vis',`<b>Je m’assieds à la place</b><div class="pls">${SIEGES.map((s,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===0}">${s.n}</button>`).join('')}</div><b>Je regarde</b><div class="pls rg"><button type="button" data-r="g">À gauche</button><button type="button" data-r="av">Devant</button><button type="button" data-r="d">À droite</button><button type="button" data-r="h">En haut</button><button type="button" data-r="ar">Derrière</button><button type="button" data-r="b">En bas</button></div>`); pl.hidden=true;
-  H.asseoir=(st,i)=>{ st.siege=i; st.vue.y=0; st.vue.p=0; st.vue.but=null; pl.querySelectorAll('[data-s]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i)); st.cvI&&A.toast(st,i?'Place : '+SIEGES[i].n+'. La voiture garde ses commandes.':'Place du conducteur','info'); };
+  const pl=E('div','p-places vis',`<b>Je m’assieds à la place</b><div class="pls">${SIEGES.map((s,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===0}">${s.n}</button>`).join('')}<button type="button" data-s="5" aria-pressed="false">Dehors</button></div><b>Je regarde</b><div class="pls rg"><button type="button" data-r="g">À gauche</button><button type="button" data-r="av">Devant</button><button type="button" data-r="d">À droite</button><button type="button" data-r="h">En haut</button><button type="button" data-r="ar">Derrière</button><button type="button" data-r="b">En bas</button></div>`); pl.hidden=true;
+  H.asseoir=(st,i)=>{ st.dehors=i===5; if(i===5){ st.vue.y=0; st.vue.p=0; st.vue.but=null; pl.querySelectorAll('[data-s]').forEach((b,k)=>b.setAttribute('aria-pressed',k===5)); A.toast(st,'Vue de l’extérieur : glissez pour tourner autour, touchez une poignée pour ouvrir','info'); return; } st.siege=i; st.vue.y=0; st.vue.p=0; st.vue.but=null; pl.querySelectorAll('[data-s]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i)); st.cvI&&A.toast(st,i?'Place : '+SIEGES[i].n+'. La voiture garde ses commandes.':'Place du conducteur','info'); };
+  const eq=EQUIP.panneau(st,E); st.montreEq=o=>{ eq.hidden=!o; if(o) pl.hidden=true; B('siege').setAttribute('aria-expanded',!pl.hidden); B('equip').setAttribute('aria-expanded',o); eq.style.bottom=(r.getBoundingClientRect().bottom-bar.getBoundingClientRect().top+8)+'px'; eq.style.maxHeight=Math.max(180,bar.getBoundingClientRect().top-r.getBoundingClientRect().top-(st.portrait?120:140))+'px'; EQUIP.maj(st); };
+  const bulle=E('div','p-bulle'); bulle.hidden=true;
   H.regarder=(st,d)=>{ const v=st.vue; v.t=performance.now()+6000; v.but={g:[1.35,0],d:[-1.35,0],av:[0,0],h:[v.y,.75],b:[v.y,-.7],ar:[v.y<0?-Math.PI+.12:Math.PI-.12,-.02]}[d]; };
   pl.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.s) H.asseoir(st,+b.dataset.s); else H.regarder(st,b.dataset.r); };
-  H.touche=(st,k)=>{ const m={u:'g',o:'d',i:'h',k:'b',x:'ar',c:'av'}; if(k==='v') H.asseoir(st,(st.siege+1)%5); else if(m[k]) H.regarder(st,m[k]); };
+  H.touche=(st,k)=>{ const m={u:'g',o:'d',i:'h',k:'b',x:'ar',c:'av'}; if(k==='f') EQUIP.actions.essuie(st); else if(k==='g') EQUIP.actions.contact(st); else if(k==='p') EQUIP.actions.frein(st); else if(k==='n') EQUIP.actions.route(st); else if(k==='v') H.asseoir(st,st.dehors?0:st.siege+1); else if(m[k]) H.regarder(st,m[k]); };
   // regard : glisser sur l'image
-  let g0=null; zone.onpointerdown=e=>{ g0={id:e.pointerId,x:e.clientX,y:e.clientY,yy:st.vue.y,pp:st.vue.p}; zone.setPointerCapture(e.pointerId); };
-  zone.onpointermove=e=>{ if(!g0||e.pointerId!==g0.id) return; const k=1.7/Math.min(st.W,900); st.vue.but=null; st.vue.y=clamp(g0.yy-(e.clientX-g0.x)*k*1.5,-3.05,3.05); st.vue.p=clamp(g0.pp+(e.clientY-g0.y)*k,-.95,1.0); st.vue.t=performance.now(); };
-  zone.onpointerup=zone.onpointercancel=()=>{ g0=null; st.vue.t=performance.now(); }; st.regard=()=>!!g0;
+  let g0=null; zone.onpointerleave=()=>{ bulle.hidden=true; };
+  zone.onpointerdown=e=>{ bulle.hidden=true; g0={id:e.pointerId,x:e.clientX,y:e.clientY,yy:st.vue.y,pp:st.vue.p,t:performance.now()}; zone.setPointerCapture(e.pointerId); };
+  zone.onpointermove=e=>{ if(!g0&&e.pointerType==='mouse'&&!(st._vi>performance.now()-90)){ st._vi=performance.now(); const o=EQUIP.viser(st,e.clientX,e.clientY); zone.style.cursor=o?'pointer':''; bulle.hidden=!o; if(o){ bulle.textContent=o.userData.nom; const b=r.getBoundingClientRect(); bulle.style.left=Math.min(b.width-230,e.clientX-b.left+14)+'px'; bulle.style.top=(e.clientY-b.top+18)+'px'; } } if(!g0||e.pointerId!==g0.id) return; if(!g0.m&&Math.hypot(e.clientX-g0.x,e.clientY-g0.y)<7) return; g0.m=1; const k=1.7/Math.min(st.W,900); st.vue.but=null; st.vue.y=clamp(g0.yy-(e.clientX-g0.x)*k*1.5,-3.05,3.05); st.vue.p=clamp(g0.pp+(e.clientY-g0.y)*k,-.95,1.0); st.vue.t=performance.now(); };
+  zone.onpointerup=zone.onpointercancel=e=>{ if(e&&e.type==='pointerup'&&g0&&!g0.m&&performance.now()-g0.t<600){ const o=EQUIP.viser(st,e.clientX,e.clientY); if(o){ A.resumeAudio(st); o.userData.act(); EQUIP.maj(st); } } g0=null; st.vue.t=performance.now(); }; st.regard=()=>!!g0;
   // volant tactile
   vol.onpointerdown=e=>{ e.preventDefault(); st.touch.steerId=e.pointerId; st.touch.x0=e.clientX; vol.setPointerCapture(e.pointerId); A.resumeAudio(st); };
   vol.onpointermove=e=>{ if(e.pointerId!==st.touch.steerId) return; st.touch.raw=clamp((e.clientX-st.touch.x0)/(vol.clientWidth*.42),-1,1); st.touch.steer=A.curve(st.touch.raw); };
@@ -332,7 +332,7 @@ H.controles=function(st){
   [['.fr','brake'],['.ac','gas']].forEach(k=>{ const b=$(k[0],pd); const on=e=>{ e.preventDefault(); b.setPointerCapture(e.pointerId); st.touch[k[1]]=true; b.classList.add('on'); A.resumeAudio(st); if(k[1]==='gas'&&st.car.gear==='P') A.toast(st,'Sélecteur sur P : touchez P pour passer sur D','info'); }, off=()=>{ st.touch[k[1]]=false; b.classList.remove('on'); }; b.onpointerdown=on; b.onpointerup=off; b.onpointercancel=off; b.oncontextmenu=e=>e.preventDefault(); });
   let dern=performance.now();
   st._iv=setInterval(()=>{ // affichages : 5 fois par seconde
-    const now=performance.now(),dt=st.paused?0:(now-dern)/1000; dern=now; const c=st.car; if(!c||!st.sc2) return; const v=vitesse(st),L=lim(st),re=Math.max(0,st.endS-c.s);
+    EQUIP.maj(st); const now=performance.now(),dt=st.paused?0:(now-dern)/1000; dern=now; const c=st.car; if(!c||!st.sc2) return; const v=vitesse(st),L=lim(st),re=Math.max(0,st.endS-c.s);
     $('[data-h]',bd).textContent=heure(st); const ev=$('[data-v]',bd); ev.textContent=v+' km/h'; ev.className=v>L?'al':''; $('[data-l]',bd).textContent=L+' km/h'; $('[data-r]',bd).textContent=(re>=1000?(re/1000).toFixed(1).replace('.',',')+' km':Math.round(re/10)*10+' m')+' · env. '+Math.max(1,Math.ceil(re/9/60))+' min';
     const ls=st.lastSign, vis=ls&&st.t-ls.t<5; sig.hidden=!vis; if(vis&&sig._i!==ls.t){ sig._i=ls.t; const cg=sig.firstChild.getContext('2d'); cg.clearRect(0,0,256,256); cg.drawImage(window.SIGNS.canvas(ls.idx),0,0); sig.lastChild.textContent=(ls.code?ls.code+' · ':'')+ls.name; }
     const lst=prochaine(st).slice(0,2).map(o=>Math.max(10,Math.round(o.d/10)*10)+' m · '+o.t+(o.k==='feu'?' : '+({G:'vert',Y:'jaune',Rd:'rouge'})[A.lightState(o.i,st.t)]:'')); if(v>L) lst.unshift('Vitesse : revenez à '+L+' km/h'); if(!lst.length) lst.push('Rétroviseurs et distance avec le véhicule devant');
@@ -355,26 +355,29 @@ H.rendu=function(st,dt,wpos){
   const R=st.renderer,c=st.car,T=st.T;
   if(!st.sc2){ construire(st); ciel(st); H.taille(st); st.ui.maj(); }
   const V=st.vue; if(V.but&&!st.regard()){ const q=Math.min(1,dt*7); V.y+=(V.but[0]-V.y)*q; V.p+=(V.but[1]-V.p)*q; if(Math.abs(V.but[0]-V.y)+Math.abs(V.but[1]-V.p)<.004) V.but=null; }
-  else if(!st.siege&&!st.regard()&&performance.now()-(V.t||0)>1600&&Math.abs(c.v)>1){ V.y*=1-Math.min(1,dt*3); V.p*=1-Math.min(1,dt*3); }
+  else if(!st.siege&&!st.dehors&&!st.regard()&&performance.now()-(V.t||0)>1600&&Math.abs(c.v)>1){ V.y*=1-Math.min(1,dt*3); V.p*=1-Math.min(1,dt*3); }
   const p=st.api.pose(T,c.s),phi=p.th+c.psi,fx=Math.sin(phi),fz=Math.cos(phi),rx=-Math.cos(phi),rz=Math.sin(phi),b=wpos(T,c.s,c.d,0),bob=Math.sin(st.t*14)*c.bump*.02,pente=Math.atan(p.sl);
   const mettre=(cam,x,y,z,ry,rxx)=>{ cam.position.set(b[0]+rx*x-fx*z,b[1]+y+bob,b[2]+rz*x-fz*z); cam.rotation.order='YXZ'; cam.rotation.set(rxx,phi+Math.PI+ry,0); };
-  const O=SIEGES[st.siege], k1=st.siege?.45:1, cy=Math.cos(V.y), penche=st.siege?0:clamp((Math.abs(V.y)-1.2)/1.4,0,1)*.13*(V.y>0?-.4:1); // tête légèrement penchée vers le centre pour regarder derrière
-  const incl=(st.incl*k1)*Math.max(0,cy); mettre(st.cam,O.x+penche,O.y,O.z,V.y,pente*cy+incl+V.p);
+  const S0=SIEGES[st.siege],ra=EQUIP.etat(st).siege,O=st.siege?S0:{x:S0.x,y:S0.y+ra.h,z:S0.z+ra.l}, k1=st.siege?.45:1, cy=Math.cos(V.y), penche=st.siege?0:clamp((Math.abs(V.y)-1.2)/1.4,0,1)*.13*(V.y>0?-.4:1); // tête légèrement penchée vers le centre pour regarder derrière
+  const incl=(st.incl*k1)*Math.max(0,cy); let vx=O.x+penche,vy=O.y,vz=O.z,vry=V.y,vrx=incl+V.p;
+  if(st.dehors){ const r=st.portrait?8.6:6.2,el=clamp(.28-V.p,.05,1.2),a=V.y+2.55; vx=Math.sin(a)*Math.cos(el)*r; vz=-.1-Math.cos(a)*Math.cos(el)*r; vy=.75+Math.sin(el)*r; const dx=-vx,dz=-.1-vz; vry=Math.atan2(-dx,-dz); vrx=Math.atan2(.75-vy,Math.hypot(dx,dz)); }
+  if(st._deh!==!!st.dehors){ st._deh=!!st.dehors; st.ext.visible=st._deh; st.cam2.far=st._deh?30:8; st.cam2.updateProjectionMatrix(); }
+  mettre(st.cam,vx,vy,vz,vry,(st.dehors?0:pente*cy)+vrx);
   if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES); }
   st.ciel.position.copy(st.cam.position); st.solLoin.position.set(b[0],b[1]-9,b[2]);
   if(st.headlight){ st.headlight.visible=c.lights; st.headlight.position.set(b[0]+fx*2,b[1]+.8,b[2]+fz*2); st.headlight.target.position.set(b[0]+fx*40,b[1]-1,b[2]+fz*40); }
   R.setScissorTest(false);
   const d3=V.mode==='3d';
   if(d3){ // un rétroviseur par image
-    const i=st._n%3,m=st.rt[i]; const pos=[[0,1.32,-.5,0,-.03],[-1.0,1.0,-.7,-.16,-.05],[1.0,1.0,-.7,.16,-.05]][i]; mettre(m.c,pos[0],pos[1],pos[2],Math.PI+pos[3],pos[4]-pente); R.setRenderTarget(m.r); R.clear(); R.render(st.scene,m.c); R.setRenderTarget(null);
+    const i=st._n%3,m=st.rt[i]; const pos=[[0,1.32,-.5,0,-.03],[-1.0,1.0,-.7,-.16,-.05],[1.0,1.0,-.7,.16,-.05]][i],rg=EQUIP.etat(st).miroir[i]; mettre(m.c,pos[0],pos[1],pos[2],Math.PI+pos[3]+rg[0],pos[4]-pente+rg[1]); R.setRenderTarget(m.r); R.clear(); R.render(st.scene,m.c); R.setRenderTarget(null);
   }
-  if(st._n%3===0){ instruments(st); gps(st); if(d3){ st.tex1.needsUpdate=true; st.tex2.needsUpdate=true; } } st._n++;
+  if(st._n%3===0){ instruments(st); gps(st); EQUIP.ecrans(st); if(d3){ st.tex1.needsUpdate=true; st.tex2.needsUpdate=true; } } st._n++;
   R.setViewport(0,0,st.W,st.H); R.clear(); R.render(st.scene,st.cam);
   if(d3){
-    st.cam2.position.set(O.x+penche,O.y+bob*.3,O.z); st.cam2.rotation.order='YXZ'; st.cam2.rotation.set(incl+V.p,V.y,0); st.feu3.material.color.setHex(c.brake>.05?0xff3a28:0x4a0d0a);
+    st.cam2.position.set(vx,vy+(st.dehors?0:bob*.3),vz); st.cam2.rotation.order='YXZ'; st.cam2.rotation.set(vrx,vry,0); st.feu3.material.color.setHex(c.brake>.05?0xff3a28:0x4a0d0a);
     st.volant.rotation.z=-c.steer*2.5; if(st.commodo) st.commodo.rotation.y=0, st.commodo.rotation.x=0, st.commodo.rotation.z=Math.PI+(c.blinkState==='L'?.12:c.blinkState==='R'?-.12:0);
     st.hz.visible=c.blinkState!=='W'||Math.floor(st.t*2.6)%2===0;
-    const w=st.weather==='pluie'?(.5-.5*Math.cos(st.t*3.4))*1.5:0; st.essuie.forEach(e=>e.rotation.z=w);
+    EQUIP.rendu(st,dt);
     R.clearDepth(); R.render(st.sc2,st.cam2);
   }
   if(st.weather==='pluie'){ if(!st.gouttes) st.gouttes=pluie(st); const g=st.gouttes; g.position.copy(st.cam.position); g.rotation.y=st.cam.rotation.y; g.material.uniforms.t.value=st.t; g.material.uniforms.v.value=Math.max(0,c.v); }

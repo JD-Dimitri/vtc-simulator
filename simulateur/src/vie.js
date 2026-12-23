@@ -50,7 +50,7 @@ V.occupants=function(st,SIEGES){
   if(!V.pret||!st.sc2) return; const O=st.occ||(st.occ={});
   const veut={0:{sexe:'m',graine:.31,haut:0x1d2430,bas:0x15181d}}; if(st.opts.clientName&&st.opts.clientName!=='Sans client') veut[4]={sexe:/^(Mme|Mrs|Ms)/.test(st.opts.clientName)?'f':'m',graine:.12+(st.opts.clientName.length*.137)%.8};
   for(const i in veut) if(!O[i]){ const h=V.creer(veut[i]); if(!h) return; h.play('Sitting_Idle_Loop',0); h.mixer.update(0); const g=new T3.Group(); g.add(h.obj); st.sc2.add(g); h.obj.updateMatrixWorld(true); let b=null,t=null; h.obj.traverse(x=>{ if(x.isBone&&x.name==='pelvis') b=x; if(x.isBone&&/^head$/i.test(x.name)) t=x; }); const p=b.getWorldPosition(new T3.Vector3()), S=SIEGES[i]; g.rotation.y=Math.PI; g.position.set(S.x+p.x,S.assise+.075-p.y,S.dos-.10+p.z); O[i]={g,h}; }
-  for(const i in O){ const o=O[i], moi=+i===st.siege; o.g.visible=!moi; if(!moi&&i==='0'&&st.volant){ o.g.updateMatrixWorld(true); const vo=st.volant; vo.updateMatrixWorld(true); [['l',2.75],['r',.39]].forEach(k=>{ const p=new T3.Vector3(Math.cos(k[1])*.184,Math.sin(k[1])*.184,.055); bras(o.h,k[0],vo.localToWorld(p)); }); } }
+  for(const i in O){ const o=O[i], moi=+i===st.siege; o.g.visible=!moi||!!st.dehors; if(i==='0'){ const r=st.eq.siege; if(o.z0==null){ o.z0=o.g.position.z; o.y0=o.g.position.y; } o.g.position.z=o.z0+r.l; o.g.position.y=o.y0+r.h; } if(o.g.visible&&i==='0'&&st.volant){ o.g.updateMatrixWorld(true); const vo=st.volant; vo.updateMatrixWorld(true); [['l',2.75],['r',.39]].forEach(k=>{ const p=new T3.Vector3(Math.cos(k[1])*.184,Math.sin(k[1])*.184,.055); bras(o.h,k[0],vo.localToWorld(p)); }); } }
 };
 window.VIE=V;
 })();

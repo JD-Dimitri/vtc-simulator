@@ -27,6 +27,7 @@ Mise à jour : 23/12/2026 (Europe/Paris)
 - Neuf ateliers de calcul et huit calculateurs.
 - Conduite 3D : course guidée, conduite libre, exposition des panneaux, examen, courses payées.
 - Monde 3D, lot 1 : regard libre depuis les cinq places, conducteur, client et passants animés.
+- Berline, lot 3 bis : équipements interactifs (panneau, clavier, éléments touchés dans la scène) et vue de l'extérieur.
 - GPS : position unique partagée, carte annoncée comme fictive, sortie de route signalée.
 - Gestion : chiffre d'affaires, marge, résultat et trésorerie séparés.
 - Export et import de toute la progression ; thèmes sombre et clair ; ordinateur et téléphone.
@@ -47,7 +48,7 @@ Mise à jour : 23/12/2026 (Europe/Paris)
 ## Tests et CI
 
 - `bash scripts/verifier-socle.sh`
-- Dans `simulateur/` : `npm run lint`, `npm test` (7), `npm run build`, `npm run test:navigateur` (330 contrôles).
+- Dans `simulateur/` : `npm run lint`, `npm test` (7), `npm run build`, `npm run test:navigateur` (485 contrôles).
 - Exécutés localement sous Chromium, formats 1366 × 768 et 390 × 844. Pas encore essayé sur un vrai téléphone.
 - CI : https://github.com/JD-Dimitri/vtc-simulator/actions
 
@@ -64,16 +65,15 @@ Mise à jour : 23/12/2026 (Europe/Paris)
 ## Décisions attendues
 
 - Images de panneaux : droits, ou abandon des images d'origine.
-- Modèle Porsche à choisir.
 - Modèles 3D de voitures de marque : ressources sous licence à fournir ou à choisir.
 - Architecture : garder l'application autonome ou la porter en React.
 - Licence du projet ; hébergement.
 
 ## Prochaine action concrète
 
-Équipements interactifs de la berline (lot 3 bis) : contact, essuie-glaces, vitres, portes et verrouillage.
+Physique des chocs de la berline (lot 3 bis) : angle, masse et point d'impact, dommages avec effets, portes ouvertes comprises.
 
 ## Progression
 
-- JP (monde 3D) : lot 1 sur 6 fait, et la base de position du lot 6 ; environ 20 %.
-- JPGLOB : environ 45 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).
+- JP (monde 3D) : lot 1 fait, base de position du lot 6, équipements de la berline faits sans la physique ; environ 22 %.
+- JPGLOB : environ 37 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).

@@ -8,6 +8,7 @@
 | Nausée, vomissure | signes annonciateurs, demande d'arrêt, salissure | s'arrêter, sac adapté, aérer, immobiliser, nettoyer |
 | Désaccord, insulte, menace, agression | quatre niveaux, évolution selon les échanges | désescalade, distance, fin de course, aide |
 | Avances d'un ou d'une passagère adulte | proposition, insistance après refus, harcèlement | limite claire, relation professionnelle, suite ou fin de course |
+| Comportement déplacé d'une ou d'un passager adulte à l'arrière | commence à se dévêtir, refuse de cesser, malaise ou ivresse possible ; dit par le dialogue, aucune nudité affichée | garder les yeux sur la route, demander de cesser, s'arrêter en lieu sûr, fin de course ou aide, noter les faits |
 | Fausse réservation, guet-apens | incohérences, lieu changé, pression, isolement, menace | vérifier, renoncer, rejoindre un lieu sûr, demander de l'aide |
 
 ## Règles

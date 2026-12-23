@@ -244,9 +244,10 @@ Drive.start=function(opts){
   st.signMats={}; st.chunks=new Map(); st.planeGeo=new THREE.PlaneGeometry(1,1);
   st.boxGeo=new THREE.BoxGeometry(1,1,1);
   // Véhicule joueur
-  st.car={s:opts.startS||20,d:laneRight(0),psi:0,v:0,steer:0,steerIn:0,gear:opts.gear||'D',throttle:0,brake:0,park:false,
+  st.car={s:opts.startS||20,d:laneRight(0),psi:0,v:0,steer:0,steerIn:0,gear:opts.gear||'D',throttle:0,brake:0,park:(opts.gear||'D')==='P',
     soc:0.62,fuelL:0,fuelTank:43,evDist:0,dist:0,engineOn:false,blink:0,lights:st.night,horn:false,ePower:0,lastA:0,bump:0,odo:48213+((Math.random()*20000)|0)};
   st.car.d=laneRight(st.T.A[Math.floor(st.car.s)]);
+  st.eq=null; EQUIP.etat(st); st.fauter=(t,p,k)=>fault(st,t,p,k);
   st.ai=[]; st.peds=[]; st.carPool=[]; st.pedPool=[];
   // notation
   st.faults=[]; st.ded=0; st.elim=null; st.comfort=0; st.harsh=0; st.fines=[]; st.points=0; st.signsSeen=new Set(); st.toasts=[];
@@ -339,7 +340,7 @@ function setupAudio(st){
     const ev=ctx.createOscillator(); ev.type='sine'; const evg=ctx.createGain(); evg.gain.value=0; ev.connect(evg); evg.connect(master); ev.start();
     const h1=ctx.createOscillator(), h2=ctx.createOscillator(); h1.type=h2.type='square'; h1.frequency.value=415; h2.frequency.value=330; const hg=ctx.createGain(); hg.gain.value=0; h1.connect(hg); h2.connect(hg); hg.connect(master); h1.start(); h2.start();
     st.audio={ctx,
-      update(c){ const t=ctx.currentTime; const rpm=c.engineOn?(900+Math.abs(c.ePower)*40+Math.abs(c.v)*25):0; eng.frequency.setTargetAtTime(rpm/30,t,0.1); eg.gain.setTargetAtTime(c.engineOn?0.18:0,t,0.2); ev.frequency.setTargetAtTime(200+Math.abs(c.v)*30,t,0.1); evg.gain.setTargetAtTime(Math.abs(c.v)>0.5?0.015:0,t,0.2); },
+      update(c){ const t=ctx.currentTime; const rpm=c.regime||0; eng.frequency.setTargetAtTime(rpm/30,t,0.1); eg.gain.setTargetAtTime(c.engineOn?0.18:0,t,0.2); ev.frequency.setTargetAtTime(200+Math.abs(c.v)*30,t,0.1); evg.gain.setTargetAtTime(Math.abs(c.v)>0.5?0.015:0,t,0.2); },
       tick(){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.value=1800; g.gain.value=0.08; o.connect(g); g.connect(master); o.start(); g.gain.setTargetAtTime(0,ctx.currentTime+0.01,0.01); o.stop(ctx.currentTime+0.05); },
       horn(on){ hg.gain.setTargetAtTime(on?0.25:0,ctx.currentTime,0.01); },
       ding(){ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=880; g.gain.value=0.15; o.connect(g); g.connect(master); o.start(); g.gain.setTargetAtTime(0,ctx.currentTime+0.1,0.15); o.stop(ctx.currentTime+0.8); }
@@ -813,6 +814,7 @@ function flash(st){ const f=st.ctl.flash; f.classList.remove('go'); void f.offse
 function physics(st,dt){
   const c=st.car,T=st.T,k=st.keys,tc=st.touch;
   let thr = (k['arrowup']||k['z']||tc.gas)?1:0, brk=(k['arrowdown']||k['s']||tc.brake)?1:0;
+  thr=EQUIP.avant(st,dt,thr);
   // progressivité clavier
   c.throttle=lerp(c.throttle,thr,clamp(dt*(thr>c.throttle?2.2:6),0,1)); c.brake=lerp(c.brake,brk,clamp(dt*(brk>c.brake?3:8),0,1));
   let sIn=0; if(k['arrowleft']||k['q']) sIn-=1; if(k['arrowright']||k['d']&&!k['shift']) sIn+=1;
@@ -861,6 +863,7 @@ function physics(st,dt){
   if(Pkw>0){ if(evOK){ c.soc-=Pkw/0.85/3600/1.3*dt; } else { engine=true; const pe=Pkw+(c.soc<0.45?6:0); fuelRate=pe*235/3600/745; c.soc+= (c.soc<0.45?6:0)/3600/1.3*dt*0.9; } }
   else { const regen = c.brake>0.05||c.throttle<0.02 ? Math.min(30, (c.brake*9800*0.55+(c.gear==='B'?900:300))*Math.abs(c.v)/1000) : 0; c.soc+=regen*0.7/3600/1.3*dt; if(Math.abs(c.v)<0.2 && c.soc<0.35){ engine=true; fuelRate=0.00012; c.soc+=4/3600/1.3*dt; } }
   c.soc=clamp(c.soc,0.15,0.82);
+  if(st.eq.contact<2){ engine=false; fuelRate=0; } c.regime=engine?900+Math.abs(Pkw)*40+Math.abs(c.v)*25:0;
   c.engineOn=engine; c.fuelL+=fuelRate*dt; if(!engine && Math.abs(c.v)>0.5) c.evDist+=Math.abs(ds);
   c.ePower = Pkw>0 ? Pkw : -Math.min(30,(c.brake*9800*0.55+(c.gear==='B'?900:0))*Math.abs(c.v)/1000);
   c.odo+=Math.abs(ds)/1000;

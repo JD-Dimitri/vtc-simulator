@@ -22,10 +22,15 @@ agents, livraisons, arbres de rue à la place des conifères.
 
 ## Lot 3 : véhicules
 
-BMW, Toyota, Lexus, Mercedes-Benz et Porsche (**modèle Porsche à choisir**) ; Bugatti Chiron, Koenigsegg Jesko Absolut, Hennessey Venom F5.
+BMW, Toyota, Lexus, Mercedes-Benz et Porsche (Porsche : le plus récent, voir ci-dessous) ; Bugatti Chiron, Koenigsegg Jesko Absolut, Hennessey Venom F5.
 **Décision** : une reproduction fidèle demande des modèles 3D dont la licence autorise l'usage, avec la
 génération, la source et l'auteur. Sans eux, des véhicules originaux aux noms inventés, chacun avec sa
 propre cabine. Ne jamais présenter la cabine générique comme l'intérieur d'un modèle réel.
+
+Porsche, décision de l'auteur : le modèle le plus récent. Au 23/12/2026, le plus récent trouvé en production est le
+Cayenne Coupé Electric (première mondiale le 24/04/2026, newsroom.porsche.com). La Mission S d'octobre 2026 est une
+étude, et le Boxster électrique est annoncé pour 2027 : à revérifier au moment du lot.
+Sans modèle 3D sous licence, un véhicule original au nom inventé remplace le véhicule de marque.
 
 ## Lot 3 bis : équipements interactifs et physique (tous les véhicules, présents et futurs)
 
@@ -37,13 +42,19 @@ effet doit être signalée comme telle, jamais laissée utilisable en apparence.
 | Direction, accélérateur, frein, sélecteur P R D B | fait |
 | Clignotants, détresse, feux de croisement, klaxon, ceinture du conducteur | fait |
 | Batterie, moteur thermique et puissance à l'écran | fait ; pas de compte-tours |
-| Essuie-glaces | approché : automatiques sous la pluie, sans commande ni eau sur le vitrage |
-| Démarrage et contact, frein de stationnement séparé | à faire |
-| Vitesses d'essuyage, intermittence, lave-glace, désembuage, climatisation, ventilation | à faire |
-| Vitres, position partielle, verrouillage des commandes | à faire |
-| Poignées, portes, serrures, verrouillage centralisé, alarme | à faire |
-| Rétroviseurs, sièges, appuie-têtes, ceintures des passagers, éclairage intérieur | à faire |
-| Coffre, capot, compartiments, prise accessoires | à faire |
+| Contact (arrêt, accessoires, prêt), frein de stationnement, régime du moteur affiché | fait |
+| Essuie-glaces (intermittent, lent, rapide), lave-glace, eau essuyée, feux de route | fait |
+| Désembuage, buée, ventilation, climatisation | fait, calcul simplifié |
+| Vitres, position partielle, blocage des commandes arrière | fait |
+| Portes articulées, poignées, verrouillage, alarme sonore et lumineuse | fait ; pas de choc avec une porte ouverte |
+| Rétroviseurs et siège du conducteur réglables, plafonnier | fait |
+| Coffre, capot, boîte à gants | fait |
+| Vue de l'extérieur, états partagés avec les cinq places | fait, carrosserie générique |
+| Appuie-têtes, autres sièges, ceintures des passagers, montée et descente | à faire |
+| Antibrouillards, régulateur, prise accessoires, allume-cigare, toit ouvrant | non équipée, indiqué à l'écran |
+
+Code : `simulateur/src/equipements.js`. Les actions `EQUIP.actions` servent au panneau, au clavier et aux éléments
+touchés dans la scène ; un nouveau véhicule fournit sa géométrie et réutilise l'état et les actions.
 
 Physique. Aujourd'hui : modèle longitudinal et latéral simplifié ; une collision est détectée, ralentit la
 voiture et compte comme faute ; elle ne dépend ni de l'angle, ni de la masse de l'autre objet. À faire : moteur
