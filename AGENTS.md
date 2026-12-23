@@ -81,6 +81,8 @@ Un exemple cité dans une demande illustre une règle générale : l'appliquer �
 
 ## Monde 3D
 
+- Suivi des lots, des approximations et des décisions : `docs/FEUILLE_DE_ROUTE_3D.md`.
+- Position : une seule source, `simulateur/src/geo.js`. Aucun écran ne recalcule la sienne.
 - Annoncer comme réel seulement ce qui est documenté (route, tronçon, procédure, sanction, performance).
 - Pas de logo ni de copie d'un modèle de marque sans ressource 3D dont la licence le permet.
 - Le mode fantaisiste ne valide aucune compétence du parcours VTC.

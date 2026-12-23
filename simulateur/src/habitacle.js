@@ -2,7 +2,10 @@
    Repère de l'habitacle : x vers la droite, y vers le haut, -z vers l'avant ; origine au sol, au milieu du véhicule. */
 (function(){
 'use strict';
-const T3=THREE, OEIL={x:-0.37,y:1.2,z:0.02}, H={};
+const T3=THREE, H={};
+/* Places : x latéral, y et z des yeux ; assise = hauteur du coussin, dos = position du dossier. */
+const SIEGES=[{n:'Conducteur',x:-.37,y:1.2,z:.02,assise:.57,dos:.40},{n:'Passager avant',x:.38,y:1.2,z:.06,assise:.57,dos:.40},{n:'Arrière gauche',x:-.40,y:1.19,z:.98,assise:.56,dos:1.30},{n:'Arrière milieu',x:0,y:1.215,z:.99,assise:.58,dos:1.30},{n:'Arrière droit',x:.40,y:1.19,z:.98,assise:.56,dos:1.30}];
+H.SIEGES=SIEGES;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const COND="'Barlow Condensed','Arial Narrow',sans-serif", MONO="'JetBrains Mono',monospace";
 
@@ -121,14 +124,14 @@ function construire(st){
   // Portes, montants, pavillon
   [-1,1].forEach(k=>{
     const prof=lisse([[.985,.865],[.978,.835],[.94,.82],[.86,.822],[.78,.805],[.74,.765],[.715,.76],[.68,.80],[.55,.825],[.35,.82],[.2,.80]],34);
-    add(nappe(serie(-1.02,1.0,24),z=>prof.map(p=>[k*(p[1]+.012*Math.pow(clamp((z+.2)/1.2,-1,1),2)),p[0],z])),m.cuir);
-    fil(serie(-1.0,.95,14).map(z=>[k*(.8195+.012*Math.pow(clamp((z+.2)/1.2,-1,1),2)),.905,z]),.0024,m.laiton,G);
+    add(nappe(serie(-1.02,1.62,34),z=>prof.map(p=>[k*(p[1]+.012*Math.pow(clamp((z+.2)/1.2,-1,1),2)),p[0],z])),m.cuir);
+    fil(serie(-1.0,1.6,20).map(z=>[k*(.8195+.012*Math.pow(clamp((z+.2)/1.2,-1,1),2)),.905,z]),.0024,m.laiton,G);
     couture(new T3.CatmullRomCurve3(serie(-.95,.9,14).map(z=>new T3.Vector3(k*(.8175+.012*Math.pow(clamp((z+.2)/1.2,-1,1),2)),.955,z))),170,m.fil,G);
     add(arrondi(.10,.030,.035,.012,.004),m.laiton,k*.805,.845,-.50,0,Math.PI/2,0); // poignée
     for(let i=0;i<4;i++) add(arrondi(.020,.010,.034,.004,.002),m.noir,k*.772,.752,-.42+i*.045,0,0,0);
     // montant avant, custode, montant central
     poutre([k*.845,.93,-1.14],[k*.625,1.415,-.23],.052,.075,m.tissu,G);
-    poutre([k*.625,1.415,-.25],[k*.60,1.44,1.0],.06,.05,m.tissu,G);
+    poutre([k*.625,1.415,-.25],[k*.60,1.44,1.0],.06,.05,m.tissu,G); poutre([k*.60,1.44,.98],[k*.555,1.365,1.62],.06,.05,m.tissu,G); poutre([k*.55,1.375,1.56],[k*.70,.955,2.08],.20,.05,m.tissu,G); add(arrondi(.09,.028,.03,.012,.004),m.laiton,k*.805,.845,.62,0,Math.PI/2,0); // poignée arrière
     poutre([k*.83,.93,.36],[k*.615,1.43,.30],.11,.05,m.tissu,G);
     // ceinture
     if(k<0){ const s=add(nappe(serie(0,1,8),t=>[[-.625+t*.05,1.12-t*.62,.27-t*.05],[-.60+t*.05,1.12-t*.62,.235-t*.05]]),m.noir); s.visible=true; }
@@ -140,7 +143,7 @@ function construire(st){
     poutre([k*.86,.945,-.80],[k*.96,.965,-.76],.05,.03,m.noir,G);
   });
   // pavillon et traverse avant
-  add(nappe(serie(-.62,.62,20),x=>[[-.215,.0],[-.20,.018],[0,.03],[.5,.036],[1.0,.03]].map(p=>[x,1.425+p[1]*(1.4-Math.pow(Math.abs(x)/.62,2)),p[0]])),m.tissu);
+  add(nappe(serie(-.62,.62,20),x=>[[-.215,.0],[-.20,.018],[0,.03],[.5,.036],[1.0,.03],[1.35,.0],[1.66,-.048]].map(p=>[x,1.425+p[1]*(1.4-Math.pow(Math.abs(x)/.62,2)),p[0]])),m.tissu);
   [-1,1].forEach(k=>{ add(arrondi(.40,.014,.13,.006,.004),m.tissu,k*.33,1.428,-.155,.1,0,0); });
   // rétroviseur intérieur
   const ri=new T3.Group(); ri.position.set(-.085,1.292,-.60); ri.rotation.set(.12,-.50,0,'YXZ'); G.add(ri); const rc=new T3.Mesh(arrondi(.252,.075,.030,.028,.008),m.noir); ri.add(rc); const rf=new T3.Mesh(arrondi(.236,.060,.002,.024,0),null); rf.position.z=.0158; ri.add(rf); st.miroirI=rf;
@@ -152,9 +155,17 @@ function construire(st){
   st.essuie=[-.62,.08].map(x=>{ const g=new T3.Group(); g.position.set(x,.968,-1.40); g.rotation.set(-.98,0,0); G.add(g); const r=new T3.Group(); g.add(r); const b=new T3.Mesh(arrondi(.60,.011,.010,.004,.002),m.noir); b.position.x=.31; r.add(b); return r; });
 
   // Sièges
-  const siege=(x)=>{ add(arrondi(.50,.14,.52,.06,.04),m.cuirB,x,.50,.12,.08,0,0); add(arrondi(.50,.62,.14,.10,.05),m.cuirB,x,.86,.46,.22,0,0); add(arrondi(.27,.17,.09,.06,.03),m.cuirB,x,1.255,.55,.15,0,0); }; siege(.40);
+  const siege=(x,z)=>{ z=z||0; add(arrondi(.50,.14,.52,.06,.04),m.cuirB,x,.50,.12+z,.08,0,0); add(arrondi(.50,.62,.14,.10,.05),m.cuirB,x,.86,.46+z,.22,0,0); add(arrondi(.27,.17,.09,.06,.03),m.cuirB,x,1.255,.55+z,.15,0,0); [-.06,.06].forEach(k=>add(new T3.CylinderGeometry(.006,.006,.10,10),m.alu,x+k,1.165,.535+z,.15,0,0));
+    const co=new T3.CatmullRomCurve3(serie(0,1,8).map(t=>new T3.Vector3(x-.19+t*.38,1.10,.5+z))); couture(co,30,m.fil,G); }; siege(.40); st.siegeC=G.children.length; siege(-.37); st.siegeC=G.children.slice(st.siegeC);
+  // banquette arrière, trois appuie-têtes, ceintures, plage et lunette arrière
+  add(arrondi(1.44,.14,.54,.06,.04),m.cuirB,0,.49,1.06,.08,0,0); add(arrondi(1.40,.60,.13,.09,.045),m.cuirB,0,.84,1.38,.24,0,0); [-.24,.24].forEach(x=>couture(new T3.CatmullRomCurve3([[x,.60,1.245],[x,.85,1.306],[x,1.08,1.362]].map(p=>new T3.Vector3(...p))),46,m.fil,G));
+  [-.40,0,.40].forEach(x=>{ add(arrondi(x?.25:.22,x?.16:.12,.08,.05,.03),m.cuirB,x,x?1.215:1.18,1.475,.16,0,0); });
+  [-1,1].forEach(k=>add(nappe(serie(0,1,8),t=>[[k*(.60-t*.12),1.13-t*.56,1.375-t*.17],[k*(.565-t*.12),1.13-t*.56,1.37-t*.17]]),m.noir));
+  add(nappe(serie(-.80,.80,16),x=>[[.965,1.47],[.955,1.62],[.945,1.90],[.945,2.10]].map(p=>[x,p[0]-.02*Math.pow(Math.abs(x)/.8,3),p[1]])),m.tissu); add(new T3.PlaneGeometry(1.7,.8),m.noir,0,.56,1.5);
+  add(nappe(serie(-.80,.80,16),x=>lisse([[.955,2.08],[.965,2.2],[.955,2.45],[.92,2.62],[.80,2.68]],12).map(p=>[x,p[0]-.05*Math.pow(Math.abs(x)/.8,2.6),p[1]])),m.carros);
+  poutre([-.55,1.385,1.62],[.55,1.385,1.62],.05,.03,m.tissu,G); const feu3=add(arrondi(.22,.022,.02,.006,.002),new T3.MeshBasicMaterial({color:0x4a0d0a}),0,.965,2.02); st.feu3=feu3;
   // plancher et cloison avant : ferme tout l'habitacle
-  add(new T3.PlaneGeometry(1.72,2.4),m.noir,0,.21,-.1,-Math.PI/2,0,0); add(new T3.PlaneGeometry(1.72,.8),m.noir,0,.55,-.97);
+  add(new T3.PlaneGeometry(1.72,3.2),m.noir,0,.21,.3,-Math.PI/2,0,0); add(arrondi(.30,.20,1.0,.06,.03),m.tissu,0,.27,.95); add(new T3.PlaneGeometry(1.72,.8),m.noir,0,.55,-.97);
   [[-.30,.06,.11],[-.44,.085,.075]].forEach(p=>add(arrondi(p[1],p[2],.012,.01,.003),m.alu,p[0],.40,-.86,-.6,0,0));
 
   st.sc2=sc; st.tex1=e1.t; st.tex2=e2.t;
@@ -231,7 +242,7 @@ function prochaine(st){ // prochain point à surveiller sur l'itinéraire
   const T=st.T,s=st.car.s,o=[]; T.inters.forEach(i=>{ const d=i.s-8.5-s; if(d>0&&d<260) o.push({d,t:i.kind==='feu'?'Feu tricolore':i.kind==='stop'?'Stop':i.kind==='cedez'?'Cédez le passage':i.kind==='pd'?'Priorité à droite':'Intersection, je suis prioritaire',k:i.kind,i}); });
   T.cws.forEach(c=>{ const d=c.s-s-3; if(d>0&&d<160&&!c.inter) o.push({d,t:'Passage piéton',k:'pieton'}); }); return o.sort((a,b)=>a.d-b.d); }
 function gps(st){
-  const compact=st.portrait&&st.vue.mode==='2d',W=1048,Hh=compact?400:656; if(st.cvG.height!==Hh) st.cvG.height=Hh; const g=st.cvG.getContext('2d'),T=st.T,c=st.car,p=st.api.pose(T,c.s),phi=p.th+c.psi;
+  const compact=st.portrait&&st.vue.mode==='2d',W=1048,Hh=compact?400:656; if(st.cvG.height!==Hh) st.cvG.height=Hh; const g=st.cvG.getContext('2d'),T=st.T,c=st.car,p=GEO.position(st),phi=p.angle; // position réelle du véhicule, écart latéral compris
   g.fillStyle='#0c1116'; g.fillRect(0,0,W,Hh); const mw=compact?W:690; g.save(); g.beginPath(); g.rect(0,0,mw,Hh); g.clip();
   const sc=1.9,cx=mw/2,cy=Hh*.80,fx=Math.sin(phi),fz=Math.cos(phi); const tf=(x,z)=>{ const dx=x-p.x,dz=z-p.z,l=dx*fx+dz*fz,r=-dx*fz+dz*fx; const k=1/(1+Math.max(-60,l)*.0016); return [cx+r*sc*k,cy-l*sc*k*.82]; };
   g.fillStyle='#10171d'; g.fillRect(0,0,mw,Hh); g.lineCap='round'; g.lineJoin='round';
@@ -243,8 +254,10 @@ function gps(st){
   if(st.endS-c.s<430){ const q=tf(T.X[st.endS|0],T.Z[st.endS|0]); g.fillStyle='#e8322a'; g.beginPath(); g.arc(q[0],q[1]-20,17,Math.PI*.85,Math.PI*2.15); g.lineTo(q[0],q[1]+10); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(q[0],q[1]-20,6,0,7); g.fill(); }
   g.fillStyle='#e8322a'; g.strokeStyle='#fff'; g.lineWidth=4; g.beginPath(); g.moveTo(cx,cy-28); g.lineTo(cx+20,cy+20); g.lineTo(cx,cy+10); g.lineTo(cx-20,cy+20); g.closePath(); g.fill(); g.stroke();
   g.restore();
-  const reste=Math.max(0,st.endS-c.s), nx=prochaine(st)[0], dm=d=>d>=1000?(d/1000).toFixed(1).replace('.',',')+' km':Math.round(d/10)*10+' m';
+  const reste=p.reste, nx=prochaine(st)[0], dm=d=>d>=1000?(d/1000).toFixed(1).replace('.',',')+' km':Math.round(d/10)*10+' m';
   g.fillStyle='rgba(8,10,12,.93)'; g.fillRect(0,0,mw,104); g.textAlign='left'; g.fillStyle='#5fd0e6'; g.font='600 50px '+MONO; const d0=dm(nx?nx.d:reste); g.fillText(d0,26,68); const dw=g.measureText(d0).width; g.fillStyle='#f1ece2'; g.font='600 36px '+COND; g.fillText(nx?nx.t:'Point de dépose',50+dw,66,mw-dw-70);
+  if(!p.surRoute){ g.fillStyle='#3a1512'; g.fillRect(0,0,mw,104); g.fillStyle='#ffc4bd'; g.font='600 38px '+COND; g.fillText('Hors de la route : revenez à '+p.cote,26,66,mw-50); }
+  g.fillStyle='rgba(8,10,12,.88)'; g.fillRect(0,Hh-52,mw,52); g.fillStyle=p.fictive?'#ffb300':'#3ddc84'; g.font='600 25px '+COND; g.fillText(p.fictive?'Carte fictive · '+p.lieu:p.lieu+' · '+p.geo.lat.toFixed(5)+', '+p.geo.lon.toFixed(5),22,Hh-17,mw-40);
   if(compact) return;
   // application chauffeur (fictive)
   const x=mw; g.fillStyle='#14171a'; g.fillRect(x,0,W-x,Hh); g.fillStyle='#c8a45a'; g.fillRect(x,0,3,Hh); g.fillStyle='#e8322a'; g.font='600 24px '+COND; g.fillText('C O U R S E   E N   C O U R S',x+28,50); g.fillStyle='#f1ece2'; g.font='600 44px '+COND; g.fillText(st.opts.clientName||'Mme Laurent',x+28,104,W-x-48);
@@ -263,7 +276,7 @@ const ETAPES=[
 ];
 H.controles=function(st){
   const r=st.root, guide=st.opts.mode2==='guide', E=(t,c,h)=>{ const e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; r.appendChild(e); return e; };
-  st.cvI=toile(1140,428,()=>{}); st.cvG=toile(1048,656,()=>{}); st.ceinture=!guide; st.vue={y:0,p:0,mode:st.opts.vue||'3d'}; st.etape=0; st._n=0;
+  st.cvI=toile(1140,428,()=>{}); st.cvG=toile(1048,656,()=>{}); st.ceinture=!guide; st.vue={y:0,p:0,mode:st.opts.vue||'3d'}; st.siege=0; st.etape=0; st._n=0;
   const zone=E('div','p-regard'); zone.setAttribute('aria-hidden','true');
   const bd=E('div','p-bandeau vis',`<dl><div><dt>Véhicule</dt><dd>Berline hybride</dd></div><div><dt>Heure</dt><dd data-h>--:--</dd></div><div><dt>Destination</dt><dd class="dest">${st.opts.arrivee||'Hôtel du Parc'}</dd></div><div><dt>Vitesse</dt><dd data-v>0 km/h</dd></div><div><dt>Limite</dt><dd data-l>50 km/h</dd></div><div><dt>Reste</dt><dd data-r>–</dd></div></dl>`);
   const sv=E('section','p-surv',`<h3>À surveiller</h3><ul></ul>`), msg=E('div','p-msg'); msg.setAttribute('role','status');
@@ -271,7 +284,7 @@ H.controles=function(st){
   const dock=E('div','p-dock'); dock.append(st.cvI,st.cvG); st.cvI.setAttribute('role','img'); st.cvI.setAttribute('aria-label','Instruments : vitesse, limite, puissance, témoins'); st.cvG.setAttribute('role','img'); st.cvG.setAttribute('aria-label','Navigation et course en cours');
   const vol=E('div','p-volant','<i aria-hidden="true"></i><span>Volant : glissez</span>'); vol.setAttribute('role','slider'); vol.setAttribute('aria-label','Volant'); vol.setAttribute('aria-valuemin','-100'); vol.setAttribute('aria-valuemax','100'); vol.setAttribute('aria-valuenow','0');
   const pd=E('div','p-pedales','<button type="button" class="ped fr">Frein</button><button type="button" class="ped ac">Accél.</button>');
-  const bar=E('div','p-barre vis',`<button type="button" data-a="retour" class="vert">← Retour</button><button type="button" data-a="menu" aria-expanded="false">☰ Menu</button><button type="button" data-a="etapes" aria-expanded="false">🧭 Étapes</button><span class="sep"></span><button type="button" data-a="L" aria-label="Clignotant gauche">◀</button><button type="button" data-a="W" aria-label="Feux de détresse">⚠</button><button type="button" data-a="R" aria-label="Clignotant droit">▶</button><button type="button" data-a="feux">Feux</button><button type="button" data-a="klaxon">Klaxon</button><button type="button" data-a="rapport" aria-label="Sélecteur de marche">P</button><button type="button" data-a="vue" class="cy">Vue 2D</button>`);
+  const bar=E('div','p-barre vis',`<button type="button" data-a="retour" class="vert">← Retour</button><button type="button" data-a="menu" aria-expanded="false">☰ Menu</button><button type="button" data-a="etapes" aria-expanded="false">🧭 Étapes</button><button type="button" data-a="siege" aria-expanded="false">Places</button><span class="sep"></span><button type="button" data-a="L" aria-label="Clignotant gauche">◀</button><button type="button" data-a="W" aria-label="Feux de détresse">⚠</button><button type="button" data-a="R" aria-label="Clignotant droit">▶</button><button type="button" data-a="feux">Feux</button><button type="button" data-a="klaxon">Klaxon</button><button type="button" data-a="rapport" aria-label="Sélecteur de marche">P</button><button type="button" data-a="vue" class="cy">Vue 2D</button>`);
   const menu=E('div','p-panneau vis'); menu.hidden=true; const voile=E('div','p-voile'); voile.hidden=true;
   const $=(s,p)=>(p||r).querySelector(s), B=n=>$(`[data-a="${n}"]`,bar), A=st.api;
   st.ctl={dialog:E('div','dialog'),flash:null}; st.ctl.dialog.style.display='none'; st.ctl.dialog.setAttribute('role','dialog'); st.ctl.dialog.setAttribute('aria-label','Échange avec le client'); const sig=E('div','p-sign','<canvas width="256" height="256"></canvas><span></span>'); sig.hidden=true; st.ctl.flash=E('div','p-flash');
@@ -287,7 +300,7 @@ H.controles=function(st){
     <fieldset><legend>Qualité graphique</legend>${[['eco','Économie'],['standard','Standard'],['haute','Haute']].map(q=>`<label><input type="radio" name="q" value="${q[0]}" ${(o.qualite||'standard')===q[0]?'checked':''}> ${q[1]}</label>`).join('')}</fieldset>
     <button type="button" class="btn ghost" data-m="appliquer">Appliquer et recommencer</button>`:''}
     <button type="button" class="btn ghost" data-m="incliner">${st.tilt.on?'Arrêter le volant par inclinaison':'Tourner en inclinant le téléphone'}</button>
-    <p class="aide">Clavier : ↑ accélérer · ↓ freiner · ← → volant · A et E clignotants · W détresse · L feux · H klaxon · R marche arrière · Échap menu. Faites glisser l’image pour regarder autour de vous.</p>`;
+    <p class="aide">Clavier : ↑ accélérer · ↓ freiner · ← → volant · A et E clignotants · W détresse · L feux · H klaxon · R marche arrière · Échap menu. V change de place · U et O regardent à gauche et à droite · I et K en haut et en bas · X derrière · C devant. Faites glisser l’image pour tourner la tête.</p>`;
     menu.onclick=e=>{ const a=e.target.dataset.m; if(!a) return; if(a==='reprendre') basc(); if(a==='incliner'){ st.tilt.on?A.disableTilt(st,true):A.enableTilt(st); basc(); }
       if(a==='appliquer'){ const q=menu.querySelector('[name=q]:checked').value; st.opts.relancer({night:$('[data-c=night]',menu).checked,weather:$('[data-c=pluie]',menu).checked?'pluie':'sec',qualite:q,vue:st.vue.mode}); } };
     menu.querySelector('.btn').focus();
@@ -298,12 +311,19 @@ H.controles=function(st){
   dessEtape(); dessListe();
   bar.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset.a,c=st.car; A.resumeAudio(st);
     if(a==='retour'){ if(st.opts.retour) st.opts.retour(); else if(confirm('Quitter la conduite ?')) A.endRun(st,'abandon'); } else if(a==='menu') basc(); else if(a==='etapes'){ if(st.etape>=ETAPES.length) st.etape=0; con.hidden=!con.hidden; dessListe(); dessEtape(); }
+    else if(a==='siege'){ pl.hidden=!pl.hidden; pl.style.bottom=(r.getBoundingClientRect().bottom-bar.getBoundingClientRect().top+8)+'px'; b.setAttribute('aria-expanded',!pl.hidden); }
     else if(a==='L'||a==='R'||a==='W') A.toggleBlink(st,a); else if(a==='feux'){ c.lights=!c.lights; st.ui.maj(); }
     else if(a==='rapport') A.setGear(st,{P:'D',D:'B',B:'R',R:'P'}[c.gear]); else if(a==='vue'){ st.vue.mode=st.vue.mode==='3d'?'2d':'3d'; H.taille(st); } };
   const kx=B('klaxon'); kx.onpointerdown=()=>{ A.resumeAudio(st); A.horn(st,true); }; kx.onpointerup=kx.onpointerleave=()=>A.horn(st,false);
+  // places et direction du regard
+  const pl=E('div','p-places vis',`<b>Je m’assieds à la place</b><div class="pls">${SIEGES.map((s,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===0}">${s.n}</button>`).join('')}</div><b>Je regarde</b><div class="pls rg"><button type="button" data-r="g">À gauche</button><button type="button" data-r="av">Devant</button><button type="button" data-r="d">À droite</button><button type="button" data-r="h">En haut</button><button type="button" data-r="ar">Derrière</button><button type="button" data-r="b">En bas</button></div>`); pl.hidden=true;
+  H.asseoir=(st,i)=>{ st.siege=i; st.vue.y=0; st.vue.p=0; st.vue.but=null; pl.querySelectorAll('[data-s]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i)); st.cvI&&A.toast(st,i?'Place : '+SIEGES[i].n+'. La voiture garde ses commandes.':'Place du conducteur','info'); };
+  H.regarder=(st,d)=>{ const v=st.vue; v.t=performance.now()+6000; v.but={g:[1.35,0],d:[-1.35,0],av:[0,0],h:[v.y,.75],b:[v.y,-.7],ar:[v.y<0?-Math.PI+.12:Math.PI-.12,-.02]}[d]; };
+  pl.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.s) H.asseoir(st,+b.dataset.s); else H.regarder(st,b.dataset.r); };
+  H.touche=(st,k)=>{ const m={u:'g',o:'d',i:'h',k:'b',x:'ar',c:'av'}; if(k==='v') H.asseoir(st,(st.siege+1)%5); else if(m[k]) H.regarder(st,m[k]); };
   // regard : glisser sur l'image
   let g0=null; zone.onpointerdown=e=>{ g0={id:e.pointerId,x:e.clientX,y:e.clientY,yy:st.vue.y,pp:st.vue.p}; zone.setPointerCapture(e.pointerId); };
-  zone.onpointermove=e=>{ if(!g0||e.pointerId!==g0.id) return; const k=1.7/Math.min(st.W,900); st.vue.y=clamp(g0.yy-(e.clientX-g0.x)*k,-1.35,1.35); st.vue.p=clamp(g0.pp+(e.clientY-g0.y)*k,-.75,.35); st.vue.t=performance.now(); };
+  zone.onpointermove=e=>{ if(!g0||e.pointerId!==g0.id) return; const k=1.7/Math.min(st.W,900); st.vue.but=null; st.vue.y=clamp(g0.yy-(e.clientX-g0.x)*k*1.5,-3.05,3.05); st.vue.p=clamp(g0.pp+(e.clientY-g0.y)*k,-.95,1.0); st.vue.t=performance.now(); };
   zone.onpointerup=zone.onpointercancel=()=>{ g0=null; st.vue.t=performance.now(); }; st.regard=()=>!!g0;
   // volant tactile
   vol.onpointerdown=e=>{ e.preventDefault(); st.touch.steerId=e.pointerId; st.touch.x0=e.clientX; vol.setPointerCapture(e.pointerId); A.resumeAudio(st); };
@@ -313,7 +333,7 @@ H.controles=function(st){
   let dern=performance.now();
   st._iv=setInterval(()=>{ // affichages : 5 fois par seconde
     const now=performance.now(),dt=st.paused?0:(now-dern)/1000; dern=now; const c=st.car; if(!c||!st.sc2) return; const v=vitesse(st),L=lim(st),re=Math.max(0,st.endS-c.s);
-    $('[data-h]',bd).textContent=heure(st); const ev=$('[data-v]',bd); ev.textContent=v+' km/h'; ev.className=v>L?'al':''; $('[data-l]',bd).textContent=L+' km/h'; $('[data-r]',bd).textContent=(re>=1000?(re/1000).toFixed(1).replace('.',',')+' km':Math.round(re/10)*10+' m')+' · '+Math.max(1,Math.ceil(re/9/60))+' min';
+    $('[data-h]',bd).textContent=heure(st); const ev=$('[data-v]',bd); ev.textContent=v+' km/h'; ev.className=v>L?'al':''; $('[data-l]',bd).textContent=L+' km/h'; $('[data-r]',bd).textContent=(re>=1000?(re/1000).toFixed(1).replace('.',',')+' km':Math.round(re/10)*10+' m')+' · env. '+Math.max(1,Math.ceil(re/9/60))+' min';
     const ls=st.lastSign, vis=ls&&st.t-ls.t<5; sig.hidden=!vis; if(vis&&sig._i!==ls.t){ sig._i=ls.t; const cg=sig.firstChild.getContext('2d'); cg.clearRect(0,0,256,256); cg.drawImage(window.SIGNS.canvas(ls.idx),0,0); sig.lastChild.textContent=(ls.code?ls.code+' · ':'')+ls.name; }
     const lst=prochaine(st).slice(0,2).map(o=>Math.max(10,Math.round(o.d/10)*10)+' m · '+o.t+(o.k==='feu'?' : '+({G:'vert',Y:'jaune',Rd:'rouge'})[A.lightState(o.i,st.t)]:'')); if(v>L) lst.unshift('Vitesse : revenez à '+L+' km/h'); if(!lst.length) lst.push('Rétroviseurs et distance avec le véhicule devant');
     const h=lst.map(x=>'<li>'+x+'</li>').join(''); if(h!==sv._h){ sv._h=h; $('ul',sv).innerHTML=h; }
@@ -334,10 +354,13 @@ function ciel(st){
 H.rendu=function(st,dt,wpos){
   const R=st.renderer,c=st.car,T=st.T;
   if(!st.sc2){ construire(st); ciel(st); H.taille(st); st.ui.maj(); }
-  const V=st.vue; if(!st.regard()&&performance.now()-(V.t||0)>1600&&Math.abs(c.v)>1){ V.y*=1-Math.min(1,dt*3); V.p*=1-Math.min(1,dt*3); }
+  const V=st.vue; if(V.but&&!st.regard()){ const q=Math.min(1,dt*7); V.y+=(V.but[0]-V.y)*q; V.p+=(V.but[1]-V.p)*q; if(Math.abs(V.but[0]-V.y)+Math.abs(V.but[1]-V.p)<.004) V.but=null; }
+  else if(!st.siege&&!st.regard()&&performance.now()-(V.t||0)>1600&&Math.abs(c.v)>1){ V.y*=1-Math.min(1,dt*3); V.p*=1-Math.min(1,dt*3); }
   const p=st.api.pose(T,c.s),phi=p.th+c.psi,fx=Math.sin(phi),fz=Math.cos(phi),rx=-Math.cos(phi),rz=Math.sin(phi),b=wpos(T,c.s,c.d,0),bob=Math.sin(st.t*14)*c.bump*.02,pente=Math.atan(p.sl);
   const mettre=(cam,x,y,z,ry,rxx)=>{ cam.position.set(b[0]+rx*x-fx*z,b[1]+y+bob,b[2]+rz*x-fz*z); cam.rotation.order='YXZ'; cam.rotation.set(rxx,phi+Math.PI+ry,0); };
-  mettre(st.cam,OEIL.x,OEIL.y,OEIL.z,V.y,pente+st.incl+V.p);
+  const O=SIEGES[st.siege], k1=st.siege?.45:1, cy=Math.cos(V.y), penche=st.siege?0:clamp((Math.abs(V.y)-1.2)/1.4,0,1)*.13*(V.y>0?-.4:1); // tête légèrement penchée vers le centre pour regarder derrière
+  const incl=(st.incl*k1)*Math.max(0,cy); mettre(st.cam,O.x+penche,O.y,O.z,V.y,pente*cy+incl+V.p);
+  if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES); }
   st.ciel.position.copy(st.cam.position); st.solLoin.position.set(b[0],b[1]-9,b[2]);
   if(st.headlight){ st.headlight.visible=c.lights; st.headlight.position.set(b[0]+fx*2,b[1]+.8,b[2]+fz*2); st.headlight.target.position.set(b[0]+fx*40,b[1]-1,b[2]+fz*40); }
   R.setScissorTest(false);
@@ -348,7 +371,7 @@ H.rendu=function(st,dt,wpos){
   if(st._n%3===0){ instruments(st); gps(st); if(d3){ st.tex1.needsUpdate=true; st.tex2.needsUpdate=true; } } st._n++;
   R.setViewport(0,0,st.W,st.H); R.clear(); R.render(st.scene,st.cam);
   if(d3){
-    st.cam2.position.set(OEIL.x,OEIL.y+bob*.3,OEIL.z); st.cam2.rotation.order='YXZ'; st.cam2.rotation.set(st.incl+V.p,V.y,0);
+    st.cam2.position.set(O.x+penche,O.y+bob*.3,O.z); st.cam2.rotation.order='YXZ'; st.cam2.rotation.set(incl+V.p,V.y,0); st.feu3.material.color.setHex(c.brake>.05?0xff3a28:0x4a0d0a);
     st.volant.rotation.z=-c.steer*2.5; if(st.commodo) st.commodo.rotation.y=0, st.commodo.rotation.x=0, st.commodo.rotation.z=Math.PI+(c.blinkState==='L'?.12:c.blinkState==='R'?-.12:0);
     st.hz.visible=c.blinkState!=='W'||Math.floor(st.t*2.6)%2===0;
     const w=st.weather==='pluie'?(.5-.5*Math.cos(st.t*3.4))*1.5:0; st.essuie.forEach(e=>e.rotation.z=w);

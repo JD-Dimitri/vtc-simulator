@@ -216,7 +216,7 @@ Drive.start=function(opts){
   // DOM
   const cv3=document.createElement('canvas'); cv3.className='d3';
   cv3.setAttribute('role','img'); cv3.setAttribute('aria-label','Vue du poste de conduite en trois dimensions'); root.appendChild(cv3);
-  st.api={ENV,setGear,toggleBlink,horn,endRun,enableTilt,disableTilt,resumeAudio,pose,idx,lightState,toast,clamp,lerp,curve,kmh};
+  st.api={ENV,setGear,toggleBlink,horn,endRun,enableTilt,disableTilt,resumeAudio,pose,idx,lightState,toast,clamp,lerp,curve,kmh,edgeR,wpos};
   window.HABITACLE.controles(st);
   // Three
   const renderer=new THREE.WebGLRenderer({canvas:cv3,antialias:opts.qualite!=='eco',powerPreference:'high-performance'});
@@ -276,6 +276,7 @@ Drive.stop=function(silent){
   window.removeEventListener('resize',st.resize);
   window.removeEventListener('devicemotion',st.onMotion); window.removeEventListener('keydown',st.kd); window.removeEventListener('keyup',st.ku);
   try{ st.audio && st.audio.ctx.close(); }catch(e){}
+  try{ window.VIE&&VIE.fin(st); }catch(e){}
   st.chunks.forEach(ch=>disposeChunk(st,ch));
   try{ st.renderer.dispose(); }catch(e){}
   if(st.ui) st.ui.fin(); try{ st.renderer.forceContextLoss(); }catch(e){}
@@ -293,6 +294,7 @@ function setupInput(st){
   st.kd=e=>{ if(!R) return; const k=e.key.toLowerCase(); st.keys[k]=true;
     if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
     if(k==='a') toggleBlink(st,'L'); if(k==='e') toggleBlink(st,'R'); if(k==='w') toggleBlink(st,'W');
+    if(window.HABITACLE.touche&&!e.repeat) HABITACLE.touche(st,k);
     if(k==='l') st.car.lights=!st.car.lights; if(k==='h') horn(st,true);
     if(k==='r') setGear(st,'R'); if(k==='d'&&e.shiftKey) setGear(st,'D'); if(k==='b') setGear(st,st.car.gear==='B'?'D':'B');
     if(k==='escape') togglePause(st);
@@ -581,13 +583,13 @@ function makeCar(st,type){
   st.scene.add(g); return g;
 }
 function getCar(st,type){ const pool=st.carPool; for(let i=0;i<pool.length;i++){ if(pool[i].userData.type===type && !pool[i].visible){ pool[i].visible=true; return pool[i]; } } const g=makeCar(st,type); g.userData.type=type; pool.push(g); return g; }
-function makePed(st){ const g=new THREE.Group(); const cols=[0x2e4a7d,0x7d2e2e,0x2e6e3e,0x555555,0xc08a2a,0x6a3e8a]; const m=new THREE.MeshLambertMaterial({color:cols[(Math.random()*cols.length)|0]});
+function makePed(st){ const pers=window.VIE&&VIE.pieton(st,null); if(pers) return pers; const g=new THREE.Group(); const cols=[0x2e4a7d,0x7d2e2e,0x2e6e3e,0x555555,0xc08a2a,0x6a3e8a]; const m=new THREE.MeshLambertMaterial({color:cols[(Math.random()*cols.length)|0]});
   const skin=st._skin||(st._skin=new THREE.MeshLambertMaterial({color:0xc8a07a})); const leg=st._leg||(st._leg=new THREE.MeshLambertMaterial({color:0x22252a}));
   const b=new THREE.Mesh(st.boxGeo,m); b.scale.set(0.45,0.65,0.28); b.position.y=1.15; g.add(b);
   const h=new THREE.Mesh(st.boxGeo,skin); h.scale.set(0.22,0.24,0.22); h.position.y=1.62; g.add(h);
   const l=new THREE.Mesh(st.boxGeo,leg); l.scale.set(0.38,0.82,0.22); l.position.y=0.41; g.add(l);
   st.scene.add(g); return g; }
-function getPed(st){ const p=st.pedPool.find(x=>!x.visible); if(p){ p.visible=true; return p; } const g=makePed(st); st.pedPool.push(g); return g; }
+function getPed(st){ const p=st.pedPool.find(x=>!x.visible&&(!window.VIE||!VIE.pret||x.userData.h)); if(p){ p.visible=true; return p; } const g=makePed(st); st.pedPool.push(g); return g; }
 
 function spawnTraffic(st,dt){
   const T=st.T, c=st.car, env=T.EN[idx(T,c.s)];
@@ -712,7 +714,7 @@ function updatePeds(st,dt){
     else if(p.state==='crossing'){ p.d+=Math.sign(p.to-p.d)*p.v*dt; if(Math.abs(p.to-p.d)<0.2) p.state='done'; }
     const w=wpos(T,p.s,p.d,T.EN[idx(T,p.s)]===ENV.VILLE&&p.state!=='crossing'?0.15:0); const th=pose(T,p.s).th;
     p.mesh.position.set(w[0],w[1],w[2]); p.mesh.rotation.y=th+(p.to>p.d?-Math.PI/2:Math.PI/2);
-    if(p.state==='crossing'){ p.mesh.children[2].scale.y=0.82+Math.sin(st.t*10)*0.04; }
+    if(p.mesh.userData.h) VIE.anime(p.mesh,p.state==='crossing'?p.v:0); else if(p.state==='crossing') p.mesh.children[2].scale.y=0.82+Math.sin(st.t*10)*0.04;
   }
   st.peds=st.peds.filter(p=>{ const k=!(p.state==='done'&&Math.abs(p.s-c.s)>30) && p.s>c.s-120; if(!k) p.mesh.visible=false; return k; });
 }
@@ -895,7 +897,7 @@ function answer(st,i){
 function step(st,dt){
   st.t+=dt;
   physics(st,dt);
-  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt);
+  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) VIE.passants(st,dt,st.api);
   if(st.mode!=='free' || st.opts.rulesInFree!==false) rules(st,dt);
   dialogs(st);
   if(st.audio) st.audio.update(st.car);

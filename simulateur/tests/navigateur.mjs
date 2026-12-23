@@ -89,6 +89,26 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
     const lim = await e(() => { const s = Drive.getState(); return [s.T.LIM[2], s.T.lims[0]?.v]; }); if (nom === 'montagne' || nom === 'autoroute de nuit') v(`${n} ${nom} : limite cohérente au départ`, lim[0] >= 70, lim);
     await fige(); await p.locator('.p-barre [data-a=retour]').click(); await t(1000); v(`${n} conduite ${nom} : retour`, !(await e(() => Drive.isRunning()))); await e(() => closeModal());
   }
+  // Places, regard, personnages
+  await e(() => courseGuidee()); await p.waitForFunction(() => window.VIE.pret && Drive.getState().occ && Drive.getState().occ[4] && (Drive.getState().passants || []).length > 1, null, { timeout: 120000 }); await photo('personnages');
+  const oeil = () => e(() => { const c2 = Drive.getState().cam2; return [c2.position.x, c2.position.z]; });
+  for (let i = 0; i < 5; i += 1) {
+    await e((k) => HABITACLE.asseoir(Drive.getState(), k), i); await t(700);
+    const o = await oeil(); const z = await e((k) => ({ s: HABITACLE.SIEGES[k], v: Object.entries(Drive.getState().occ).map(([a, b]) => [+a, b.g.visible]) }), i);
+    v(`${n} place ${i + 1} : yeux à la bonne place`, Math.abs(o[0] - z.s.x) < 0.02 && Math.abs(o[1] - z.s.z) < 0.02, o);
+    v(`${n} place ${i + 1} : on ne voit pas son propre corps`, z.v.every(([a, b]) => b === (a !== i)), JSON.stringify(z.v));
+    for (const [d, test] of [['ar', (y) => Math.abs(y) > 2.8], ['g', (y) => y > 1.2], ['d', (y) => y < -1.2], ['av', (y) => Math.abs(y) < 0.1]]) { await e((x) => HABITACLE.regarder(Drive.getState(), x), d); await p.waitForFunction(() => !Drive.getState().vue.but, null, { timeout: 60000 }); v(`${n} place ${i + 1} : regard ${d}`, test(await e(() => Drive.getState().vue.y))); }
+  }
+  await p.keyboard.press('v'); v(`${n} touche V : place suivante`, (await e(() => Drive.getState().siege)) === 0);
+  await p.locator('.p-barre [data-a=siege]').click(); await t(300); await photo('places');
+  v(`${n} panneau des places entier à l'écran`, await e(() => { const b = document.querySelector('.p-places').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= document.querySelector('.p-barre').getBoundingClientRect().top + 1; }));
+  const nav2 = await e(() => { const s = Drive.getState(); const a = GEO.position(s); const w = s.api.wpos(s.T, s.car.s, s.car.d, 0); s.car.d += 1; const b = GEO.position(s); s.car.d += 12; const h = GEO.position(s); s.car.d -= 13; const k = GEO.position(s); return { pareil: a.x === w[0] && a.z === w[2] && k.x === a.x, bouge: Math.hypot(b.x - a.x, b.z - a.z), hors: !h.surRoute && a.surRoute, fictive: a.fictive && a.geo === null, lieu: a.lieu }; });
+  v(`${n} GPS : même position que la voiture, sans recalage artificiel`, nav2.pareil && Math.abs(nav2.bouge - 1) < 0.01 && nav2.hors && nav2.fictive && nav2.lieu === 'Villebourg', JSON.stringify(nav2));
+  const foule = await e(() => { const s = Drive.getState(); const L = s.passants; return { rue: L.every((q) => q.oa > 0.9 && q.oa < 3.1), croise: L.every((a, i) => L.every((b, j) => i === j || a.cote !== b.cote || Math.hypot(a.s - b.s, a.oa - b.oa) > 0.35)) }; });
+  v(`${n} passants sur le trottoir, sans se traverser`, foule.rue && foule.croise, JSON.stringify(foule));
+  await e(() => { const s = Drive.getState(); s.renderer.render = () => {}; }); await p.locator('.p-barre [data-a=retour]').click(); await t(1000); await e(() => closeModal());
+  v(`${n} personnages libérés en quittant`, (await e(() => window.__PS_HUMAN__.H.mix.length)) === 0);
+
   await e(() => { S.courses = []; S.recettes = []; S.charges = []; go('chauffeur'); }); await t(150); await p.getByRole('button', { name: 'Accepter' }).first().click(); await p.locator('#wgo').click(); await t(2200); await fige();
   await e(() => { const s = Drive.getState(); s.car.s = s.endS - 20; s.car.v = 0; }); await t(3500);
   const fin = await e(() => ({ r: S.recettes.length, p: S.courses[0]?.prix, f: S.courses[0]?.fuelCost, c: S.charges.find((x) => x.cat === 'Carburant')?.ttc, m: document.querySelector('#modal').innerText }));

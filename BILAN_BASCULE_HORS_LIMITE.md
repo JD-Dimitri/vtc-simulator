@@ -21,6 +21,8 @@ Mise à jour : 23/12/2026 (Europe/Paris)
 - Préparation des 7 épreuves, examen théorique, examen pratique, carte professionnelle.
 - Neuf ateliers de calcul et huit calculateurs.
 - Conduite 3D : course guidée, conduite libre, exposition des panneaux, examen, courses payées.
+- Monde 3D, lot 1 : regard libre depuis les cinq places, conducteur, client et passants animés.
+- GPS : position unique partagée, carte annoncée comme fictive, sortie de route signalée.
 - Gestion : chiffre d'affaires, marge, résultat et trésorerie séparés.
 - Export et import de toute la progression ; thèmes sombre et clair ; ordinateur et téléphone.
 
@@ -40,15 +42,15 @@ Mise à jour : 23/12/2026 (Europe/Paris)
 ## Tests et CI
 
 - `bash scripts/verifier-socle.sh`
-- Dans `simulateur/` : `npm run lint`, `npm test` (6), `npm run build`, `npm run test:navigateur` (260 contrôles).
+- Dans `simulateur/` : `npm run lint`, `npm test` (7), `npm run build`, `npm run test:navigateur` (330 contrôles).
 - Exécutés localement sous Chromium, formats 1366 × 768 et 390 × 844. Pas encore essayé sur un vrai téléphone.
 - CI : https://github.com/JD-Dimitri/vtc-simulator/actions
 
 ## Travaux restants
 
-1. Monde 3D vivant : vues depuis chaque siège, personnages, animaux, vent, véhicules de service, police.
-2. Mode « Simulation fantaisiste, à ne pas reproduire ».
-3. Tronçons réels d'autoroute, à documenter avant de les annoncer comme réels.
+1. Monde 3D, lots 2 à 6 : voir `docs/FEUILLE_DE_ROUTE_3D.md`.
+2. Personnages sur un vrai téléphone : fluidité à mesurer.
+3. Poids du fichier : 7,9 Mo avec les personnages (1,4 Mo sans).
 4. Fiches incomplètes : T3P 9 et 11, VTC 9, Route 7 et 8, régimes sociaux.
 5. Pictogrammes du tableau de bord à contrôler sur la norme ISO 2575.
 6. Durées et coefficients d'examen à vérifier sur l'arrêté du 6 avril 2017 en vigueur.
@@ -63,9 +65,9 @@ Mise à jour : 23/12/2026 (Europe/Paris)
 
 ## Prochaine action concrète
 
-Lot 1 du monde 3D : vues depuis chaque siège, puis personnages animés.
+Lot 2 du monde 3D : vent, végétation, animaux et véhicules de service.
 
 ## Progression
 
-- JP (application unifiée) : 100 % implémentée et testée localement ; essai sur téléphone réel à faire.
+- JP (monde 3D) : lot 1 sur 6 fait, et la base de position du lot 6 ; environ 20 %.
 - JPGLOB : environ 45 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).

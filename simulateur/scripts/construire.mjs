@@ -19,7 +19,7 @@ const polices = [
 const onglets = [['accueil', 'Entrée'], ['formation', 'Cours'], ['panneaux', 'Panneaux'], ['calculs', 'Calculs'], ['theorique', 'Théorique'], ['pratique', 'Pratique'], ['carte', 'Carte pro'], ['chauffeur', 'Courses'], ['gestion', 'Gestion'], ['conduite', 'Conduite']];
 const theme = '<button type="button" class="ui" role="switch" aria-checked="false" aria-label="Thème clair"><span aria-hidden="true">☾</span><i></i><span aria-hidden="true">☀</span></button>';
 const prive = process.argv.includes('--prive') && existsSync(join(racine, 'prive/prive.js')) ? script(lire('prive/prive.js')) : '';
-const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'habitacle.js', 'moteur.js', 'ateliers.js'];
+const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'geo.js', 'vie.js', 'habitacle.js', 'moteur.js', 'ateliers.js'];
 
 const html = `<!doctype html>
 <!-- Bibliothèques incluses : Three.js r128 (licence MIT, © 2010-2021 three.js authors). Polices Barlow Condensed, Inter et JetBrains Mono (SIL Open Font License 1.1). -->
@@ -31,10 +31,18 @@ ${lire('src/styles/app.css')}</style></head><body>
 <div class="gauge"><div class="gbar"><div class="gfill" id="gfill"></div></div><div class="gsteps" id="gsteps"></div><span id="who" hidden></span></div>
 <main id="app"></main><footer class="foot">VTC SIMULATOR · projet J3DS · outil d’entraînement, données fictives. Ne remplace ni une auto-école, ni une formation agréée, ni l’examen officiel. <a href="#limites">Sources et limites</a></footer><div id="drive"></div><div id="modal"></div>
 ${script(lire('node_modules/three/build/three.min.js'))}
+${personnages()}
 ${sources.map((f) => script(lire(`src/${f}`))).join('\n')}
 ${prive}
 ${script(`const IMG_HERO="data:image/jpeg;base64,${base64('src/accueil.jpg')}";
 ${assembleApp()}`)}</body></html>`;
+
+// Personnages 3D (CC0) : lus en mémoire au premier besoin, sans réseau.
+function personnages() {
+  const glb = (n) => base64(`src/personnages/${n}.glb`);
+  const donnees = { glb: { m: glb('ubc_m'), f: glb('ubc_f'), a1: glb('anim_1'), a2: glb('anim_2'), hair: Object.fromEntries(['simpleparted', 'buzzed', 'long', 'buns', 'beard', 'buzzedfemale'].map((k) => [k, glb(`hair_${k}`)])) }, gltf: lire('src/tiers/GLTFLoader.r128.js'), sku: lire('src/tiers/SkeletonUtils.r128.js') };
+  return [`window.__PS_HUMAN_DATA__=${JSON.stringify(donnees)};`, lire('src/personnages/apparence.js'), lire('src/personnages/humains.js')].map(script).join('\n');
+}
 
 // app.js définit l'état et le routeur ; parcours et panneaux s'y greffent avant le premier affichage.
 function assembleApp() {

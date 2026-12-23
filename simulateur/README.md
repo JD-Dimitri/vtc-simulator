@@ -10,6 +10,7 @@ Une seule application, un seul fichier HTML, utilisable hors ligne sur ordinateu
 | `src/panneaux.js` | 124 panneaux et signaux dessinés pour le projet |
 | `src/ateliers.js` | Neuf ateliers de calcul |
 | `src/moteur.js`, `src/habitacle.js` | Conduite 3D, poste de conduite |
+| `src/vie.js`, `src/personnages/` | Personnages animés de la rue et de la voiture |
 | `src/app.js` | Navigation, examens, activité, gestion |
 
 ```bash
@@ -24,4 +25,6 @@ npm run test:navigateur     # Chromium requis (npx playwright install chromium)
 personnels à une copie locale (`node scripts/construire.mjs --prive`).
 
 Composants tiers inclus dans le fichier produit : Three.js r128 (MIT) ; polices Barlow Condensed,
-Inter et JetBrains Mono (SIL Open Font License 1.1).
+Inter et JetBrains Mono (SIL Open Font License 1.1) ; GLTFLoader et SkeletonUtils de Three.js (MIT) ;
+personnages et animations « Universal Base Characters » et « Universal Animation Library » de Quaternius
+(CC0 1.0), repris du dépôt Cockpit School, où leur provenance et leurs empreintes sont enregistrées.

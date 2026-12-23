@@ -52,7 +52,7 @@ jobs:
   simulateur:
     needs: socle
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: simulateur

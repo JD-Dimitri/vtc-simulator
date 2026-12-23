@@ -57,6 +57,21 @@ test('fiches : 46 fiches complètes, sans contenu tiers ni lien privé', () => {
   }
 });
 
+test('position géographique : conversion réversible, cap, route fictive sans coordonnées', () => {
+  const g = vm.runInNewContext(`${lire('geo.js')};globalThis.GEO`);
+  const o = { lat: 48.8566, lon: 2.3522 };
+  for (const [x, z] of [[0, 0], [-1000, 0], [0, 1000], [12000, -9000]]) {
+    const p = g.versGeo(o, x, z); const r = g.versScene(o, p.lat, p.lon);
+    assert.ok(Math.hypot(r.x - x, r.z - z) < 0.001);
+  }
+  const nord = g.versGeo(o, 0, 1000); const est = g.versGeo(o, -1000, 0);
+  assert.ok(Math.abs((nord.lat - o.lat) * 111.2 - 1) < 0.01 && nord.lon === o.lon);
+  assert.ok(est.lon > o.lon && Math.abs((est.lon - o.lon) * 73.3 - 1) < 0.01);
+  assert.ok(Math.abs(g.cap(0)) < 1e-9);
+  assert.ok(Math.abs(g.cap(-Math.PI / 2) - 90) < 1e-9);
+  assert.equal(g.versGeo(undefined, 1, 1), null);
+});
+
 test('questions : bonnes réponses valides et toujours une explication', () => {
   for (const [m, L] of Object.entries(ctx.QB)) for (const q of L.flatMap((x) => x.qs ?? [x])) {
     if (q.t !== 'q') continue;
