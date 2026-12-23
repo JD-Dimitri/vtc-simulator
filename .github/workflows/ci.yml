@@ -49,6 +49,25 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  simulateur:
+    needs: socle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: simulateur
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:navigateur
+
   backend:
     needs: socle
     if: needs.socle.outputs.backend == 'true'

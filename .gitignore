@@ -23,3 +23,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# Contenus personnels ou de tiers : jamais publiés
+prive/

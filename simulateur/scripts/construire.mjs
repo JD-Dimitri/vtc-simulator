@@ -1,0 +1,50 @@
+// Assemble l'application en un seul fichier HTML autonome : dist/VTC_SIMULATOR.html
+// Un fichier prive/prive.js, non versionné, peut ajouter des contenus personnels à une copie locale.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
+const lire = (p) => readFileSync(join(racine, p), 'utf8');
+const base64 = (p) => readFileSync(join(racine, p)).toString('base64');
+const script = (s) => `<script>${s.replaceAll('</script', '<\\/script')}</script>`;
+
+const polices = [
+  ['Barlow Condensed', 'barlow-condensed', [600, 700]],
+  ['Inter', 'inter', [400, 500, 600]],
+  ['JetBrains Mono', 'jetbrains-mono', [400, 600]],
+].flatMap(([nom, cle, graisses]) => graisses.map((g) =>
+  `@font-face{font-family:'${nom}';font-weight:${g};font-display:swap;src:url(data:font/woff2;base64,${base64(`node_modules/@fontsource/${cle}/files/${cle}-latin-${g}-normal.woff2`)}) format('woff2')}`)).join('\n');
+
+const onglets = [['accueil', 'Entrée'], ['formation', 'Cours'], ['panneaux', 'Panneaux'], ['calculs', 'Calculs'], ['theorique', 'Théorique'], ['pratique', 'Pratique'], ['carte', 'Carte pro'], ['chauffeur', 'Courses'], ['gestion', 'Gestion'], ['conduite', 'Conduite']];
+const theme = '<button type="button" class="ui" role="switch" aria-checked="false" aria-label="Thème clair"><span aria-hidden="true">☾</span><i></i><span aria-hidden="true">☀</span></button>';
+const prive = process.argv.includes('--prive') && existsSync(join(racine, 'prive/prive.js')) ? script(lire('prive/prive.js')) : '';
+const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'habitacle.js', 'moteur.js', 'ateliers.js'];
+
+const html = `<!doctype html>
+<!-- Bibliothèques incluses : Three.js r128 (licence MIT, © 2010-2021 three.js authors). Polices Barlow Condensed, Inter et JetBrains Mono (SIL Open Font License 1.1). -->
+<html lang="fr" data-ui="sombre"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>VTC SIMULATOR</title><style>${polices}
+${lire('src/styles/app.css')}</style></head><body>
+<header class="top"><button type="button" class="burger" aria-expanded="false" aria-controls="tabs">☰ Menu</button><button type="button" class="back" hidden>← Retour</button>
+<a class="brand" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 11h6.6M14.6 11h6.6M12 14.6v6.6"/></svg><span>VTC <em>SIMULATOR</em></span></a>${theme}
+<nav id="tabs" aria-label="Navigation principale">${theme}${onglets.map(([v, t]) => `<a href="#${v}" data-v="${v}">${t}</a>`).join('')}</nav><span class="drap" role="img" aria-label="Langue : français"></span></header>
+<div class="gauge"><div class="gbar"><div class="gfill" id="gfill"></div></div><div class="gsteps" id="gsteps"></div><span id="who" hidden></span></div>
+<main id="app"></main><footer class="foot">VTC SIMULATOR · projet J3DS · outil d’entraînement, données fictives. Ne remplace ni une auto-école, ni une formation agréée, ni l’examen officiel. <a href="#limites">Sources et limites</a></footer><div id="drive"></div><div id="modal"></div>
+${script(lire('node_modules/three/build/three.min.js'))}
+${sources.map((f) => script(lire(`src/${f}`))).join('\n')}
+${prive}
+${script(`const IMG_HERO="data:image/jpeg;base64,${base64('src/accueil.jpg')}";
+${assembleApp()}`)}</body></html>`;
+
+// app.js définit l'état et le routeur ; parcours et panneaux s'y greffent avant le premier affichage.
+function assembleApp() {
+  const app = lire('src/app.js');
+  const repere = 'loadLocal(); migrer(S); repriseGuide(); route();';
+  if (app.split(repere).length !== 2) throw new Error('Point de démarrage introuvable dans src/app.js');
+  return app.replace(repere, () => `${lire('src/donnees/explications.js')}\n${lire('src/parcours.js')}\n${lire('src/securite.js')}\n${repere}`);
+}
+
+mkdirSync(join(racine, 'dist'), { recursive: true });
+const sortie = join(racine, 'dist', prive ? 'VTC_SIMULATOR_prive.html' : 'VTC_SIMULATOR.html');
+writeFileSync(sortie, html);
+console.log(`${sortie} : ${Math.round(html.length / 1024)} Ko`);

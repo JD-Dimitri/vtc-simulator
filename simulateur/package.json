@@ -1,0 +1,20 @@
+{
+  "name": "vtc-simulator-application",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VTC SIMULATOR : application autonome, un seul fichier HTML utilisable hors ligne.",
+  "scripts": {
+    "build": "node scripts/construire.mjs",
+    "lint": "node scripts/verifier-syntaxe.mjs",
+    "test": "node --test tests/unitaires.test.mjs",
+    "test:navigateur": "node tests/navigateur.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/inter": "5.3.2",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "playwright": "1.56.1",
+    "three": "0.128.0"
+  }
+}

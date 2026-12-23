@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const lire = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
+const ctx = vm.createContext({ window: {}, console, document: { createElement: () => ({ getContext: () => ({}) }) } });
+ctx.window = ctx;
+const executer = (code) => vm.runInContext(code, ctx);
+executer(lire('panneaux.js'));
+executer(lire('donnees/cours.js'));
+executer(lire('donnees/fiches.js') + ';globalThis.FICHES=FICHES;');
+executer(lire('donnees/explications.js'));
+const moteur = lire('moteur.js');
+const securite = lire('securite.js');
+const panneaux = ctx.SIGNS.list;
+
+test('panneaux : libellés uniques, familles connues, codes corrigés', () => {
+  assert.equal(panneaux.length, 124);
+  const cles = panneaux.map((s) => `${s.code}|${s.name}`);
+  assert.equal(new Set(cles).size, cles.length);
+  const nom = (c) => panneaux.find((s) => s.code === c)?.name ?? '';
+  assert.match(nom('B21c1'), /: à droite$/);
+  assert.match(nom('B21d1'), /tout droit ou à droite$/);
+  assert.match(nom('B21e'), /à droite ou à gauche$/);
+  assert.match(nom('B44'), /chaînes/);
+  assert.equal(nom('B39'), '');
+});
+
+test('panneaux : chaque code posé sur la route existe au catalogue', () => {
+  const codes = new Set(panneaux.map((s) => s.code));
+  const poses = [...moteur.matchAll(/sign\([^,()]*(?:\([^)]*\))?[^,()]*,'([A-Z][A-Za-z0-9-]*)'/g)].map((m) => m[1]);
+  const listes = [...moteur.matchAll(/\[('[A-Z]+[0-9]+[a-z0-9]*'(?:,'[A-Z]+[0-9]+[a-z0-9]*')+)\]/g)].flatMap((m) => m[1].replaceAll("'", '').split(','));
+  assert.ok(poses.length > 25 && listes.length > 20);
+  for (const c of [...poses, ...listes]) assert.ok(codes.has(c), `panneau inconnu : ${c}`);
+});
+
+test('situations : panneau existant, une explication par réponse', () => {
+  const L = vm.runInNewContext(`${securite.slice(securite.indexOf('const SITUATIONS='), securite.indexOf('let testP'))};SITUATIONS`);
+  assert.equal(L.length, 14);
+  for (const x of L) {
+    assert.ok(ctx.SIGNS.find(x.c) >= 0, x.c);
+    assert.equal(x.o.length, x.r.length);
+    assert.ok(x.o[x.a]);
+  }
+});
+
+test('fiches : 46 fiches complètes, sans contenu tiers ni lien privé', () => {
+  const F = ctx.FICHES;
+  assert.equal(F.length, 46);
+  assert.deepEqual(['A', 'B', 'C', 'D'].map((g) => F.filter((l) => l.group === g).length), [11, 9, 8, 18]);
+  for (const l of F) {
+    for (const k of ['title', 'idea', 'body', 'example', 'trap', 'q', 'why']) assert.ok(l[k], `${l.id} ${k}`);
+    assert.equal(l.steps.length, 4);
+    assert.ok(l.options[l.answer]);
+    assert.ok(!('archive' in l));
+  }
+});
+
+test('questions : bonnes réponses valides et toujours une explication', () => {
+  for (const [m, L] of Object.entries(ctx.QB)) for (const q of L.flatMap((x) => x.qs ?? [x])) {
+    if (q.t !== 'q') continue;
+    assert.ok(q.a.length && q.a.every((i) => q.o[i] !== undefined), `${m} ${q.q}`);
+    if (m !== 'D') assert.ok(q.ex, `${m} sans explication : ${q.q}`);
+  }
+});
+
+test('réglementation : la peine en vigueur depuis le 27/06/2026 est la bonne réponse', () => {
+  const q = ctx.QB.A.find((x) => x.q?.includes('maraude encourt'));
+  assert.match(q.o[q.a[0]], /3 ans.*45 000/);
+});

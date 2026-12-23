@@ -1,0 +1,99 @@
+// Contrôles dans Chromium, au format ordinateur et téléphone, hors connexion.
+import { chromium } from 'playwright';
+import { existsSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const page0 = new URL('../dist/VTC_SIMULATOR.html', import.meta.url);
+if (!existsSync(page0)) throw new Error('Lancer d’abord : npm run build');
+const captures = process.env.CAPTURES; if (captures) mkdirSync(captures, { recursive: true });
+let ok = 0; let ko = 0;
+const v = (n, c, x = '') => { if (c) ok += 1; else { ko += 1; console.log('ÉCHEC', n, x); } };
+const nav = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const erreurs = []; const reseau = [];
+for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['téléphone', 390, 844, true]]) {
+  const c = await nav.newContext({ viewport: { width, height }, hasTouch: tactile, isMobile: tactile, offline: true, acceptDownloads: true });
+  const p = await c.newPage(); const U = page0.href; const t = (ms) => p.waitForTimeout(ms); const e = (f, a) => p.evaluate(f, a);
+  p.on('pageerror', (x) => erreurs.push(`${n} ${String(x).slice(0, 200)}`)); p.on('request', (r) => r.url().startsWith('http') && reseau.push(r.url())); p.on('dialog', (d) => d.accept());
+  const aller = async (r) => { await e((x) => { location.hash = x; }, r); await t(90); };
+  const photo = async (nom) => { if (captures) await p.screenshot({ path: `${captures}/${n}_${nom}.png` }); };
+  await p.goto(U); await t(400);
+
+  // Toutes les pages : pas de débordement, un titre, pas de « undefined »
+  const pages = ['accueil', 'formation', 'cartes', 'revisions', 'limites', 'panneaux', 'panneaux-entrainement', 'panneaux-situations', 'panneaux-examen', 'panneaux-revision', 'theorique', 'pratique', 'carte', 'chauffeur', 'gestion', 'conduite', ...'ABCD'.split('').map((g) => `parcours-${g}`), ...(await e(() => FICHES.map((l) => `fiche-${l.id}`))), ...(await e(() => FORM_MODULES.map((m) => `formation-${m}`))), ...(await e(() => Object.keys(ATELIERS.labs).map((k) => `calculs-${k}`)))];
+  for (const r of pages) {
+    await aller(r); await e(() => document.querySelectorAll('#app details').forEach((d) => { d.open = true; })); await t(30);
+    const z = await e(() => ({ l: document.documentElement.scrollWidth <= innerWidth, h: !!document.querySelector('#app h1'), u: /undefined|NaN|\[object/.test(document.querySelector('#app').innerText) }));
+    v(`${n} ${r}`, z.l && z.h && !z.u, JSON.stringify(z));
+  }
+
+  // Parcouru, compris et exercice restent séparés
+  await e(() => { S = DEFAULT_STATE(); save(); }); await p.goto(`${U}#fiche-D17`); await p.reload(); await t(250);
+  const dd = () => e(() => [...document.querySelectorAll('#jf dd')].map((x) => x.textContent));
+  v(`${n} fiche ouverte`, (await dd()).join() === '1 / 3,0 / 3,0 / 1', await dd());
+  await e(() => { document.querySelectorAll('#exo input')[fiche('D17').answer].click(); document.querySelector('#exo button').click(); });
+  v(`${n} bonne réponse sans « Compris »`, (await dd()).join() === '1 / 3,0 / 3,1 / 1', await dd());
+  await e(() => document.querySelector('[data-ok="0"]').click()); v(`${n} case Compris`, (await dd())[1] === '1 / 3');
+  await p.fill('#nt', 'ma note'); await p.reload(); await t(250);
+  v(`${n} progression et note conservées`, (await dd()).join() === '1 / 3,1 / 3,1 / 1' && (await p.inputValue('#nt')) === 'ma note', await dd());
+  v(`${n} jauge globale`, (await e(() => comprisGlobal().a)) === 1);
+  await e(() => document.querySelector('[data-ok="0"]').click()); v(`${n} case décochée`, (await dd())[1] === '0 / 3');
+  await e(() => { document.querySelectorAll('#exo input')[2].click(); document.querySelector('#exo button').click(); });
+  v(`${n} erreur expliquée et ajoutée aux révisions`, (await e(() => document.querySelector('#exr').innerText)).includes('Vous avez répondu') && (await e(() => aRevoir().length)) === 1);
+  await e(() => { document.querySelectorAll('#app details').forEach((d) => { d.open = true; }); document.querySelector('[data-fx="1"]').click(); });
+  v(`${n} schéma pas à pas`, (await e(() => document.querySelectorAll('#flux .on').length)) === 1);
+
+  // Calculs vérifiés à la main
+  const lab = async (k, champs) => { await aller(`calculs-${k}`); return e((ch) => { for (const [i, x] of Object.entries(ch)) { const el = document.getElementById(i); el.value = x; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); } return document.querySelector('#labOutput').innerText.replace(/\s/g, ' '); }, champs); };
+  let r = await lab('marge', { cost: 40, rate: 25, tax: 10 }); v(`${n} marge 40 € à 25 %`, r.includes('50,00 €') && r.includes('55,00 €'), r);
+  r = await lab('marge', { cost: 80, mode: 'marque', rate: 20 }); v(`${n} marque 20 %`, r.includes('100,00 €'), r);
+  r = await lab('marge', { cost: 40, mode: 'prix', rate: 50 }); v(`${n} prix connu`, r.includes('10,00 €') && r.includes('25 %'), r);
+  r = await lab('rentabilite', { ca: 50000, cv: 20000, cf: 12000, panier: 25 }); v(`${n} seuil`, r.includes('20 000,00 €') && r.includes('800'), r);
+  r = await lab('amort', { base: 32000, years: 5, months: 240 }); v(`${n} amortissement`, r.includes('4 266,67 €') && r.includes('6 400,00 €'), r);
+  r = await lab('binome', { tk: 0.3, tj: 350, km: 890, days: 2 }); v(`${n} binôme`, r.includes('967,00 €'), r);
+  r = await lab('tva', { ht: 318, tax: 10, deductible: 40 }); v(`${n} crédit de TVA`, r.toLowerCase().includes('crédit de tva') && r.includes('8,20 €'), r);
+  r = await e(() => CALCS.find((x) => x.id === 'exces').f({ mes: 140, lim: 80, agglo: 0 }).replace(/<[^>]+>/g, '')); v(`${n} excès de vitesse`, /6 point/.test(r) && /300,00/.test(r) && /Délit/.test(r), r);
+
+  // Panneaux
+  await aller('panneaux-entrainement'); await e(() => document.querySelectorAll('#tp .optb')[(testP.q[0].a + 1) % 4].click());
+  v(`${n} erreur : le panneau confondu est montré`, (await e(() => document.querySelectorAll('#cor .cmp canvas').length)) === 1 && (await e(() => panErreurs().length)) === 1);
+  await e(() => { document.querySelector('#sv').click(); for (let i = 1; i < 20; i += 1) { document.querySelectorAll('#tp .optb')[testP.q[i].a].click(); document.querySelector('#sv').click(); } });
+  v(`${n} série de 20`, (await e(() => document.querySelector('#tp .big').textContent)).includes('19 / 20'));
+  await aller('panneaux-examen'); await e(() => { document.querySelector('#dex').click(); for (let i = 0; i < 40; i += 1) document.querySelectorAll('#tp .optb')[(testP.q[i].a + (i < 6 ? 1 : 0)) % 4].click(); });
+  v(`${n} examen 34 / 40 non réussi`, (await e(() => document.querySelector('#tp').innerText)).includes('Il faut 35') && (await e(() => S.pan.ex[0].n)) === 34);
+  await e(() => { sitN = 0; }); await aller('panneaux-situations'); await e(() => { const L = SIGNS.list; [...document.querySelectorAll('#s1 .optb')].find((b) => b.textContent === L[SIGNS.find('AB1')].name).click(); document.querySelectorAll('#s2 .optb')[1].click(); });
+  v(`${n} situation : chaque réponse expliquée`, (await e(() => document.querySelectorAll('#c2 li').length)) === 3 && (await e(() => S.pan.sit.AB1)) === false);
+  v(`${n} aucun « Compris » automatique`, (await e(() => comprisGlobal().a)) === 0);
+
+  // Sauvegarde, reprise du guide
+  await e(() => { S.fi.ok.A1 = { 0: 1 }; GTAB = 'export'; go('gestion'); }); await t(150);
+  const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Exporter', exact: true }).nth(4).click()]); const f = await d.path();
+  await e(() => { closeModal(); S = DEFAULT_STATE(); save(); route(); }); await t(100); await p.setInputFiles('#imp', { name: 's.json', mimeType: 'application/json', buffer: (await import('node:fs')).readFileSync(f) }); await t(300);
+  v(`${n} export puis import`, await e(() => S.fi.ok.A1[0] === 1 && S.fi.notes.D17 === 'ma note' && S.pan.ex.length === 1));
+  await e(() => { GTAB = 'export'; go('gestion'); }); await t(100); await p.setInputFiles('#imp', { name: 'g.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ schema: 1, states: { B1: 'done', B2: 'review' }, answers: { B1: 0 }, notes: { B1: 'x' }, last: 'B2' })) }); await t(300);
+  v(`${n} reprise de la progression du guide`, await e(() => nbFiche('ok', fiche('B1')) === 3 && S.fi.rev.B2 === 1 && S.fi.notes.B1 === 'x' && S.fi.ok.A1[0] === 1));
+  v(`${n} ancienne étape « marge » reprise dans la fiche`, await e(() => { const s = migrer({ read: { CALC: { 5: 1 } }, vu: {} }); return s.fi.ok.D17[2] === 1 && !s.read.CALC[5]; }));
+
+  // Gestion : quatre notions distinctes, calcul contrôlé
+  const k = await e(() => { const s = S; S = DEFAULT_STATE(); S.day = 3; S.courses = [{ day: 1, prix: 110, kmC: 20, kmV: 5, min: 30, fuelL: 1, note: 5 }]; S.recettes = [{ ttc: 110, taux: 10 }]; S.charges = [{ cat: 'Commission plateforme', ttc: 24, taux: 20, ded: true }, { cat: 'Carburant', ttc: 12, taux: 20, ded: true }]; const a = kpi(); S.charges.push({ cat: 'Assurance', ttc: 200, taux: 0, ded: true }); const b = kpi(); S = s; return { a, b }; });
+  const proche = (a, b) => Math.abs(a - b) < 0.01;
+  v(`${n} CA, marge, résultat, trésorerie`, proche(k.a.caHT, 100) && proche(k.a.mcv, 70) && proche(k.a.fixes, 9720 / 365 * 3) && proche(k.a.resultat, 70 - 9720 / 365 * 3) && proche(k.a.cotis, 21.2) && proche(k.a.tresor, 110 - 36 - 9720 / 365 * 3), JSON.stringify(k.a));
+  v(`${n} facture réelle sans double compte`, proche(k.b.fixes, 200 + 7320 / 365 * 3), k.b.fixes);
+
+  // Conduite : cinq modes, puis course payée
+  await e(() => unlockAll());
+  const fige = () => e(() => { Drive.getState().renderer.render = () => {}; });
+  for (const [nom, js] of [['guidée', 'courseGuidee()'], ['libre', 'startFree({z:"mix"})'], ['panneaux', 'startFree({signTrack:true})'], ['autoroute de nuit', 'startFree({z:"auto",n:true})'], ['montagne', 'startFree({z:"mont"})']]) {
+    await e(js); await t(2500); await photo(nom.replaceAll(' ', '_'));
+    v(`${n} conduite ${nom}`, await e(() => Drive.isRunning() && Drive.getState().t > 0));
+    const coupes = await e(() => [...document.querySelectorAll('#drive button,.p-bandeau')].filter((x) => { const b = x.getBoundingClientRect(); return x.offsetParent && (b.left < 0 || b.right > innerWidth || b.bottom > innerHeight); }).map((x) => x.textContent)); v(`${n} conduite ${nom} : rien de coupé`, !coupes.length, coupes);
+    const lim = await e(() => { const s = Drive.getState(); return [s.T.LIM[2], s.T.lims[0]?.v]; }); if (nom === 'montagne' || nom === 'autoroute de nuit') v(`${n} ${nom} : limite cohérente au départ`, lim[0] >= 70, lim);
+    await fige(); await p.locator('.p-barre [data-a=retour]').click(); await t(1000); v(`${n} conduite ${nom} : retour`, !(await e(() => Drive.isRunning()))); await e(() => closeModal());
+  }
+  await e(() => { S.courses = []; S.recettes = []; S.charges = []; go('chauffeur'); }); await t(150); await p.getByRole('button', { name: 'Accepter' }).first().click(); await p.locator('#wgo').click(); await t(2200); await fige();
+  await e(() => { const s = Drive.getState(); s.car.s = s.endS - 20; s.car.v = 0; }); await t(3500);
+  const fin = await e(() => ({ r: S.recettes.length, p: S.courses[0]?.prix, f: S.courses[0]?.fuelCost, c: S.charges.find((x) => x.cat === 'Carburant')?.ttc, m: document.querySelector('#modal').innerText }));
+  v(`${n} course : recette, carburant et bilan concordent`, fin.r === 1 && fin.p > 0 && fin.f === fin.c && fin.m.includes('Marge de la course') && fin.m.includes('pas encore votre bénéfice'), JSON.stringify(fin).slice(0, 300)); await photo('fin_de_course');
+  await c.close();
+}
+v('aucune erreur JavaScript', !erreurs.length, erreurs.slice(0, 5)); v('aucune requête réseau', !reseau.length, reseau.slice(0, 3));
+await nav.close(); console.log(`${ok} contrôles réussis, ${ko} échec(s)`); process.exit(ko ? 1 : 0);

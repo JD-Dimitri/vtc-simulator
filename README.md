@@ -41,9 +41,9 @@ Cette version comprend :
 - l’export et l’import de la progression ;
 - une présentation adaptée aux ordinateurs et aux téléphones.
 
-L’intégration de ce guide dans le dépôt constitue la première étape.
-Les simulations professionnelles supplémentaires seront développées
-progressivement.
+Le guide est maintenant réuni avec les tests de panneaux, la conduite 3D,
+les examens d’entraînement et la gestion dans une seule application :
+voir [`simulateur/`](simulateur/README.md).
 
 ## Domaines étudiés
 

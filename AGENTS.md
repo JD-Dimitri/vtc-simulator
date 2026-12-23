@@ -43,8 +43,10 @@ GitHub fait foi pour le code. Une copie locale ou une archive ne doit jamais
 
 ## Architecture retenue
 
-- `backend/` : API Symfony.
-- `frontend/` : application React + Vite.
+- `simulateur/` : application unique actuelle (cours, panneaux, calculs, conduite 3D, gestion),
+  assemblée en un fichier HTML autonome. Toute fonction existante se modifie ici.
+- `backend/` : API Symfony (à créer).
+- `frontend/` : application React + Vite (à créer ; ne pas y recréer une seconde version des fonctions).
 - Base MySQL / MariaDB, comptes utilisateurs, progression enregistrée en base.
 - Module panneaux de signalisation : domaine C, Sécurité routière.
 
@@ -58,3 +60,28 @@ GitHub fait foi pour le code. Une copie locale ou une archive ne doit jamais
   vérification de son droit de réutilisation, avec sa source.
 - Dater les vérifications réglementaires.
 - Historique Git : pas de mention d'assistant, sauf attribution légalement requise.
+
+## Réalisme et cohérence (tous les modules, actuels et futurs)
+
+Un exemple cité dans une demande illustre une règle générale : l'appliquer à tous les cas semblables.
+
+1. Visuel : véhicules, panneaux, marquages, équipements et décors fidèles dans leurs formes, couleurs,
+   proportions et positions. Un panneau pédagogique est sans ambiguïté et conforme à son code.
+   L'interface garde l'identité de Cockpit School.
+2. Fonctionnel : chaque commande a un effet vérifiable ; chaque action a ses conséquences
+   (circulation, prise en charge, sécurité, temps, distance, coût). Scène, instruments, explications,
+   calculs et corrections restent synchronisés. Ne pas poser sur la route un panneau que le décor contredit.
+3. Pédagogique : situations plausibles ; distinguer reconnaître un panneau et décider au volant ;
+   expliquer pourquoi une réponse est juste ou fausse. En gestion, indiquer hypothèses, unités et période,
+   et ne jamais confondre chiffre d'affaires, marge, résultat et trésorerie.
+4. Progression : « parcouru », « Compris » et résultat d'exercice restent séparés. Seule la personne coche
+   « Compris ». Aucun score ni aucune partie ne le coche à sa place.
+5. Vérification : contrôler chaque scénario de bout en bout, sur ordinateur et téléphone. Déclarer dans
+   « Sources et limites » ce qui est simplifié, incomplet ou non simulé.
+
+## Monde 3D
+
+- Annoncer comme réel seulement ce qui est documenté (route, tronçon, procédure, sanction, performance).
+- Pas de logo ni de copie d'un modèle de marque sans ressource 3D dont la licence le permet.
+- Le mode fantaisiste ne valide aucune compétence du parcours VTC.
+- Police et alcool : montrer risques et conséquences, jamais comment éviter un contrôle.
