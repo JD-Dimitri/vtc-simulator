@@ -8,11 +8,13 @@ if (!existsSync(page0)) throw new Error('Lancer d’abord : npm run build');
 const captures = process.env.CAPTURES; if (captures) mkdirSync(captures, { recursive: true });
 let ok = 0; let ko = 0;
 const v = (n, c, x = '') => { if (c) ok += 1; else { ko += 1; console.log('ÉCHEC', n, x); } };
-const nav = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const nav = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, channel: process.env.CHROMIUM ? undefined : 'chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const erreurs = []; const reseau = [];
 for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['téléphone', 390, 844, true]]) {
   const c = await nav.newContext({ viewport: { width, height }, hasTouch: tactile, isMobile: tactile, offline: true, acceptDownloads: true });
-  const p = await c.newPage(); const U = page0.href; const t = (ms) => p.waitForTimeout(ms); const e = (f, a) => p.evaluate(f, a);
+  const p = await c.newPage(); p.setDefaultTimeout(120000);
+  const jusqua = (f, a) => p.waitForFunction(f, a, { timeout: 120000, polling: 100 }).catch(() => {}); // le contrôle qui suit constate l'échec éventuel
+  const U = page0.href; const t = (ms) => p.waitForTimeout(ms); const e = (f, a) => p.evaluate(f, a);
   p.on('pageerror', (x) => erreurs.push(`${n} ${String(x).slice(0, 200)}`)); p.on('request', (r) => r.url().startsWith('http') && reseau.push(r.url())); p.on('dialog', (d) => { erreurs.push('fenêtre du navigateur : ' + d.message()); d.dismiss(); });
   const aller = async (r) => { await e((x) => { location.hash = x; }, r); await t(90); };
   const photo = async (nom) => { if (captures) await p.screenshot({ path: `${captures}/${n}_${nom}.png` }); };
@@ -52,7 +54,7 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   await p.locator('#toutrendre').click(); await t(200);
   const tous = await e(() => ({ n: Object.keys(S.theo[1].notes).length, m: S.theo[1].moyenne, a: S.theo[1].admissible, l: document.querySelectorAll('#app .tbl tr').length }));
   v(`${n} toutes les notes reçues`, tous.n === 7 && tous.l === 8 && tous.m > 18 && tous.a, JSON.stringify(tous));
-  await aller('theorique'); await p.locator('[data-ep=G]').click(); await e(() => { EX.eps[0].time = 1; }); await t(1600); v(`${n} temps écoulé : copie rendue et notée`, await e(() => S.theo.length === 3 && !!document.querySelector('#note')));
+  await aller('theorique'); await p.locator('[data-ep=G]').click(); await e(() => { EX.eps[0].time = 1; }); await jusqua(() => !!document.querySelector('#note')); v(`${n} temps écoulé : copie rendue et notée`, await e(() => S.theo.length === 3 && !!document.querySelector('#note')));
   v(`${n} une note ne coche pas « Compris »`, (await e(() => comprisGlobal().a)) === 0);
 
   // Parcouru, compris et exercice restent séparés
@@ -112,22 +114,22 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   await e(() => { closeModal(); unlockAll(); });
   const fige = () => e(() => { Drive.getState().renderer.render = () => {}; });
   for (const [nom, js] of [['guidée', 'courseGuidee()'], ['libre', 'startFree({z:"mix"})'], ['panneaux', 'startFree({signTrack:true})'], ['autoroute de nuit', 'startFree({z:"auto",n:true})'], ['montagne', 'startFree({z:"mont"})']]) {
-    await e(js); await t(2500); await photo(nom.replaceAll(' ', '_'));
+    await e(js); await jusqua(() => Drive.isRunning() && Drive.getState().t > 0); await t(1500); await photo(nom.replaceAll(' ', '_'));
     v(`${n} conduite ${nom}`, await e(() => Drive.isRunning() && Drive.getState().t > 0));
     const coupes = await e(() => [...document.querySelectorAll('#drive button,.p-bandeau')].filter((x) => { const b = x.getBoundingClientRect(); return x.offsetParent && (b.left < 0 || b.right > innerWidth || b.bottom > innerHeight); }).map((x) => x.textContent)); v(`${n} conduite ${nom} : rien de coupé`, !coupes.length, coupes);
     const lim = await e(() => { const s = Drive.getState(); return [s.T.LIM[2], s.T.lims[0]?.v]; }); if (nom === 'montagne' || nom === 'autoroute de nuit') v(`${n} ${nom} : limite cohérente au départ`, lim[0] >= 70, lim);
-    await fige(); await p.locator('.p-barre [data-a=retour]').click(); await p.locator('#mOui').click(); await t(1000); v(`${n} conduite ${nom} : retour`, !(await e(() => Drive.isRunning()))); await e(() => closeModal());
+    await fige(); await p.locator('.p-barre [data-a=retour]').click(); await p.locator('#mOui').click(); await jusqua(() => !Drive.isRunning()); v(`${n} conduite ${nom} : retour`, !(await e(() => Drive.isRunning()))); await e(() => closeModal());
   }
   // Places, regard, personnages
   await e(() => courseGuidee()); await p.waitForFunction(() => window.VIE.pret && Drive.getState().occ && Drive.getState().occ[4] && (Drive.getState().passants || []).length > 1, null, { timeout: 240000 }); await photo('personnages'); // ensuite, l'image n'est plus dessinée : seuls les calculs comptent
   await e(() => { const s = Drive.getState(); window.__dessin = s.renderer.render; s.renderer.render = () => {}; });
   const oeil = () => e(() => { const c2 = Drive.getState().cam2; return [c2.position.x, c2.position.z]; });
   for (let i = 0; i < 5; i += 1) {
-    await e((k) => HABITACLE.asseoir(Drive.getState(), k), i); await t(700);
+    await e((k) => HABITACLE.asseoir(Drive.getState(), k), i); await jusqua((k) => { const s = Drive.getState(); return Math.abs(s.cam2.position.x - HABITACLE.SIEGES[k].x) < 0.02 && Math.abs(s.cam2.position.z - HABITACLE.SIEGES[k].z) < 0.02 && Object.entries(s.occ).every(([a, b]) => b.g.visible === (+a !== k)); }, i);
     const o = await oeil(); const z = await e((k) => ({ s: HABITACLE.SIEGES[k], v: Object.entries(Drive.getState().occ).map(([a, b]) => [+a, b.g.visible]) }), i);
     v(`${n} place ${i + 1} : yeux à la bonne place`, Math.abs(o[0] - z.s.x) < 0.02 && Math.abs(o[1] - z.s.z) < 0.02, o);
     v(`${n} place ${i + 1} : on ne voit pas son propre corps`, z.v.every(([a, b]) => b === (a !== i)), JSON.stringify(z.v));
-    for (const [d, test] of [['ar', (y) => Math.abs(y) > 2.8], ['g', (y) => y > 1.2], ['d', (y) => y < -1.2], ['av', (y) => Math.abs(y) < 0.1]]) { await e((x) => HABITACLE.regarder(Drive.getState(), x), d); await p.waitForFunction(() => !Drive.getState().vue.but, null, { timeout: 60000 }); v(`${n} place ${i + 1} : regard ${d}`, test(await e(() => Drive.getState().vue.y))); }
+    for (const [d, test] of [['ar', (y) => Math.abs(y) > 2.8], ['g', (y) => y > 1.2], ['d', (y) => y < -1.2], ['av', (y) => Math.abs(y) < 0.1]]) { await e((x) => HABITACLE.regarder(Drive.getState(), x), d); await p.waitForFunction(() => !Drive.getState().vue.but, null, { timeout: 120000, polling: 100 }); v(`${n} place ${i + 1} : regard ${d}`, test(await e(() => Drive.getState().vue.y))); }
   }
   if (tactile) v(`${n} pédales et volant entièrement accessibles`, await e(() => ['.ped.fr', '.ped.ac', '.p-volant'].every((q) => { const b = document.querySelector(q).getBoundingClientRect(); return [[0.5, 0.1], [0.5, 0.5], [0.5, 0.95]].every(([x, y]) => document.elementFromPoint(b.left + b.width * x, b.top + b.height * y)?.closest(q)); })));
   await p.keyboard.press('v'); v(`${n} touche V : place suivante`, (await e(() => Drive.getState().siege)) === 0);
@@ -137,11 +139,11 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   v(`${n} GPS : même position que la voiture, sans recalage artificiel`, nav2.pareil && Math.abs(nav2.bouge - 1) < 0.01 && nav2.hors && nav2.fictive && nav2.lieu === 'Villebourg', JSON.stringify(nav2));
   const foule = await e(() => { const s = Drive.getState(); const L = s.passants; return { rue: L.every((q) => q.oa > 0.9 && q.oa < 3.1), croise: L.every((a, i) => L.every((b, j) => i === j || a.cote !== b.cote || Math.hypot(a.s - b.s, a.oa - b.oa) > 0.35)) }; });
   v(`${n} passants sur le trottoir, sans se traverser`, foule.rue && foule.croise, JSON.stringify(foule));
-  await e(() => { const s = Drive.getState(); s.renderer.render = () => {}; }); await p.locator('.p-barre [data-a=retour]').click(); await p.locator('#mOui').click(); await t(1000); await e(() => closeModal());
+  await e(() => { const s = Drive.getState(); s.renderer.render = () => {}; }); await p.locator('.p-barre [data-a=retour]').click(); await p.locator('#mOui').click(); await jusqua(() => !Drive.isRunning()); await e(() => closeModal());
   v(`${n} personnages libérés en quittant`, (await e(() => window.__PS_HUMAN__.H.mix.length)) === 0);
 
   await e(() => { S.courses = []; S.recettes = []; S.charges = []; go('chauffeur'); }); await t(150); await p.getByRole('button', { name: 'Accepter' }).first().click(); await p.locator('#wgo').click(); await t(2200); await fige();
-  await e(() => { const s = Drive.getState(); s.car.s = s.endS - 20; s.car.v = 0; }); await t(3500);
+  await e(() => { const s = Drive.getState(); s.car.s = s.endS - 20; s.car.v = 0; }); await jusqua(() => S.recettes.length > 0 && !!document.querySelector('#modal .tbl')); await t(200);
   const fin = await e(() => ({ r: S.recettes.length, p: S.courses[0]?.prix, f: S.courses[0]?.fuelCost, c: S.charges.find((x) => x.cat === 'Carburant')?.ttc, m: document.querySelector('#modal').innerText }));
   v(`${n} course : recette, carburant et bilan concordent`, fin.r === 1 && fin.p > 0 && fin.f === fin.c && fin.m.includes('Marge de la course') && fin.m.includes('pas encore votre bénéfice'), JSON.stringify(fin).slice(0, 300)); await photo('fin_de_course');
   await c.close();
