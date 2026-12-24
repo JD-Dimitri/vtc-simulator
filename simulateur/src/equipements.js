@@ -41,6 +41,7 @@ function ouvrant(st,k,n){ const e=E.etat(st); if(e[k+'But']){ e[k+'But']=0; retu
 
 /* ---------- Conduite ---------- */
 E.avant=function(st,dt,gaz){ const e=E.etat(st),c=st.car;
+  if(MONTEE.actif(st)){ if(gaz&&!e._b){ e._b=1; dire(st,'Attendez : vos passagers '+(st.bord.etat==='descend'?'descendent':'s’installent'),'warn'); } if(!gaz) e._b=0; gaz=0; if(Math.abs(c.v)<1) c.v=0; } // on ne démarre jamais porte ouverte, un passager debout à côté
   if(e.contact<2){ if(gaz&&!e._g){ e._g=1; dire(st,'La voiture n’est pas prête à rouler : frein, puis Démarrer','warn'); } if(!gaz) e._g=0; gaz=0; }
   if(c.park&&gaz&&(c.gear==='D'||c.gear==='B'||c.gear==='R')&&!e.porte.some(p=>p>.05)){ c.park=false; dire(st,'Frein de stationnement desserré automatiquement'); }
   if(c.park){ gaz=0; if(Math.abs(c.v)>.02) c.v-=Math.sign(c.v)*Math.min(Math.abs(c.v),4*dt); else c.v=0; }

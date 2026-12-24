@@ -151,10 +151,10 @@ function construire(st){
   st.essuie=[-.62,.08].map(x=>{ const g=new T3.Group(); g.position.set(x,.968,-1.40); g.rotation.set(1.2,0,0); g.position.z-=.045; G.add(g); const r=new T3.Group(); g.add(r); const b=new T3.Mesh(arrondi(.60,.011,.010,.004,.002),m.noir); b.position.x=.31; r.add(b); return r; });
 
   // Sièges
-  const siege=(x,z)=>{ z=z||0; add(arrondi(.50,.14,.52,.06,.04),m.cuirB,x,.50,.12+z,.08,0,0); add(arrondi(.50,.62,.14,.10,.05),m.cuirB,x,.86,.46+z,.22,0,0); add(arrondi(.27,.17,.09,.06,.03),m.cuirB,x,1.255,.55+z,.15,0,0); [-.06,.06].forEach(k=>add(new T3.CylinderGeometry(.006,.006,.10,10),m.alu,x+k,1.165,.535+z,.15,0,0));
+  const siege=(x,z)=>{ z=z||0; add(arrondi(.50,.14,.37,.06,.04),m.cuirB,x,.50,.205+z,.08,0,0); add(arrondi(.50,.62,.14,.10,.05),m.cuirB,x,.86,.46+z,.22,0,0); add(arrondi(.27,.17,.09,.06,.03),m.cuirB,x,1.255,.55+z,.15,0,0); [-.06,.06].forEach(k=>add(new T3.CylinderGeometry(.006,.006,.10,10),m.alu,x+k,1.165,.535+z,.15,0,0));
     const co=new T3.CatmullRomCurve3(serie(0,1,8).map(t=>new T3.Vector3(x-.19+t*.38,1.10,.5+z))); couture(co,30,m.fil,G); }; { const n0=G.children.length; siege(.40); st.siegeC=G.children.length; siege(-.37); st.siegeP=G.children.slice(n0,st.siegeC); st.siegeC=G.children.slice(st.siegeC); }
   // banquette arrière, trois appuie-têtes, ceintures, plage et lunette arrière
-  add(arrondi(1.44,.14,.54,.06,.04),m.cuirB,0,.49,1.06,.08,0,0); add(arrondi(1.40,.60,.13,.09,.045),m.cuirB,0,.84,1.38,.24,0,0); [-.24,.24].forEach(x=>couture(new T3.CatmullRomCurve3([[x,.60,1.245],[x,.85,1.306],[x,1.08,1.362]].map(p=>new T3.Vector3(...p))),46,m.fil,G));
+  add(arrondi(1.44,.14,.40,.06,.04),m.cuirB,0,.49,1.13,.08,0,0); add(arrondi(1.40,.60,.13,.09,.045),m.cuirB,0,.84,1.38,.24,0,0); [-.24,.24].forEach(x=>couture(new T3.CatmullRomCurve3([[x,.60,1.245],[x,.85,1.306],[x,1.08,1.362]].map(p=>new T3.Vector3(...p))),46,m.fil,G));
   [-.40,0,.40].forEach(x=>{ add(arrondi(x?.25:.22,x?.16:.12,.08,.05,.03),m.cuirB,x,x?1.215:1.18,1.475,.16,0,0); });
   [-1,1].forEach(k=>add(nappe(serie(0,1,8),t=>[[k*(.60-t*.12),1.13-t*.56,1.375-t*.17],[k*(.565-t*.12),1.13-t*.56,1.37-t*.17]]),m.noir));
   add(nappe(serie(-.80,.80,16),x=>[[.965,1.47],[.955,1.62],[.945,1.90],[.945,2.10]].map(p=>[x,p[0]-.02*Math.pow(Math.abs(x)/.8,3),p[1]])),m.tissu); add(new T3.PlaneGeometry(1.7,.8),m.noir,0,.56,1.5);
@@ -267,6 +267,7 @@ function gps(st){
 
 /* ---------- Interface ---------- */
 const ETAPES=[
+  {t:'Accueillir la cliente',c:'Laissez-la monter côté trottoir et boucler sa ceinture.',e:'On ne démarre qu’une fois tout le monde assis, attaché et les portes fermées.',b:'Passer',a:st=>MONTEE.passer(st),ok:st=>!MONTEE.enMontee(st)},
   {t:'S’attacher',c:'Attachez votre ceinture.',e:'Conducteur et passagers la portent, en ville aussi.',b:'Attacher la ceinture',a:st=>{ st.ceinture=true; },ok:st=>st.ceinture},
   {t:'Annoncer le départ',c:'Mettez le clignotant gauche (touche A).',e:'Quitter le bord de la chaussée est un changement de direction : on le signale avant de bouger.',ok:st=>st.car.blinkState==='L'},
   {t:'Démarrer en douceur',c:'Passez sur D, puis accélérez jusqu’à 20 km/h.',e:'Un départ progressif évite de bousculer le client et ménage la batterie.',ok:st=>st.car.gear==='D'&&vitesse(st)>=20},
@@ -280,6 +281,7 @@ H.controles=function(st){
   const bd=E('div','p-bandeau vis',`<dl><div><dt>Véhicule</dt><dd>${st.voiture.n}</dd></div><div><dt>Heure</dt><dd data-h>--:--</dd></div><div><dt>Destination</dt><dd class="dest">${st.opts.arrivee||'Hôtel du Parc'}</dd></div><div><dt>Vitesse</dt><dd data-v>0 km/h</dd></div><div><dt>Limite</dt><dd data-l>50 km/h</dd></div><div><dt>Reste</dt><dd data-r>–</dd></div></dl>`);
   const chr=st.opts.fantaisie?E('div','p-chrono',st.portrait||innerHeight>innerWidth?'<b>Fantaisie</b> <span></span>':'<b>Simulation fantaisiste</b> <span></span>'):null;
   const sv=E('section','p-surv',`<h3>À surveiller</h3><ul></ul>`), msg=E('div','p-msg'); msg.setAttribute('role','status');
+  const mb=guide||!st.opts.montee?null:E('div','p-bord','<span role="status"></span><button type="button">Passer</button>'); if(mb){ mb.hidden=true; mb.lastChild.onclick=()=>MONTEE.passer(st); }
   const con=E('section','p-cons'); con.hidden=!guide;
   const dock=E('div','p-dock'); dock.append(st.cvI,st.cvG); st.cvI.setAttribute('role','img'); st.cvI.setAttribute('aria-label','Instruments : vitesse, limite, puissance, témoins'); st.cvG.setAttribute('role','img'); st.cvG.setAttribute('aria-label','Navigation et course en cours');
   const vol=E('div','p-volant','<i aria-hidden="true"></i><span>Volant : glissez</span>'); vol.setAttribute('role','slider'); vol.setAttribute('aria-label','Volant'); vol.setAttribute('aria-valuemin','-100'); vol.setAttribute('aria-valuemax','100'); vol.setAttribute('aria-valuenow','0');
@@ -341,6 +343,7 @@ H.controles=function(st){
   let dern=performance.now();
   st._iv=setInterval(()=>{ // affichages : 5 fois par seconde
     if(st.portrait&&!con.hidden&&Math.abs(st.car?st.car.v:0)>1.5&&performance.now()-con._t>3500) con.classList.add('mini');
+    if(mb){ const x=MONTEE.phrase(st); mb.hidden=!x; r.classList.toggle('abord',!!x); if(x&&mb.firstChild.textContent!==x) mb.firstChild.textContent=x; }
     EQUIP.maj(st); const now=performance.now(),dt=st.paused?0:(now-dern)/1000; dern=now; const c=st.car; if(!c||!st.sc2) return; const v=vitesse(st),L=lim(st),re=Math.max(0,st.endS-c.s);
     $('[data-h]',bd).textContent=heure(st); const ev=$('[data-v]',bd); ev.textContent=v+' km/h'; ev.className=v>L?'al':''; $('[data-l]',bd).textContent=brut(L); if(chr){ const m=st.mes||{p:{},max:0},f=(x,n)=>String(x.toFixed(n)).replace('.',','); chr.lastChild.textContent=[100,200,300,400].filter(k=>m.p[k]!=null).slice(st.portrait?-2:0).map(k=>'0–'+k+' : '+f(m.p[k],1)+' s').concat('max '+Math.round(m.max)+' km/h',m.fr?'freinage '+Math.round(m.fr.v)+' à 0 : '+Math.round(m.fr.d)+' m':[]).join(' · '); } $('[data-r]',bd).textContent=(re>=1000?(re/1000).toFixed(1).replace('.',',')+' km':Math.round(re/10)*10+' m')+(st.portrait?'':' · env. '+Math.max(1,Math.ceil(re/9/60))+' min');
     const ls=st.lastSign, vis=ls&&st.t-ls.t<(st.portrait?3.5:5); sig.hidden=!vis; if(vis&&sig._i!==ls.t){ sig._i=ls.t; const cg=sig.firstChild.getContext('2d'); cg.clearRect(0,0,256,256); cg.drawImage(window.SIGNS.canvas(ls.idx),0,0); sig.lastChild.textContent=(ls.code?ls.code+' · ':'')+ls.name; }
@@ -372,6 +375,7 @@ H.rendu=function(st,dt,wpos){
   mettre(st.cam,vx,vy,vz,vry,(st.dehors?0:pente*cy)+vrx);
   if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES,st.paused?.016:dt); }
   if(st.siegeC[0].visible!==arr<.35) st.siegeC.forEach(m=>{ m.visible=arr<.35; });
+  { const q=arr<.35||!!(st.occ&&st.occ[1])||!!st.siege; if(st.siegeP[0].visible!==q) st.siegeP.forEach(m=>{ m.visible=q; }); } // place avant libre : son dossier ne cache pas les clients
   st.solLoin.position.set(b[0],b[1]-9,b[2]);
   if(st.headlight){ st.headlight.visible=c.lights; st.headlight.position.set(b[0]+fx*2,b[1]+.8,b[2]+fz*2); st.headlight.target.position.set(b[0]+fx*40,b[1]-1,b[2]+fz*40); }
   R.setScissorTest(false);

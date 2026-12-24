@@ -50,7 +50,8 @@ effet doit être signalée comme telle, jamais laissée utilisable en apparence.
 | Rétroviseurs et siège du conducteur réglables, plafonnier | fait |
 | Coffre, capot, boîte à gants | fait |
 | Vue de l'extérieur, états partagés avec les cinq places | fait, carrosserie générique |
-| Appuie-têtes, autres sièges, ceintures des passagers, montée et descente | à faire |
+| Montée, ceintures et descente de un à quatre passagers, côté trottoir (`montee.js`) | fait |
+| Appuie-têtes réglables, autres sièges, bagages, oubli de ceinture par un passager | à faire |
 | Antibrouillards, régulateur, prise accessoires, allume-cigare, toit ouvrant | non équipée, indiqué à l'écran |
 
 Code : `simulateur/src/equipements.js`. Les actions `EQUIP.actions` servent au panneau, au clavier et aux éléments

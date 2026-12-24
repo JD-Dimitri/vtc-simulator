@@ -260,7 +260,7 @@ Drive.start=function(opts){
   st.car={s:opts.startS||20,d:laneRight(0),psi:0,v:0,steer:0,steerIn:0,gear:opts.gear||'D',throttle:0,brake:0,park:(opts.gear||'D')==='P',
     soc:0.62,fuelL:0,fuelTank:43,evDist:0,dist:0,engineOn:false,blink:0,lights:st.night,horn:false,ePower:0,lastA:0,bump:0,odo:48213+((Math.random()*20000)|0)};
   st.car.d=laneRight(st.T.A[Math.floor(st.car.s)]);
-  st.eq=null; EQUIP.etat(st); st.fauter=(t,p,k)=>fault(st,t,p,k);
+  st.eq=null; EQUIP.etat(st); st.fauter=(t,p,k)=>fault(st,t,p,k); st.bord=null; if(window.VIE&&VIE.equipage) MONTEE.commencer(st);
   st.ai=[]; st.peds=[]; st.carPool=[]; st.pedPool=[];
   // notation
   st.faults=[]; st.ded=0; st.elim=null; st.comfort=0; st.harsh=0; st.fines=[]; st.points=0; st.signsSeen=new Set(); st.toasts=[];
@@ -924,14 +924,14 @@ function answer(st,i){
 function step(st,dt){
   st.t+=dt; st.vAvant=Math.abs(st.car.v);
   physics(st,dt);
-  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) VIE.passants(st,dt,st.api);
+  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) VIE.passants(st,dt,st.api); MONTEE.maj(st,dt);
   if(st.mode!=='free' || st.opts.rulesInFree!==false) rules(st,dt);
   dialogs(st);
   if(st.audio) st.audio.update(st.car);
   // arrivée
   const c=st.car;
   if(c.s>=st.endS-60 && !st.arrivalZone){ st.arrivalZone=true; toast(st,st.mode==='free'?'Fin du parcours : arrêtez-vous à droite':'📍 Point de dépose : arrêtez-vous sur la droite','info'); }
-  if(st.arrivalZone && Math.abs(c.v)<0.3 && c.s>st.endS-70){ st.arrT=(st.arrT||0)+dt; if(st.arrT>1.2) endRun(st,'arrive'); } else st.arrT=0;
+  if(st.arrivalZone && Math.abs(c.v)<0.3 && c.s>st.endS-70){ st.arrT=(st.arrT||0)+dt; if(st.arrT>1.2&&!MONTEE.descendre(st,()=>endRun(st,'arrive'))) endRun(st,'arrive'); } else st.arrT=0;
   if(c.s>=st.endS+40){ fault(st,'Point de dépose dépassé',1,'overshoot'); endRun(st,'arrive'); }
   if(st.opts.maxTime && st.t>st.opts.maxTime) endRun(st,'time');
 }
