@@ -39,7 +39,7 @@ Quand c'est utile, compare avec mon vrai code : https://github.com/JD-Dimitri/vt
 8. Backend en PHP : recevoir une requête, vérifier, répondre en JSON.
 9. Base de données MySQL : tables, relations, requêtes préparées.
 10. Comptes et sécurité : mot de passe haché, code à usage unique, droits, données privées.
-11. Tests automatiques et intégration continue avec GitHub Actions.
+11. Tests : choisir les cas et les limites, tests unitaires, d'intégration et de bout en bout, tests de sécurité, vérifier qu'un test sait échouer, intégration continue avec GitHub Actions.
 12. Symfony et React : ce qu'ils apportent, et quand on peut s'en passer.
 13. 3D avec Three.js : scène, caméra, lumière, mouvement, collision.
 14. Mise en ligne sur o2switch, sauvegardes, mises à jour.

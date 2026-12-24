@@ -207,3 +207,5 @@ html[data-l=en] .drap i{background:linear-gradient(#1f3f90,#1f3f90) 0 0/50% 50% 
 html[dir=rtl] .drap{right:auto;left:10px}@media(max-width:1240px){html[dir=rtl] .top{padding:7px 8px 7px 52px}html[dir=rtl] .top nav{left:auto;right:8px}}
 .cas{border:1px solid var(--line);border-radius:8px;padding:4px 14px 8px;margin:0 0 12px}.cas label{display:flex;gap:10px;align-items:center;min-height:46px}.cas input{flex:none;width:20px;height:20px}
 .docl{list-style:none;padding:0;display:grid;gap:8px}.docl button{text-align:left}.docc pre,.docp{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:8px;background:#0a0c0f;color:#dff6fb;font:500 14.5px/1.55 'JetBrains Mono',monospace;direction:ltr;text-align:left}.docp{max-height:420px;overflow:auto}#drep{width:100%;font:500 16px/1.5 'JetBrains Mono',monospace}#dmsg{margin:12px 0}.docc h2{margin-top:4px}.docc code{font-family:'JetBrains Mono',monospace;font-size:.92em;color:var(--cy)}
+.croix,.croix:hover{background:none!important;box-shadow:none!important;border:0!important;color:inherit!important;font:400 28px/1 Inter,sans-serif!important}
+.docc pre,.docc code,.docp,#drep{font-variant-ligatures:none}
