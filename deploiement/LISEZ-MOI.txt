@@ -1,0 +1,27 @@
+VTC SIMULATOR : mise en ligne sur o2switch
+
+A. LE SITE (10 minutes, fonctionne déjà sans comptes)
+1. Dans cPanel, créez un sous-domaine (par exemple vtc.votre-domaine.fr) avec son propre dossier, vide.
+2. Activez le certificat dans « Let's Encrypt SSL » pour ce sous-domaine.
+3. « Gestionnaire de fichiers » : ouvrez le dossier du sous-domaine, « Charger » ce ZIP, puis clic droit, « Extract ».
+4. Supprimez le ZIP du serveur, ouvrez l'adresse en https : la page d'entrée doit s'afficher.
+
+B. LES COMPTES (connexion avec code par e-mail)
+1. « Bases de données MySQL » : créez une base, un utilisateur, et donnez-lui tous les droits sur cette base.
+2. « Comptes e-mail » : créez ne-pas-repondre@votre-domaine.fr.
+3. Copiez api/config.exemple.php dans le dossier situé AU-DESSUS du site, sous le nom vtc-config.php.
+   Exemple : site dans /home/vous/vtc, donc fichier /home/vous/vtc-config.php.
+4. Remplissez-le : base, utilisateur, mot de passe, adresse d'envoi, « secret » (32 caractères au hasard ou plus),
+   mail_contact (reçoit les messages de la page Contact).
+5. Créez votre compte sur le site, confirmez-le par le code, puis ajoutez votre adresse dans « admins ».
+   Le lien « Administration » est en bas de page.
+
+C. LES SMS (facultatif, payant)
+Créez un compte Brevo, achetez des crédits SMS, collez la clé API dans « sms_cle ». Sans clé, seul l'e-mail est proposé.
+
+À SAVOIR
+- Ne décompressez pas ce ZIP dans un dossier qui contient déjà un site : index.html et .htaccess seraient remplacés.
+- .htaccess est caché : « Paramètres » du gestionnaire, « Afficher les fichiers cachés ».
+- N'envoyez jamais vtc-config.php à quelqu'un et ne le mettez jamais sur GitHub.
+- Mise à jour : remplacez index.html et le dossier api. Les comptes et la progression restent.
+- Avant d'ouvrir des comptes : ajoutez vos mentions légales et votre politique de confidentialité (e-mail, prénom, téléphone).

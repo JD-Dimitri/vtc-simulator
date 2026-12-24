@@ -108,7 +108,7 @@ E.construire=function(st,o){ const {G,m,nappe,serie,lisse,fil,couture,arrondi,po
   zone(st.ouv.capot.children[0],1.5,.10,1.1,0,.93,-2.1,'Capot',()=>A.capot(st)); zone(st.ouv.coffre.children[0],1.4,.12,.55,0,.93,2.35,'Coffre',()=>A.coffre(st));
   // pare-brise : eau essuyée par les balais, buée à l'intérieur
   const pb=(d)=>nappe(serie(-1,1,16),u=>serie(0,1,8).map(t=>[u*(.82-.20*t),.955+.465*t,(-1.43+.27*Math.pow(Math.abs(u),2.4))*(1-t)-.225*t+d])); const c=st.cvE=o.toile(512,320,()=>{}), t=st.texE=new T3.CanvasTexture(c); st.eauM=new T3.Mesh(pb(-.004),new T3.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:T3.DoubleSide})); st.bueeM=new T3.Mesh(pb(.004),new T3.MeshBasicMaterial({color:0xd8e0e4,transparent:true,opacity:0,depthWrite:false,side:T3.DoubleSide})); [st.eauM,st.bueeM].forEach((q,i)=>{ q.renderOrder=5+i; G.add(q); });
-  E.exterieur(st,o,ext,px);
+  m.carros.color.setHex(st.voiture.col); E.exterieur(st,o,ext,px);
 };
 E.exterieur=function(st,o,ext,px){ // carrosserie générique, dessinée seulement depuis l'extérieur
   const {m,nappe,serie,lisse,arrondi}=o,X=st.ext=new T3.Group(); X.visible=false; o.G.add(X); const A2=(g,mt,x,y,z)=>{ const q=new T3.Mesh(g,mt); q.position.set(x||0,y||0,z||0); X.add(q); return q; };

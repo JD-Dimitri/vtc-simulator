@@ -2,7 +2,7 @@
 
 Document de passation : il doit suffire pour reprendre le projet sans les conversations précédentes.
 
-Mise à jour : 23/12/2026 (Europe/Paris)
+Mise à jour : 24/12/2026 (Europe/Paris)
 
 | Élément | Valeur |
 |---|---|
@@ -18,7 +18,13 @@ Mise à jour : 23/12/2026 (Europe/Paris)
   notes, révisions, recherche, cartes mémoire, reprise de la progression du guide autonome.
 - Sécurité routière : 124 panneaux dessinés, entraînement, 14 situations de conduite, examen blanc,
   révision des erreurs.
-- Cinq espaces : Entrée, La formation VTC et ses modules, Examens, Outils VTC numériques interactifs, Car History.
+- Sept onglets : Entrée, Histoire de l'automobile, Formation, Examens, Outils, Contact, Connexion ; Administration en pied de page.
+- Accueil avec présentation du site ; français, anglais (US), japonais, italien, arabe et ourdou (cours en français).
+- Comptes : connexion par mot de passe et code (e-mail ou SMS), réinitialisation, administration limitée au prénom et à l'e-mail.
+- Cinq voitures au choix et mode fantaisiste sur circuit fermé.
+- Passagers difficiles : premier scénario, au volant ou en texte, trois réactions, bilan.
+- Carte professionnelle : cas réel ou cas fictif, puis lancement du parcours.
+- Téléphone : bandeaux réduits pour laisser la route visible ; croix de fermeture partout.
   Les anciennes adresses et les identifiants de progression sont conservés.
 - Examen théorique : une épreuve avec note immédiate, ou les sept avec remise finale ; copie reprise après
   fermeture, copie corrigée conservée.
@@ -48,7 +54,8 @@ Mise à jour : 23/12/2026 (Europe/Paris)
 ## Tests et CI
 
 - `bash scripts/verifier-socle.sh`
-- Dans `simulateur/` : `npm run lint`, `npm test` (7), `npm run build`, `npm run test:navigateur` (485 contrôles).
+- Dans `serveur/` : `node --test serveur/tests/api.test.mjs` (15 contrôles ; SQLite, et MySQL en CI).
+- Dans `simulateur/` : `npm run lint`, `npm test` (9), `npm run build`, `npm run test:navigateur` (582 contrôles).
 - Exécutés localement sous Chromium, formats 1366 × 768 et 390 × 844. Pas encore essayé sur un vrai téléphone.
 - CI : https://github.com/JD-Dimitri/vtc-simulator/actions
 
@@ -60,7 +67,9 @@ Mise à jour : 23/12/2026 (Europe/Paris)
 4. Fiches incomplètes : T3P 9 et 11, VTC 9, Route 7 et 8, régimes sociaux.
 5. Pictogrammes du tableau de bord à contrôler sur la norme ISO 2575.
 6. Durées et coefficients d'examen à vérifier sur l'arrêté du 6 avril 2017 en vigueur.
-7. Comptes élève et administrateur (`docs/COMPTES_ET_ACCES.md`), API Symfony, base de données ; portage React ; hébergement.
+7. Comptes : mise en ligne sur o2switch, réglage de l'envoi des e-mails, SMS (service payant), mentions légales et confidentialité.
+8. Nature réaliste : attend le projet « Hiroshima » de l'auteur.
+9. Relecture des traductions par des locuteurs.
 
 ## Décisions attendues
 
@@ -71,9 +80,9 @@ Mise à jour : 23/12/2026 (Europe/Paris)
 
 ## Prochaine action concrète
 
-Physique des chocs de la berline (lot 3 bis) : angle, masse et point d'impact, dommages avec effets, portes ouvertes comprises.
+Mettre en ligne sur o2switch (`bash deploiement/preparer.sh`, puis `deploiement/LISEZ-MOI.txt`). Ensuite : nature réaliste dès réception du projet « Hiroshima », puis carrosseries propres à chaque voiture.
 
 ## Progression
 
-- JP (monde 3D) : lot 1 fait, base de position du lot 6, équipements de la berline faits sans la physique ; environ 22 %.
-- JPGLOB : environ 37 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).
+- JP (monde 3D) : lot 1, équipements, base de position, début du lot 4 ; environ 28 %.
+- JPGLOB : environ 45 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).

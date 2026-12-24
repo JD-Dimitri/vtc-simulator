@@ -68,6 +68,37 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:navigateur
 
+  comptes:
+    needs: socle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: vtc
+          MYSQL_USER: vtc
+          MYSQL_PASSWORD: essai
+          MYSQL_RANDOM_ROOT_PASSWORD: "1"
+        ports: ["3306:3306"]
+        options: --health-cmd="mysqladmin ping -uvtc -pessai" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql, pdo_sqlite, curl, mbstring
+          coverage: none
+      - run: node --test serveur/tests/api.test.mjs
+      - run: node --test serveur/tests/api.test.mjs
+        env:
+          VTC_ESSAI_DSN: mysql:host=127.0.0.1;dbname=vtc;charset=utf8mb4
+          VTC_ESSAI_UTILISATEUR: vtc
+          VTC_ESSAI_MDP: essai
+
   backend:
     needs: socle
     if: needs.socle.outputs.backend == 'true'

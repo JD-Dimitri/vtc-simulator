@@ -8,6 +8,7 @@ const ctx = vm.createContext({ window: {}, console, document: { createElement: (
 ctx.window = ctx;
 const executer = (code) => vm.runInContext(code, ctx);
 executer(lire('panneaux.js'));
+executer(lire('voitures.js'));
 executer(lire('donnees/cours.js'));
 executer(lire('donnees/fiches.js') + ';globalThis.FICHES=FICHES;');
 executer(lire('donnees/explications.js'));
@@ -83,4 +84,16 @@ test('questions : bonnes réponses valides et toujours une explication', () => {
 test('réglementation : la peine en vigueur depuis le 27/06/2026 est la bonne réponse', () => {
   const q = ctx.QB.A.find((x) => x.q?.includes('maraude encourt'));
   assert.match(q.o[q.a[0]], /3 ans.*45 000/);
+});
+
+test('voitures : vitesse maximale, accélération et freinage issus du calcul', () => {
+  const V = ctx.VOITURES; const essai = (v) => { let x = 0; const r = {}; for (let t = 0; t < 200; t += 0.01) { const f = V.forces(v, { throttle: 1, brake: 0 }, x); x = Math.min(v.vmax, x + (f.Fd - f.drag - 0.011 * v.m * 9.81) / v.m * 0.01); if (x * 3.6 >= 100 && !r.t100) r.t100 = t; } r.max = x * 3.6; return r; };
+  for (const v of V.liste.slice(1)) { const r = essai(v); assert.ok(Math.abs(r.max - v.vmax * 3.6) < 1, `${v.id} ${r.max}`); assert.ok(r.t100 > (v.rapide ? 2 : 6) && r.t100 < (v.rapide ? 5 : 14), `${v.id} ${r.t100}`); }
+  const h = V.trouver('seize'); const sec = V.forces(h, { throttle: 0, brake: 1 }, 30, false).Fb; assert.ok(V.forces(h, { throttle: 0, brake: 1 }, 30, true).Fb < sec * 0.7);
+});
+
+test('langues : chaque texte existe dans les cinq langues', () => {
+  const lignes = lire('i18n.js').split('`')[1].split('\n'); assert.ok(lignes.length > 220);
+  for (const l of lignes) { const c = l.split('|'); assert.equal(c.length, 6, l); assert.ok(c.every((x) => x.trim()), l); }
+  assert.equal(new Set(lignes.map((l) => l.split('|')[0])).size, lignes.length);
 });

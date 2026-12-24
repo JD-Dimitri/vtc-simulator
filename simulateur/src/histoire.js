@@ -17,7 +17,7 @@ const HIST=[
 let thHist='';
 VIEWS.histoire=function(arg){
   if(arg&&TH_HIST[arg]) thHist=arg; const L=HIST.filter(h=>!thHist||h.th===thHist);
-  $('#app').innerHTML=`<h1>Car History</h1><p class="lead">Ce que l’histoire de l’automobile explique dans votre conduite d’aujourd’hui.</p>
+  $('#app').innerHTML=`<h1>Histoire de l’automobile</h1><p class="lead">Ce que l’histoire de l’automobile explique dans votre conduite d’aujourd’hui.</p>
   <div class="subtabs"><button class="${thHist?'':'on'}" data-th="">Tout</button>${Object.entries(TH_HIST).map(([k,t])=>`<button class="${thHist===k?'on':''}" data-th="${k}">${t}</button>`).join('')}</div>
   <ol class="frise">${L.map(h=>`<li><div class="an">${h.a}</div><article class="card"><p class="small"><span class="tag">${TH_HIST[h.th]}</span>${h.m?` <span class="muted">${esc(h.m)}</span>`:''}</p><h3>${esc(h.t)}</h3><p class="small muted">${esc(h.d)}</p><p>${esc(h.x)}</p><p class="note"><b>Aujourd’hui au volant :</b> ${esc(h.l)}</p><p class="small">Fait documenté. Source : <a href="${h.s[1]}" target="_blank" rel="noopener">${esc(h.s[0])}</a></p></article></li>`).join('')}</ol>
   <h2>Dans le simulateur</h2><div class="card"><p>Aucun modèle réel n’est encore disponible : vous conduisez une berline hybride fictive. Les fiches seront reliées aux véhicules à leur arrivée.</p><button class="sec" onclick="go('conduite')">Conduire la berline hybride</button></div>

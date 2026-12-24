@@ -16,10 +16,10 @@ const polices = [
 ].flatMap(([nom, cle, graisses]) => graisses.map((g) =>
   `@font-face{font-family:'${nom}';font-weight:${g};font-display:swap;src:url(data:font/woff2;base64,${base64(`node_modules/@fontsource/${cle}/files/${cle}-latin-${g}-normal.woff2`)}) format('woff2')}`)).join('\n');
 
-const onglets = [['accueil', 'Entrée'], ['formation', 'La formation VTC et ses modules'], ['examens', 'Examens'], ['outils', 'Outils VTC numériques interactifs'], ['histoire', 'Car History']];
+const onglets = [['accueil', 'Entrée'], ['histoire', 'Histoire de l’automobile'], ['formation', 'La formation VTC et ses modules'], ['examens', 'Examens : entraînements'], ['outils', 'Outils VTC numériques interactifs'], ['contact', 'Contact'], ['connexion', 'Connexion']];
 const theme = '<button type="button" class="ui" role="switch" aria-checked="false" aria-label="Thème clair"><span aria-hidden="true">☾</span><i></i><span aria-hidden="true">☀</span></button>';
 const prive = process.argv.includes('--prive') && existsSync(join(racine, 'prive/prive.js')) ? script(lire('prive/prive.js')) : '';
-const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'geo.js', 'vie.js', 'equipements.js', 'habitacle.js', 'moteur.js', 'ateliers.js'];
+const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'geo.js', 'vie.js', 'voitures.js', 'equipements.js', 'habitacle.js', 'moteur.js', 'ateliers.js'];
 
 const html = `<!doctype html>
 <!-- Bibliothèques incluses : Three.js r128 (licence MIT, © 2010-2021 three.js authors). Polices Barlow Condensed, Inter et JetBrains Mono (SIL Open Font License 1.1). -->
@@ -27,10 +27,10 @@ const html = `<!doctype html>
 ${lire('src/styles/app.css')}</style></head><body>
 <header class="top"><button type="button" class="burger" aria-expanded="false" aria-controls="tabs">☰ Menu</button><button type="button" class="back" hidden>← Retour</button>
 <a class="brand" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 11h6.6M14.6 11h6.6M12 14.6v6.6"/></svg><span>VTC <em>SIMULATOR</em></span></a>${theme}
-<nav id="tabs" aria-label="Navigation principale">${theme}${onglets.map(([v, t]) => `<a href="#${v}" data-v="${v}">${t}</a>`).join('')}</nav><span class="drap" role="img" aria-label="Langue : français"></span></header>
+<nav id="tabs" aria-label="Navigation principale"><button type="button" class="croix" aria-label="Fermer">×</button>${theme}${onglets.map(([v, t]) => `<a href="#${v}" data-v="${v}">${t}</a>`).join('')}</nav><span class="drap"><i aria-hidden="true"></i><select id="langue" aria-label="Langue"><option value="fr">Français</option><option value="en">English (US)</option><option value="ja">日本語</option><option value="it">Italiano</option><option value="ar">العربية</option><option value="ur">اردو</option></select></span></header>
 <div class="gauge"><div class="gbar"><div class="gfill" id="gfill"></div></div><div class="gsteps" id="gsteps"></div><span id="who" hidden></span></div>
 <nav id="sous" class="sous" aria-label="Rubriques" hidden></nav>
-<main id="app"></main><footer class="foot">VTC SIMULATOR · projet J3DS · outil d’entraînement, données fictives. Ne remplace ni une auto-école, ni une formation agréée, ni l’examen officiel. <a href="#limites">Sources et limites</a></footer><div id="drive"></div><div id="modal"></div>
+<p id="avis" hidden></p><main id="app"></main><footer class="foot">VTC SIMULATOR · projet J3DS · outil d’entraînement, données fictives. Ne remplace ni une auto-école, ni une formation agréée, ni l’examen officiel. <span class="liens"><a href="#limites">Sources et limites</a> <a href="#admin">Administration</a></span></footer><div id="drive"></div><div id="modal"></div>
 ${script(lire('node_modules/three/build/three.min.js'))}
 ${personnages()}
 ${sources.map((f) => script(lire(`src/${f}`))).join('\n')}
@@ -50,7 +50,7 @@ function assembleApp() {
   const app = lire('src/app.js');
   const repere = 'loadLocal(); migrer(S); repriseGuide(); route();';
   if (app.split(repere).length !== 2) throw new Error('Point de démarrage introuvable dans src/app.js');
-  return app.replace(repere, () => `${lire('src/donnees/explications.js')}\n${lire('src/parcours.js')}\n${lire('src/securite.js')}\n${lire('src/examens.js')}\n${lire('src/histoire.js')}\n${repere}`);
+  return app.replace(repere, () => `${lire('src/donnees/explications.js')}\n${lire('src/parcours.js')}\n${lire('src/securite.js')}\n${lire('src/examens.js')}\n${lire('src/histoire.js')}\n${lire('src/passagers.js')}\n${lire('src/i18n.js')}\n${lire('src/doc.js').replace('__PROMPT_COURS__', () => JSON.stringify(lire('../docs/PROMPT_COURS_CODER_MES_PROJETS.md').split('\n').slice(2).join('\n')))}\n${lire('src/comptes.js')}\n${repere}`);
 }
 
 mkdirSync(join(racine, 'dist'), { recursive: true });

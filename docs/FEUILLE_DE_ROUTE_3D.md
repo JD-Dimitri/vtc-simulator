@@ -64,7 +64,13 @@ Tests : chocs avant, latéral et arrière, faible et forte vitesse, même résul
 Limites à afficher : ni validation des lois physiques, ni reconstitution d'accident, ni prévision de blessure.
 États partagés par toutes les places et caméras. Fumée ou vapeur : seulement avec une cause simulée.
 
-## Lot 4 : simulation fantaisiste, à ne pas reproduire (à faire)
+## Lot 4 : simulation fantaisiste, à ne pas reproduire (commencé)
+
+Fait le 24/12/2026 : choix entre cinq voitures originales (`simulateur/src/voitures.js`), circuit fermé fictif de 26 km sans
+limitation, trafic en option, adhérence, puissance, traînée, appui, boîte et freinage calculés, temps et distances mesurés,
+choc ou sortie de route qui termine l'essai, aucun effet sur les cours, les scores ou la gestion.
+À faire : carrosserie et habitacle propres à chaque voiture (tous partagent ceux de la berline), dommages visibles,
+poursuite policière, autoroutes réelles.
 
 Mode séparé, 345 km/h et plus ; vitesse de la scène, compteur, accélération, freinage, sons et adhérence issus
 du même calcul ; performances documentées et paramètres inventés distingués ; aucun effet sur « Compris »,
@@ -78,6 +84,9 @@ Scénario « Excès de vitesse sur autoroute : poursuite policière », dans ce 
 - véhicules et signalisation du pays représenté ; effets cinématographiques annoncés ;
 - aucune récompense pour la fuite, aucun conseil d'évasion, aucune procédure présentée comme exacte ;
 - récapitulatif final : physique simulée, éléments fantaisistes, limites et conséquences.
+
+Nature, demande du 24/12/2026 : arbres et environnement à rendre réalistes. L'auteur fournira le projet « Hiroshima » ;
+en extraire seulement le code de la mer, des terres et de la végétation, après contrôle des droits.
 
 ## Lot 5 : police et conséquences (à faire)
 

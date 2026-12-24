@@ -26,3 +26,7 @@ Thumbs.db
 
 # Contenus personnels ou de tiers : jamais publiés
 prive/
+
+# Configuration du serveur (base, clés d’envoi)
+serveur/api/config.php
+vtc-config.php

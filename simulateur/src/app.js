@@ -27,7 +27,7 @@ async function offerFile(filename,data){
   try{ const blob=new Blob([data]); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); }catch(e){}
   modal(`<h3>${esc(filename)}</h3><p class="small muted">Si le téléchargement ne démarre pas, copiez le contenu ci-dessous.</p><textarea style="height:240px">${esc(data)}</textarea><div class="row" style="margin-top:8px"><button onclick="navigator.clipboard&&navigator.clipboard.writeText(this.parentNode.previousElementSibling.value)">Copier</button><button class="sec" onclick="closeModal()">Fermer</button></div>`);
 }
-function modal(html){ $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box">${html}</div></div>`; }
+function modal(html){ $('#modal').innerHTML=`<div class="modal" ><div class="box"><button type="button" class="croix" aria-label="Fermer">×</button>${html}</div></div>`; const f=$('#modal .modal'); f.onclick=e=>{ if(e.target===f) closeModal(); }; f.querySelector('.croix').onclick=()=>f.onclick({target:f}); }
 function closeModal(){ $('#modal').innerHTML=''; }
 /* Fenêtres dans la page : celles du navigateur sont bloquées dans certains aperçus de téléphone. */
 function confirmer(titre,texte,oui,cb,non){ modal(`<h3>${titre}</h3><p>${texte}</p><div class="row"><button id="mOui">${oui}</button><button class="sec" id="mNon">Annuler</button></div>`); $('#mOui').onclick=()=>{ closeModal(); cb(); }; $('#mNon').onclick=()=>{ closeModal(); non&&non(); }; const f=$('#modal .modal'); f.onclick=e=>{ if(e.target===f) $('#mNon').click(); }; $('#mOui').focus(); }
@@ -77,14 +77,14 @@ function renderGauge(){
   const g=st.reduce((s,x,i)=>s+x.v*w[i],0);
   $('#gfill').style.width=(g*100).toFixed(1)+'%';
   let cur=st.findIndex(x=>x.v<1); if(cur<0) cur=st.length;
-  $('#gsteps').innerHTML=st.map((x,i)=>`<span class="${x.v>=1?'done':i===cur?'cur':''}">${x.v>=1?'✓ ':''}${x.n} ${Math.round(x.v*100)}%</span>`).join('')+`<span class="cur">Total ${Math.round(g*100)}%</span>`;
+  $('#gsteps').innerHTML=st.map((x,i)=>`<span class="${x.v>=1?'done':i===cur?'cur':''}">${x.v>=1?'✓ ':''}<em>${x.n}</em> ${Math.round(x.v*100)}%</span>`).join('')+`<span class="cur"><em>Total</em> ${Math.round(g*100)}%</span>`;
   $('#who').textContent=S.nom?('· '+S.nom):'';
 }
 
 /* ---------------- Routeur ---------------- */
 const VIEWS={};
 function go(v){ if(location.hash==='#'+v) route(); else location.hash=v; }
-const ESPACE={fiche:'formation',parcours:'formation',cartes:'formation',revisions:'formation',panneaux:'formation',calculs:'formation',theorique:'examens',pratique:'examens',carte:'outils',chauffeur:'outils',gestion:'outils',conduite:'outils',limites:'accueil'};
+const ESPACE={fiche:'formation',parcours:'formation',cartes:'formation',revisions:'formation',panneaux:'formation',calculs:'formation',theorique:'examens',pratique:'examens',carte:'outils',chauffeur:'outils',gestion:'outils',conduite:'outils',passagers:'outils',limites:'accueil',admin:'connexion'};
 const SOUS={examens:[['theorique','Théorique'],['pratique','Pratique d’admission']],outils:[['carte','Carte pro'],['chauffeur','Courses'],['gestion','Gestion'],['conduite','Conduite']]};
 function sousMenu(tv,v){ const n=$('#sous'), L=SOUS[tv]; n.hidden=!L; n.innerHTML=L?L.map(([k,t])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${t}</a>`).join(''):''; }
 function route(){
@@ -93,31 +93,11 @@ function route(){
   const h=(location.hash||'#accueil').slice(1); const [v,arg]=h.split('-');
   const tv=ESPACE[v]||v; if(typeof arreterP==='function') arreterP();
   $$('#tabs a').forEach(a=>a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); $('#tabs').classList.remove('open'); $('.back').hidden=v==='accueil'; document.title=($('#tabs a[aria-current]')||{textContent:'VTC'}).textContent+' · VTC SIMULATOR';
-  const fn=VIEWS[v]||VIEWS.accueil; $('#app').innerHTML=''; fn(arg); sousMenu(tv,v); window.scrollTo(0,0); renderGauge();
+  const fn=VIEWS[v]||VIEWS.accueil; $('#app').innerHTML=''; fn(arg); langPage(v); sousMenu(tv,v); window.scrollTo(0,0); renderGauge();
 }
 window.addEventListener('hashchange',route);
 
 /* ---------------- Accueil / parcours ---------------- */
-VIEWS.accueil=function(){
-  const st=steps();
-  const theoOK=!!S.admiss, pratOK=S.prat.some(x=>x.admis), carteOK=CARTE_STEPS.every(x=>S.carte[x.id]);
-  $('#app').innerHTML=`
-  <div class="hero"><div><p class="kick">VTC Simulator · Entrée</p><h1>Le métier de chauffeur VTC, du code à la course</h1><p class="lead">Des cours pour l’examen, un poste de conduite en 3D et la gestion de votre activité, étape par étape.</p><p class="cta"><button onclick="courseGuidee()">Faire la course guidée</button><button class="sec" onclick="go('formation')">Ouvrir les cours</button></p></div><button class="ecran vis" onclick="courseGuidee()" aria-label="Lancer la course guidée"><img src="${IMG_HERO}" alt="Poste de conduite en 3D"></button></div><h2>Votre parcours</h2>
-  <div class="card"><div class="row"><div style="flex:1;min-width:220px"><label class="small muted">Nom de l’étudiant</label><input id="nom" value="${esc(S.nom)}" placeholder="Votre nom"></div>
-  <div class="small muted" style="flex:2;min-width:240px">Suivez les étapes dans l’ordre, comme en centre de formation : cours et entraînements, examen théorique (admissibilité), examen pratique (admission), démarches de carte professionnelle, puis activité de chauffeur avec votre berline hybride.</div></div></div>
-  <div class="grid" style="margin-top:12px">
-   ${card('1. Formation','Parcours VTC en 46 fiches, panneaux, calculs et préparation des 7 épreuves.',st[0].v,'formation','Continuer la formation')}
-   ${card('2. Examen théorique','7 épreuves écrites chronométrées (QCM et QRC), bilan d’admissibilité.',st[1].v,'theorique',theoOK?'Revoir mes résultats':'Passer l’examen')}
-   ${card('3. Examen pratique','Course VTC simulée : préparation, conduite ≥ 20 min, relation client, facturation.',st[2].v,'pratique',theoOK?'Passer l’épreuve':'Accessible après l’admissibilité',!theoOK)}
-   ${card('4. Carte professionnelle','Visite médicale, préfecture, création de l’entreprise, registre VTC.',st[3].v,'carte',pratOK?'Faire les démarches':'Accessible après l’admission',!pratOK)}
-   ${card('5. Activité de chauffeur','Courses, clients, revenus et gestion de votre activité.',st[4].v,'chauffeur',carteOK?'Prendre le volant':'Accessible après la carte pro',!carteOK)}
-   ${card('Conduite libre','Entraînez-vous sur toutes les routes, de jour, de nuit, sous la pluie, ou sur le parcours de tous les panneaux.',null,'conduite','Conduire')}
-  </div>
-  <p class="small muted" style="margin-top:14px">Contenus établis d’après l’arrêté du 6 avril 2017 modifié et le règlement d’examen de CMA France ; durées et coefficients à revérifier avant l’examen. Questions créées pour l’entraînement, non officielles. Ce simulateur est un outil d’entraînement : il ne remplace ni la formation en centre agréé ni les textes officiels.</p>
-  <p class="small"><a href="#limites">Sources et limites de la simulation</a></p>
-  <div class="row"><button class="sec sm" onclick="confirmer('Effacer toute la progression ?','Fiches, notes, scores et gestion seront perdus. Exportez une sauvegarde avant si vous voulez les garder.','Tout effacer',()=>{S=DEFAULT_STATE();save();route();})">Réinitialiser la progression</button><button class="sec sm" onclick="unlockAll()">Mode formateur : tout déverrouiller</button></div>`;
-  $('#nom').oninput=e=>{S.nom=e.target.value; save();};
-};
 function card(t,d,v,to,btn,dis){ return `<div class="card"><h3>${t}</h3><p class="small muted">${d}</p>${v!=null?`<div class="pbar"><i style="width:${Math.round(v*100)}%;background:${v>=1?'var(--ok)':'var(--cy)'}"></i></div><p class="small muted">${Math.round(v*100)} %</p>`:''}<button ${dis?'disabled':''} onclick="go('${to}')">${btn}</button></div>`; }
 function unlockAll(){ if(!S.admiss) S.admiss={date:Date.now(),formateur:true,tentatives:0}; if(!S.prat.some(x=>x.admis)) S.prat.push({date:Date.now(),note:12,admis:true,formateur:true}); CARTE_STEPS.forEach(x=>S.carte[x.id]=true); save(); route(); }
 
@@ -237,7 +217,7 @@ VIEWS.pratique=function(){
   if(!S.admiss){ $('#app').innerHTML=`<h1>Examen pratique</h1><div class="card"><p>Vous devez d’abord être <b>admissible</b> à l’examen théorique.</p><button onclick="go('theorique')">Passer l’examen théorique</button> <button class="sec" onclick="go('formation-PRAT')">Lire le module « Épreuve pratique »</button></div>`; return; }
   const used=S.admiss.tentatives||0; const admis=S.prat.some(x=>x.admis);
   $('#app').innerHTML=`<h1>Épreuve pratique d’admission</h1>
-  <div class="card"><p>Mise en situation de réalisation d’une course VTC, à bord d’une <b>berline hybride</b> à double commande. L’examinateur évalue :</p>
+  <div class="card"><p>Mise en situation de réalisation d’une course VTC, à bord d’une <b>berline hybride</b> à double commande. L’examinateur évalue :</p><p class="small">Avant de passer l’épreuve, entraînez votre relation client avec les <a href="#passagers">passagers difficiles</a>.</p>
   <table class="tbl"><tr><th>Compétence</th><th>Points</th></tr><tr><td>Préparation et choix de l’itinéraire</td><td>3</td></tr><tr><td>Conduite en sécurité, souple et économique (≥ 20 min)</td><td>10</td></tr><tr><td>Relation client</td><td>5</td></tr><tr><td>Facturation et paiement</td><td>2</td></tr></table>
   <p class="small muted">Admis à partir de 12/20. Une intervention de l’examinateur (feu rouge, stop, refus de priorité, collision, grand excès de vitesse) est éliminatoire. Tentatives utilisées : <b>${used}/3</b>${admis?' · <span class="tag ok">Déjà admis</span>':''}</p>
   <div class="row"><label class="small">Durée de conduite :</label><select id="plen" style="max-width:300px"><option value="long">Réaliste (≈ 20 min)</option><option value="court">Entraînement court (≈ 8 min)</option></select></div>
@@ -325,7 +305,9 @@ VIEWS.carte=function(){
   $('#app').innerHTML=`<h1>Carte professionnelle et installation</h1>${pratOK?'':'<div class="card"><p>Ces démarches suivent la réussite à l’examen pratique. Vous pouvez les consulter dès maintenant.</p></div>'}
   <p class="muted">Validez chaque étape en répondant à la question de contrôle.</p>
   ${CARTE_STEPS.map((s,i)=>`<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${i+1}. ${esc(s.t)}</h3>${S.carte[s.id]?'<span class="tag ok">Fait</span>':'<span class="tag">À faire</span>'}</div><p class="small muted">${esc(s.d)}</p>${S.carte[s.id]?'':`<div class="small"><b>${esc(s.q)}</b></div><div class="row" style="margin-top:6px">${s.o.map((o,k)=>`<button class="sec sm" onclick="carteAns('${s.id}',${k})">${esc(o)}</button>`).join('')}</div>`}</div>`).join('')}
-  <div class="card"><h3>Votre entreprise</h3><div class="calcx">
+  <div class="card"><h3>Votre carte et votre entreprise</h3>
+  <fieldset class="cas"><legend>Ma situation</legend><label><input type="radio" name="cas" value="reel" ${S.cp&&S.cp.cas==='reel'?'checked':''}> <span><b>Cas réel</b> : j’ai obtenu ma carte professionnelle</span></label><label><input type="radio" name="cas" value="fictif" ${!S.cp||S.cp.cas!=='reel'?'checked':''}> <span><b>Cas fictif</b> : je m’entraîne avec un numéro inventé</span></label></fieldset>
+  <label for="e_c">Numéro de carte professionnelle</label><div class="row"><input id="e_c" style="flex:1;min-width:190px" value="${esc(S.cp?S.cp.num:'')}" placeholder="XX-XXXXHE11338" autocomplete="off" autocapitalize="characters" maxlength="24"><button type="button" class="sec" id="e_x">Numéro inventé</button></div><p class="small muted">Exemple de forme : XX-XXXXHE11338. Recopiez le vôtre tel qu’il est écrit sur votre carte.</p><p class="small" id="e_t"></p><div class="calcx">
   <div><label>Raison sociale / nom commercial</label><input id="e_r" value="${esc(S.ent.raison||(S.nom?S.nom+' VTC':''))}"></div>
   <div><label>Statut</label><select id="e_s">${[['micro','Micro-entreprise (EI)'],['sasu','SASU'],['eurl','EURL']].map(([v,l])=>`<option value="${v}" ${S.ent.statut===v?'selected':''}>${l}</option>`).join('')}</select></div>
   <div><label>SIREN</label><input id="e_n" value="${esc(S.ent.siren||'9'+String(Math.random()).slice(2,10))}"></div>
@@ -333,11 +315,15 @@ VIEWS.carte=function(){
   <div class="full"><label>Adresse</label><input id="e_a" value="${esc(S.ent.adresse||'12 rue des Lilas, 75000 Villebourg')}"></div>
   <div><label>Immatriculation du véhicule</label><input id="e_i" value="${esc(S.ent.immat)}"></div>
   <div><label>Franchise en base de TVA (micro)</label><select id="e_f"><option value="0" ${!S.ent.franchise?'selected':''}>Non, je facture la TVA à 10 %</option><option value="1" ${S.ent.franchise?'selected':''}>Oui (TVA non applicable, art. 293 B du CGI)</option></select></div>
-  </div><button style="margin-top:10px" onclick="saveEnt()">Enregistrer</button></div>
+  </div><button style="margin-top:10px" onclick="saveEnt()">Enregistrer</button> <button style="margin-top:10px" id="e_l">Enregistrer et lancer mon parcours</button></div>
   ${CARTE_STEPS.every(x=>S.carte[x.id])?'<div class="verdict ok"><div class="big">Carte professionnelle obtenue 🎉</div><p>Votre activité peut démarrer.</p><button onclick="go(\'chauffeur\')">Prendre le volant</button></div>':''}`;
+  const cas=()=>document.querySelector('[name=cas]:checked').value, aide=()=>{ $('#e_x').hidden=cas()==='reel'; $('#e_t').textContent=cas()==='reel'?'Votre vrai numéro reste sur cet appareil : il n’est ni vérifié, ni copié sur votre compte en ligne.':'Ce numéro ne correspond à aucune vraie carte.'; }; $$('[name=cas]').forEach(r=>r.onchange=()=>{ $('#e_c').value=S.cp&&S.cp.cas===cas()?S.cp.num:''; aide(); }); aide();
+  $('#e_x').onclick=()=>{ const c=n=>Array.from({length:n},()=>'0123456789'[Math.random()*10|0]).join(''); $('#e_c').value='XX-'+c(4)+'HE'+c(5); };
+  $('#e_l').onclick=()=>{ if(!saveEnt(true)) return; go('chauffeur'); };
 };
 function carteAns(id,k){ const s=CARTE_STEPS.find(x=>x.id===id); if(k===s.a){ S.carte[id]=true; save(); route(); } else informer('Ce n’est pas la bonne réponse','Relisez l’explication au-dessus de la question, puis réessayez.'); }
-function saveEnt(){ Object.assign(S.ent,{raison:$('#e_r').value,statut:$('#e_s').value,siren:$('#e_n').value,registre:$('#e_g').value,adresse:$('#e_a').value,immat:$('#e_i').value,franchise:$('#e_f').value==='1'}); save(); informer('Entreprise enregistrée','Vos notes et vos factures utiliseront ces informations.'); }
+function saveEnt(lancer){ const n=$('#e_c').value.trim().toUpperCase(),cas=document.querySelector('[name=cas]:checked').value; if((lancer||n)&&!/^[A-Z0-9][A-Z0-9 .\/-]{4,23}$/.test(n)){ informer('Numéro de carte à compléter',cas==='reel'?'Recopiez le numéro écrit sur votre carte professionnelle.':'Écrivez un numéro inventé, par exemple XX-1234HE11338, ou touchez « Numéro inventé ».'); return false; } if(n) S.cp={cas,num:n};
+  Object.assign(S.ent,{raison:$('#e_r').value,statut:$('#e_s').value,siren:$('#e_n').value,registre:$('#e_g').value,adresse:$('#e_a').value,immat:$('#e_i').value,franchise:$('#e_f').value==='1'}); save(); if(!lancer) informer('Entreprise enregistrée','Vos notes et vos factures utiliseront ces informations.'); return true; }
 
 /* ---------------- Mode chauffeur ---------------- */
 const RIDES=[
@@ -350,7 +336,7 @@ const RIDES=[
 ];
 let OFFERS=null, SHIFT={meteo:'sec',nuit:false,hiver:false};
 VIEWS.chauffeur=function(){
-  const carteOK=CARTE_STEPS.every(x=>S.carte[x.id]);
+  const carteOK=!!S.cp||CARTE_STEPS.every(x=>S.carte[x.id]);
   if(!carteOK){ $('#app').innerHTML=`<h1>Activité de chauffeur</h1><div class="card"><p>Il vous faut la carte professionnelle et une entreprise inscrite au registre VTC.</p><button onclick="go('carte')">Démarches</button></div>`; return; }
   if(S.points<=0){ $('#app').innerHTML=`<h1>Permis invalidé</h1><div class="verdict ko"><p>Votre solde de points est nul : le permis est invalidé et la carte professionnelle ne peut plus être utilisée.</p><button onclick="S.points=12;save();route()">Recommencer (12 points)</button></div>`; return; }
   if(!OFFERS) OFFERS=genOffers();
@@ -535,7 +521,9 @@ function exportReport(){
 
 /* ---------------- Conduite libre ---------------- */
 VIEWS.conduite=function(){
-  $('#app').innerHTML=`<h1>Conduite</h1><div class="card" style="margin-bottom:14px"><h3>Course guidée</h3><p class="muted">Cinq étapes, une consigne à la fois : s’attacher, annoncer le départ, démarrer, tenir l’allure, déposer le client.</p><button onclick="courseGuidee()">Commencer la course guidée</button></div><h2>Conduite libre</h2><p class="muted">Entraînez-vous sur tous les types de routes au volant de la berline hybride. Le nom de chaque panneau croisé peut s’afficher.</p>
+  const auto=VOITURES.trouver(S.auto);
+  $('#app').innerHTML=`<h1>Conduite</h1><h2>Je choisis ma voiture</h2><div class="autos" role="radiogroup" aria-label="Je choisis ma voiture">${VOITURES.liste.map(v=>`<button type="button" role="radio" class="auto" data-auto="${v.id}" aria-checked="${v.id===auto.id}"><svg viewBox="0 0 120 42" aria-hidden="true"><path fill="#${v.col.toString(16).padStart(6,'0')}" stroke="#c8a45a" d="${v.id==='citadine'?'M14 32V20l8-3L36 6h38l16 12 12 3v11z':v.rapide?'M4 32v-8l22-4 22-10h24l20 9 22 4v9z':'M6 32v-9l16-4L42 8h34l18 10 20 4v10z'}"/><circle cx="30" cy="32" r="8"/><circle cx="92" cy="32" r="8"/></svg><b>${v.n}</b><span>${v.d}</span></button>`).join('')}</div>
+  <div class="grid" style="margin:14px 0"><div class="card"><h3>Mode fantaisiste : très grande vitesse</h3><p class="muted">Un circuit fermé, sans limitation, avec les vraies lois du mouvement : adhérence, puissance, résistance de l’air, freinage. Rien n’est noté.</p><label class="row"><input type="checkbox" id="fx1"> Ajouter du trafic</label><button style="margin-top:10px" id="fanta">Conduire ${auto.rapide?'cette voiture':'l’hypercar seize cylindres'} sur circuit</button></div></div><div class="card" style="margin-bottom:14px"><h3>Course guidée</h3><p class="muted">Cinq étapes, une consigne à la fois : s’attacher, annoncer le départ, démarrer, tenir l’allure, déposer le client.</p><button onclick="courseGuidee()">Commencer la course guidée</button></div><div class="card" style="margin-bottom:14px"><h3>Passagers difficiles</h3><p class="muted">Une situation délicate à l’arrière : gardez votre calme, posez une limite, arrêtez-vous en lieu sûr.</p><button onclick="go('passagers')">Ouvrir les situations</button></div><h2>Conduite libre</h2><p class="muted">Entraînez-vous sur tous les types de routes au volant de la berline hybride. Le nom de chaque panneau croisé peut s’afficher.</p>
   <div class="card"><div class="calcx">
    <div><label>Itinéraire</label><select id="fz"><option value="mix">Tour complet : ville, campagne, montagne, autoroute</option><option value="ville">Ville</option><option value="peri">Zone périurbaine</option><option value="camp">Petites routes de campagne</option><option value="mont">Route de montagne</option><option value="auto">Autoroute</option><option value="signs">Parcours de tous les panneaux</option></select></div>
    <div><label>Météo</label><select id="fw"><option value="sec">Temps sec</option><option value="pluie">Pluie</option></select></div>
@@ -543,7 +531,13 @@ VIEWS.conduite=function(){
    <div><label class="row"><input type="checkbox" id="fs" checked> Afficher le nom des panneaux croisés</label></div>
   </div><button style="margin-top:10px" onclick="startFree({z:$('#fz').value,w:$('#fw').value,n:$('#fn').checked,h:$('#fh').checked,s:$('#fs').checked})">Démarrer</button></div>
   <div class="card" style="margin-top:12px"><h3>Commandes</h3><p class="small">Clavier : <b>↑/Z</b> accélérer · <b>↓/S</b> freiner · <b>←/Q →/D</b> volant · <b>A / E</b> clignotants · <b>W</b> détresse · <b>L</b> feux · <b>H</b> klaxon · <b>R</b> marche arrière · <b>Maj+D</b> marche avant · <b>B</b> frein moteur · <b>Échap</b> pause.<br>Tactile : volant en bas à gauche, pédales à droite. Glissez sur l’image pour regarder autour de vous.</p></div>`;
+  $$('[data-auto]').forEach(b=>b.onclick=()=>{ S.auto=b.dataset.auto; save(); const y=scrollY; VIEWS.conduite(); scrollTo(0,y); $(`[data-auto="${S.auto}"]`).focus(); }); $('#fanta').onclick=()=>conduireVite(auto.rapide?auto.id:'seize',$('#fx1').checked);
 };
+/* Circuit fictif et fermé : aucun effet sur les cours, les examens, les points ou la gestion. */
+function conduireVite(id,trafic,o){
+  o=o||{}; const v=VOITURES.trouver(id); Drive.start({root:$('#drive'),relancer:n=>conduireVite(id,trafic,n),voiture:id,fantaisie:true,sansTrafic:!trafic,mode:'free',zones:[{env:ENV.AUTO,len:26000,ferme:true}],seed:20261225,startS:30,weather:o.weather||'sec',night:!!o.night,qualite:o.qualite,vue:o.vue,clientName:'Sans client',depart:'Stand',arrivee:'Fin du circuit',
+    onEnd:()=>{ const m=Drive.mes||{p:{},max:0},ch=Drive.choc,f=x=>num(x,1); go('conduite'); route(); modal(`<h3>${ch?ch.t+' à '+ch.v+' km/h':'Essai terminé'}</h3><p>${v.n} · vitesse maximale atteinte : <b>${num(m.max,0)} km/h</b></p><ul>${[100,200,300,400].filter(k=>m.p[k]!=null).map(k=>`<li>0 à ${k} km/h : ${f(m.p[k])} s</li>`).join('')}${m.fr?`<li>Freinage de ${num(m.fr.v,0)} km/h à l’arrêt : ${num(m.fr.d,0)} m</li>`:''}</ul>${ch?`<p>À ${ch.v} km/h, l’énergie est celle d’une chute de ${num(Math.pow(ch.v/3.6,2)/19.62,0)} m, et ${num(Math.pow(ch.v/50,2),0)} fois celle d’un choc à 50 km/h.</p>`:''}<p class="small muted">Simulation fantaisiste sur circuit fictif. Les blessures et les dégâts réels ne sont pas calculés. Sur autoroute française, la limite est de 130 km/h.</p><div class="row"><button onclick="closeModal();conduireVite('${id}',${!!trafic})">Recommencer</button><button class="sec" onclick="closeModal()">Fermer</button></div>`); }});
+}
 function courseGuidee(o){
   o=o||{}; Drive.start({root:$('#drive'),mode:'free',mode2:'guide',gear:'P',zones:[{env:ENV.VILLE,len:1640,name:'Villebourg'}],seed:20261223,startS:24,signHints:true,weather:o.weather||'sec',night:!!o.night,qualite:o.qualite,vue:o.vue,clockStart:o.night?21.5:14.25,clientName:'Mme Laurent',bagages:'2 valises',depart:'Gare centrale',arrivee:'Hôtel du Parc',relancer:courseGuidee,
     onEnd:res=>{ go('conduite'); const u=[...new Set(res.faults.map(f=>f.txt))]; modal(`<h3>${res.arrived?'Client déposé':'Course interrompue'}</h3><p>${num(res.dist/1000,1)} km en ${Math.max(1,Math.round(res.time/60))} min, dont ${num(res.evPct*100,0)} % en électrique [SIMULÉ].</p>${u.length?`<p><b>À retravailler :</b></p><ul>${u.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>Aucune observation : conduite souple et règles respectées.</p>'}<div class="row"><button onclick="closeModal();courseGuidee()">Refaire la course</button><button class="sec" onclick="closeModal()">Fermer</button></div>`); }});
@@ -552,17 +546,19 @@ function startFree(o){
   o=o||{}; const Z={ville:[{env:ENV.VILLE,len:6000,name:'Villebourg'}],peri:[{env:ENV.PERI,len:6000}],camp:[{env:ENV.CAMP,len:9000}],mont:[{env:ENV.CAMP,len:600},{env:ENV.MONT,len:7000}],auto:[{env:ENV.PERI,len:500},{env:ENV.AUTO,len:12000}],
     mix:[{env:ENV.VILLE,len:2500,name:'Villebourg'},{env:ENV.PERI,len:1000},{env:ENV.CAMP,len:3500},{env:ENV.MONT,len:3500},{env:ENV.CAMP,len:1200},{env:ENV.AUTO,len:5000},{env:ENV.VILLE,len:1500,name:'Bourg-Neuf'}]};
   const signTrack=o.signTrack||o.z==='signs';
-  Drive.start({root:$('#drive'),relancer:n=>startFree(Object.assign({},o,{n:n.night,w:n.weather,q:n.qualite,vue:n.vue})),qualite:o.q,vue:o.vue,clientName:'Sans client',depart:'Parcours libre',arrivee:signTrack?'Tous les panneaux':'Fin du parcours',mode:'free',zones:Z[o.z||'mix'],signTrack,signHints:o.s!==false||signTrack,weather:o.w||'sec',night:!!o.n,winter:!!o.h,onEnd:res=>{ route(); modal(`<h3>Fin de la conduite</h3><p>${num(res.dist/1000,1)} km en ${Math.floor(res.time/60)} min · ${res.signsSeen.length} panneau(x) croisé(s) · consommation ${res.l100?num(res.l100,1)+' L/100':'—'} · ${num(res.evPct*100,0)} % en électrique</p>${res.faults.length?`<p><b>${res.faults.length} faute(s) :</b></p><ul class="small">${res.faults.slice(0,30).map(f=>`<li>${esc(f.txt)}</li>`).join('')}</ul>`:'<p>Aucune faute relevée.</p>'}${res.fines.length?`<p>Radars : ${res.fines.map(f=>f.retenue+' km/h pour '+f.limite).join(', ')}</p>`:''}<button onclick="closeModal()">Fermer</button>`); }});
+  Drive.start({root:$('#drive'),relancer:n=>startFree(Object.assign({},o,{n:n.night,w:n.weather,q:n.qualite,vue:n.vue})),qualite:o.q,vue:o.vue,voiture:S.auto,clientName:'Sans client',depart:'Parcours libre',arrivee:signTrack?'Tous les panneaux':'Fin du parcours',mode:'free',zones:Z[o.z||'mix'],signTrack,signHints:o.s!==false||signTrack,weather:o.w||'sec',night:!!o.n,winter:!!o.h,onEnd:res=>{ route(); modal(`<h3>Fin de la conduite</h3><p>${num(res.dist/1000,1)} km en ${Math.floor(res.time/60)} min · ${res.signsSeen.length} panneau(x) croisé(s) · consommation ${res.l100?num(res.l100,1)+' L/100':'—'} · ${num(res.evPct*100,0)} % en électrique</p>${res.faults.length?`<p><b>${res.faults.length} faute(s) :</b></p><ul class="small">${res.faults.slice(0,30).map(f=>`<li>${esc(f.txt)}</li>`).join('')}</ul>`:'<p>Aucune faute relevée.</p>'}${res.fines.length?`<p>Radars : ${res.fines.map(f=>f.retenue+' km/h pour '+f.limite).join(', ')}</p>`:''}<button onclick="closeModal()">Fermer</button>`); }});
 }
 
 /* ---------------- Démarrage ---------------- */
 const insec=n=>{ // espaces insécables avant ; : ? ! % € » et après «
-  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,{acceptNode:t=>/^(TEXTAREA|SCRIPT|STYLE)$/.test(t.parentNode&&t.parentNode.nodeName)?2:1}); let t; while((t=w.nextNode())){ const v=t.nodeValue, x=v.replace(/ (?=[;:?!%€»])/g,'\u00a0').replace(/« /g,'«\u00a0'); if(x!==v) t.nodeValue=x; } };
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentNode&&t.parentNode.closest("textarea,script,style,pre,code")?2:1}); let t; while((t=w.nextNode())){ const v=t.nodeValue, x=v.replace(/ (?=[;:?!%€»])/g,'\u00a0').replace(/« /g,'«\u00a0'); if(x!==v) t.nodeValue=x; } };
 new MutationObserver(L=>L.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&insec(n)))).observe(document.body,{childList:true,subtree:true});
 loadLocal(); migrer(S); repriseGuide(); route();
+{ let l='fr'; try{ l=localStorage.getItem('vtc-langue')||'fr'; }catch(e){} choisirLangue(l); $('#langue').onchange=e=>choisirLangue(e.target.value); API.voir(); }
 
 /* ---------------- En-tête ---------------- */
 const themeUi=c=>{ document.documentElement.dataset.ui=c?'clair':'sombre'; $$('.ui').forEach(b=>b.setAttribute('aria-checked',c)); try{localStorage.setItem('vtc-ui',c?'clair':'sombre')}catch(e){} };
 $$('.ui').forEach(b=>b.onclick=e=>{ e.stopPropagation(); themeUi(document.documentElement.dataset.ui!=='clair'); }); let u0='';try{u0=localStorage.getItem('vtc-ui')}catch(e){} themeUi(u0==='clair');
+$('#tabs .croix').onclick=()=>$('.burger').click();
 $('.burger').onclick=e=>{ e.currentTarget.setAttribute('aria-expanded',$('#tabs').classList.toggle('open')); };
 $('.back').onclick=()=>{ const [v,a]=location.hash.slice(1).split('-'); go(v==='fiche'?'parcours-'+(fiche(a)||{group:'A'}).group:['parcours','cartes','revisions'].includes(v)?'formation':['panneaux'].includes(v)&&!a?'fiche-C1':v==='calculs'?'formation-B':a?v:ESPACE[v]&&ESPACE[v]!==v?ESPACE[v]:'accueil'); };

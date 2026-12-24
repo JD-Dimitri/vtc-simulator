@@ -1,7 +1,14 @@
 # Comptes élève et administrateur : spécification
 
-État au 23/12/2026 : **à faire**. L'application actuelle est un fichier local : la progression reste dans le
-navigateur de la personne et rien n'est envoyé. Un vrai contrôle d'accès demande un serveur.
+État au 24/12/2026 : **codé et testé, pas encore en ligne**. Serveur PHP sans dépendance dans `serveur/api/`
+(MySQL ou SQLite), pages dans `simulateur/src/comptes.js`, mise en ligne dans `deploiement/LISEZ-MOI.txt`.
+Choix de PHP simple : il s'installe sur l'hébergement en déposant des fichiers. Un passage à Symfony reste possible.
+
+- Toute connexion : mot de passe, puis code alphanumérique de 8 caractères, 10 minutes, usage unique, 5 essais.
+- Inscription et mot de passe oublié : même code. E-mail toujours ; SMS si le service est configuré et le numéro confirmé.
+- Le site ne révèle pas si une adresse est inscrite. Mot de passe changé : anciennes sessions fermées.
+- La progression n'est copiée en ligne que si l'élève le demande. Le vrai numéro de carte professionnelle n'est jamais envoyé.
+- Sans serveur (fichier autonome), les formulaires sont visibles mais inactifs, et la page le dit.
 
 ## Droits
 

@@ -1,0 +1,26 @@
+# VTC SIMULATOR : site statique d'une seule page, sans base de données.
+DirectoryIndex index.html
+Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=302]
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html
+</IfModule>
+AddDefaultCharset utf-8
+<IfModule mod_headers.c>
+Header set Cache-Control "no-cache"
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "no-referrer"
+Header set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+# Partage entre élèves : le site n'apparaît pas dans les moteurs de recherche. Retirer la ligne pour l'ouvrir au public.
+Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+# Fichiers internes : jamais servis.
+<FilesMatch "^(noyau|config.*|vtc-config)\.php$|\.(sqlite|log|txt|zip|sh)$">
+Require all denied
+</FilesMatch>

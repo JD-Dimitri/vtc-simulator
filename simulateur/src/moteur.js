@@ -22,10 +22,10 @@ function bau(a){ return 2.6*a; }
 
 function buildTrack(zones, seed, o){
   const rnd=RNG(seed);
-  let total=0; const zs=[]; zones.forEach(z=>{ zs.push({env:z.env,s0:total,s1:total+z.len,name:z.name||ENV_NAMES[z.env]}); total+=z.len; });
+  let total=0; const zs=[]; zones.forEach(z=>{ zs.push({env:z.env,s0:total,s1:total+z.len,ferme:!!z.ferme,name:z.name||ENV_NAMES[z.env]}); total+=z.len; });
   const N=Math.ceil(total)+300;
   const X=new Float32Array(N),Z=new Float32Array(N),Y=new Float32Array(N),TH=new Float32Array(N),K=new Float32Array(N),A=new Float32Array(N),SL=new Float32Array(N);
-  const EN=new Uint8Array(N), SOLID=new Uint8Array(N), LIM=new Uint8Array(N);
+  const EN=new Uint8Array(N), SOLID=new Uint8Array(N), LIM=new Uint16Array(N);
   let th=0,x=0,z=0,y=0,k=0,kT=0,sl=0,slT=0,a=0,segLeft=0,zi=0,hz=0,curveSign=rnd()<0.5?1:-1;
   for(let i=0;i<N;i++){
     while(zi<zs.length-1 && i>=zs[zi].s1) zi++;
@@ -38,6 +38,7 @@ function buildTrack(zones, seed, o){
       else if(env===ENV.PERI){ if(r<0.5){L=150+rnd()*250;} else {L=60+rnd()*120;kk=pickSign()/(150+rnd()*300);} ss=(rnd()-0.5)*0.03; }
       else if(env===ENV.CAMP){ if(r<0.4){L=150+rnd()*300;} else {L=60+rnd()*160;kk=pickSign()/(90+rnd()*300);} ss=(rnd()-0.5)*0.06; }
       else if(env===ENV.MONT){ if(r<0.25){L=40+rnd()*70;} else {const R=35+rnd()*60; L=R*(0.6+rnd()*0.9); kk=pickSign()/R;} const up=(i-zn.s0)<(zn.s1-zn.s0)*0.55; ss=(up?1:-1)*(0.045+rnd()*0.035); }
+      else if(zn.ferme){ if(r<0.55){L=900+rnd()*900;} else {L=500+rnd()*600;kk=pickSign()/(2600+rnd()*2000);} ss=(rnd()-0.5)*0.012; }
       else { if(r<0.5){L=500+rnd()*700;} else {L=300+rnd()*500;kk=pickSign()/(1300+rnd()*1500);} ss=(rnd()-0.5)*0.035; }
       segLeft=Math.round(L); kT=kk; slT=ss;
     }
@@ -148,6 +149,7 @@ function genEvents(T,rnd,o){
       // radar
       if(!isM && L>1200){ const rs=s0+L*0.7; sign(rs-400,'','radar'); T.radars.push({s:rs}); }
     }
+    else if(env===ENV.AUTO&&zn.ferme){ lim(s0+1,999,false); }
     else if(env===ENV.AUTO){
       lim(s0+20,90,true);
       sign(s0+270,'C207'); lim(s0+270,130,false);
@@ -208,7 +210,7 @@ Drive.start=function(opts){
   root.innerHTML='';
   root.classList.add('drive-on');
   const st={opts,root,mode:opts.mode||'free',t:0,paused:false,ended:false};
-  R=st;
+  R=st; st.voiture=VOITURES.trouver(opts.voiture);
   const seed=opts.seed||((Math.random()*1e9)|0);
   st.T = opts.signTrack ? buildSignTrack(seed) : buildTrack(opts.zones,seed,{winter:opts.winter});
   st.rnd=RNG(seed^0x5bd1e995);
@@ -266,7 +268,7 @@ Drive.start=function(opts){
   setupAudio(st);
   st.resize=()=>resize(st); window.addEventListener('resize',st.resize); resize(st);
   st.last=performance.now();
-  const loop=(now)=>{ if(R!==st) return; st.raf=requestAnimationFrame(loop); let dt=Math.min(0.05,(now-st.last)/1000); st.last=now; if(!st.paused && !st.ended){ step(st,dt); } render(st,dt); };
+  const loop=(now)=>{ if(R!==st) return; st.raf=requestAnimationFrame(loop); let dt=Math.min(0.05,(now-st.last)/1000); st.last=now; if(!st.paused && !st.ended){ const n=clamp(Math.ceil(Math.abs(st.car.v)*dt/1.5),1,8); for(let i=0;i<n&&!st.ended;i++) step(st,dt/n); } /* à grande vitesse, plusieurs pas : aucun obstacle n'est traversé */ render(st,dt); };
   st.raf=requestAnimationFrame(loop);
   return st;
 };
@@ -340,7 +342,7 @@ function setupAudio(st){
     const ev=ctx.createOscillator(); ev.type='sine'; const evg=ctx.createGain(); evg.gain.value=0; ev.connect(evg); evg.connect(master); ev.start();
     const h1=ctx.createOscillator(), h2=ctx.createOscillator(); h1.type=h2.type='square'; h1.frequency.value=415; h2.frequency.value=330; const hg=ctx.createGain(); hg.gain.value=0; h1.connect(hg); h2.connect(hg); hg.connect(master); h1.start(); h2.start();
     st.audio={ctx,
-      update(c){ const t=ctx.currentTime; const rpm=c.regime||0; eng.frequency.setTargetAtTime(rpm/30,t,0.1); eg.gain.setTargetAtTime(c.engineOn?0.18:0,t,0.2); ev.frequency.setTargetAtTime(200+Math.abs(c.v)*30,t,0.1); evg.gain.setTargetAtTime(Math.abs(c.v)>0.5?0.015:0,t,0.2); },
+      update(c){ const t=ctx.currentTime; const rpm=c.regime||0; const cy=st.voiture.cyl; eng.frequency.setTargetAtTime(rpm/120*cy,t,0.06); if(cy>4) lp.frequency.setTargetAtTime(500+c.throttle*1700,t,0.1); eg.gain.setTargetAtTime(c.engineOn?(cy>4?.12+.16*c.throttle:.18):0,t,0.12); ev.frequency.setTargetAtTime(200+Math.abs(c.v)*30,t,0.1); evg.gain.setTargetAtTime(Math.abs(c.v)>0.5?0.015:0,t,0.2); },
       tick(){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.value=1800; g.gain.value=0.08; o.connect(g); g.connect(master); o.start(); g.gain.setTargetAtTime(0,ctx.currentTime+0.01,0.01); o.stop(ctx.currentTime+0.05); },
       horn(on){ hg.gain.setTargetAtTime(on?0.25:0,ctx.currentTime,0.01); },
       ding(){ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=880; g.gain.value=0.15; o.connect(g); g.connect(master); o.start(); g.gain.setTargetAtTime(0,ctx.currentTime+0.1,0.15); o.stop(ctx.currentTime+0.8); }
@@ -593,12 +595,13 @@ function makePed(st){ const pers=window.VIE&&VIE.pieton(st,null); if(pers) retur
 function getPed(st){ const p=st.pedPool.find(x=>!x.visible&&(!window.VIE||!VIE.pret||x.userData.h)); if(p){ p.visible=true; return p; } const g=makePed(st); st.pedPool.push(g); return g; }
 
 function spawnTraffic(st,dt){
+  if(st.opts.sansTrafic) return;
   const T=st.T, c=st.car, env=T.EN[idx(T,c.s)];
   const dens = env===ENV.AUTO?1.0: env===ENV.VILLE?0.8: env===ENV.PERI?0.6: env===ENV.CAMP?0.45:0.3;
   const sameAhead=st.ai.filter(a=>a.dir>0 && a.s>c.s).length, opp=st.ai.filter(a=>a.dir<0).length;
   st.spawnT=(st.spawnT||0)-dt;
   if(st.spawnT>0) return; st.spawnT=0.7;
-  const lim=T.LIM[idx(T,c.s)];
+  const lim=Math.min(130,T.LIM[idx(T,c.s)]);
   if(sameAhead<Math.round(3*dens) && st.rnd()<0.5){
     const s=c.s+260+st.rnd()*220; if(s<T.N-30){ const a=T.A[idx(T,s)]; const left=a>0.5&&st.rnd()<0.35; const truck=env===ENV.AUTO&&st.rnd()<0.3&&!left;
       const vd=(lim/3.6)*(truck?0.72:(0.82+st.rnd()*0.15))*(left?1.12:1);
@@ -609,7 +612,7 @@ function spawnTraffic(st,dt){
     const s=c.s-120; if(s>5){ const a=T.A[idx(T,s)]; const vd=(lim/3.6)*1.05; st.ai.push({s,dir:1,d:laneLeft(a),lane:'L',v:vd,vd,mesh:getCar(st,'car'),truck:false,len:4.4,wait:0}); }
   }
   if(opp<Math.round(4*dens) && st.rnd()<0.6){
-    const s=c.s+380+st.rnd()*200; if(s<T.N-30 && !st.ai.some(o=>o.dir<0&&Math.abs(o.s-s)<35)){ const a=T.A[idx(T,s)]; const truck=env!==ENV.VILLE&&st.rnd()<0.15; const vd=(T.LIM[idx(T,s)]/3.6)*(0.85+st.rnd()*0.12); const lane=a>0.5&&st.rnd()<0.4?'L':'R';
+    const s=c.s+380+st.rnd()*200; if(s<T.N-30 && !st.ai.some(o=>o.dir<0&&Math.abs(o.s-s)<35)){ const a=T.A[idx(T,s)]; const truck=env!==ENV.VILLE&&st.rnd()<0.15; const vd=(Math.min(130,T.LIM[idx(T,s)])/3.6)*(0.85+st.rnd()*0.12); const lane=a>0.5&&st.rnd()<0.4?'L':'R';
       st.ai.push({s,dir:-1,d:-(lane==='L'?laneLeft(a):laneRight(a)),lane,v:vd,vd,mesh:getCar(st,truck?'truck':'car'),truck,len:truck?12.6:4.4,wait:0}); }
   }
 }
@@ -617,7 +620,7 @@ function updateAI(st,dt){
   const T=st.T, c=st.car;
   for(const a of st.ai){
     const i=idx(T,a.s); const A_=T.A[i];
-    let vd=Math.min(a.vd, (T.LIM[i]/3.6)*(a.truck?0.75:1.0)*(a.lane==='L'?1.1:1));
+    let vd=Math.min(a.vd, (Math.min(130,T.LIM[i])/3.6)*(a.truck?0.75:1.0)*(a.lane==='L'?1.1:1));
     // trouver le leader
     let gap=1e9, vl=0;
     for(const b of st.ai){ if(b===a||b.dir!==a.dir) continue; if(Math.sign(b.d)!==Math.sign(a.d)) continue; if(Math.abs(b.d-a.d)>1.8) continue; const ds=(b.s-a.s)*a.dir; if(ds>0&&ds<gap){gap=ds-(a.len+b.len)/2; vl=b.v;} }
@@ -722,6 +725,8 @@ function updatePeds(st,dt){
 
 /* ---------------- Notation ---------------- */
 function fault(st,txt,pts,key,elim){
+  if(st.opts.fantaisie){ // aucune notation ; un choc ou une sortie de route termine l'essai
+    if((key==='crash'||/^Sortie de route/.test(txt))&&!st.choc){ st.choc={v:Math.round(st.vAvant*3.6),t:key==='crash'?'Collision avec un véhicule':'Sortie de route'}; st.car.v*=.2; toast(st,st.choc.t+' à '+st.choc.v+' km/h','bad'); setTimeout(()=>{ if(R===st&&!st.ended) endRun(st,'choc'); },1600); } return; }
   const now=st.t; st.lastFault=st.lastFault||{};
   if(key && st.lastFault[key] && now-st.lastFault[key]<6) return;
   if(key) st.lastFault[key]=now;
@@ -823,12 +828,12 @@ function physics(st,dt){
   if(tc.steerId===null) tc.steer*=1-clamp(dt*3,0,1);
   c.steer=lerp(c.steer,c.steerIn,clamp(dt*8,0,1));
   const i=idx(T,c.s); const sl=T.SL[i], kk=T.K[i];
-  const m=1420, g=9.81, v=c.v;
+  const Vo=st.voiture,hyb=Vo.type==='hybride',Fo=hyb?null:VOITURES.forces(Vo,c,c.v,st.weather==='pluie'); const m=Vo.m, g=9.81, v=c.v;
   const Pmax=90000; let Fd=0;
   const dirSign=c.gear==='R'?-1:1;
-  if(c.gear!=='P'){ Fd = c.throttle*Math.min(4900, Pmax/Math.max(Math.abs(v),3))*dirSign; if(c.gear==='R') Fd=Math.max(Fd,-3000)*(Math.abs(v)>5.5?0:1); }
-  const drag=0.5*1.2*0.24*2.2*v*Math.abs(v), roll=0.011*m*g*Math.sign(v);
-  let Fb = c.brake*9800*Math.sign(v||1);
+  if(c.gear!=='P'){ Fd = (hyb?c.throttle*Math.min(4900, Pmax/Math.max(Math.abs(v),3)):Fo.Fd)*dirSign; if(c.gear==='R') Fd=Math.max(Fd,-3000)*(Math.abs(v)>5.5?0:1); }
+  const drag=hyb?0.5*1.2*0.24*2.2*v*Math.abs(v):Fo.drag, roll=0.011*m*g*Math.sign(v);
+  let Fb = (hyb?c.brake*9800:Fo.Fb)*Math.sign(v||1);
   if(c.gear==='B' && c.throttle<0.05 && v>2) Fb+=900;
   const Fg=m*g*sl;
   let F=Fd-drag-(Math.abs(v)>0.05?roll:0)-Fg;
@@ -842,13 +847,13 @@ function physics(st,dt){
   // hors piste : freinage par l'herbe
   const ER=edgeR(T.A[i])+bau(T.A[i]);
   if(c.d>ER+0.8 || c.d<-ER-0.8){ c.v*=1-clamp(dt*0.9,0,0.3); }
-  c.v=clamp(c.v,-5.5,50);
+  c.v=clamp(c.v,-5.5,Vo.vmax);
   c.lastA=lerp(c.lastA,acc,clamp(dt*6,0,1));
   // direction
   const L=2.70, dmax=0.58/(1+Math.pow(Math.abs(c.v)/9,1.25));
   const delta=c.steer*dmax;
   let yaw = -c.v*Math.tan(delta)/L; // positif = gauche
-  const ymax=7.5/Math.max(Math.abs(c.v),1); yaw=clamp(yaw,-ymax,ymax);
+  const ymax=(hyb?7.5:Fo.lat)/Math.max(Math.abs(c.v),1); yaw=clamp(yaw,-ymax,ymax);
   const ds=c.v*Math.cos(c.psi)*dt;
   c.psi += (yaw - kk*ds/dt)*dt;
   c.psi=clamp(c.psi,-1.2,1.2);
@@ -860,12 +865,16 @@ function physics(st,dt){
   const Pkw=Pwheel/1000;
   const evOK = c.soc>0.22 && Math.abs(c.v)<14 && Pkw<16;
   let engine=false, fuelRate=0;
-  if(Pkw>0){ if(evOK){ c.soc-=Pkw/0.85/3600/1.3*dt; } else { engine=true; const pe=Pkw+(c.soc<0.45?6:0); fuelRate=pe*235/3600/745; c.soc+= (c.soc<0.45?6:0)/3600/1.3*dt*0.9; } }
+  if(Vo.type==='electrique') c.soc-=(Pkw>0?Pkw/.9:-Math.min(35,c.brake*Fo.Fb*Math.abs(c.v)/1000*.4)*.7)/3600/38*dt;
+  else if(Vo.type==='thermique'){ engine=true; fuelRate=Math.max(0,Pkw)*250/3600/745+.0004; }
+  else if(Pkw>0){ if(evOK){ c.soc-=Pkw/0.85/3600/1.3*dt; } else { engine=true; const pe=Pkw+(c.soc<0.45?6:0); fuelRate=pe*235/3600/745; c.soc+= (c.soc<0.45?6:0)/3600/1.3*dt*0.9; } }
   else { const regen = c.brake>0.05||c.throttle<0.02 ? Math.min(30, (c.brake*9800*0.55+(c.gear==='B'?900:300))*Math.abs(c.v)/1000) : 0; c.soc+=regen*0.7/3600/1.3*dt; if(Math.abs(c.v)<0.2 && c.soc<0.35){ engine=true; fuelRate=0.00012; c.soc+=4/3600/1.3*dt; } }
   c.soc=clamp(c.soc,0.15,0.82);
   if(st.eq.contact<2){ engine=false; fuelRate=0; } c.regime=engine?900+Math.abs(Pkw)*40+Math.abs(c.v)*25:0;
+  if(Vo.type==='thermique'&&engine){ const b=VOITURES.boite(Vo,c.v); c.regime=b.regime; c.rapport=b.rapport; }
   c.engineOn=engine; c.fuelL+=fuelRate*dt; if(!engine && Math.abs(c.v)>0.5) c.evDist+=Math.abs(ds);
   c.ePower = Pkw>0 ? Pkw : -Math.min(30,(c.brake*9800*0.55+(c.gear==='B'?900:0))*Math.abs(c.v)/1000);
+  if(!hyb) c.ePower=Pkw>0?Pkw:Vo.type==='electrique'?-Math.min(35,c.brake*Fo.Fb*Math.abs(c.v)/1000):0; if(st.opts.fantaisie) VOITURES.mesurer(st,dt);
   c.odo+=Math.abs(ds)/1000;
   // clignotant auto-annulation
   if((c.blinkState==='L'||c.blinkState==='R') && st.t-c.blinkT0>12){ c.blinkState=null; updateCtl(st); }
@@ -885,7 +894,7 @@ function renderDialog(st){
   const el=st.ctl.dialog, d=st.dialog; if(!d){ el.style.display='none'; return; }
   el.style.display='block';
   el.innerHTML=`<div class="dq"><b>${d.who||'Client'} :</b> ${d.text}</div>`+d.choices.map((ch,i)=>`<button data-i="${i}">${ch.t}</button>`).join('');
-  el.querySelectorAll('button').forEach(b=>b.onclick=()=>answer(st,+b.dataset.i));
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>answer(st,+b.dataset.i)); if(st.croix) st.croix(el,()=>answer(st,-1),'Fermer sans répondre');
 }
 function answer(st,i){
   const d=st.dialog; if(!d) return;
@@ -898,7 +907,7 @@ function answer(st,i){
 
 /* ---------------- Boucle ---------------- */
 function step(st,dt){
-  st.t+=dt;
+  st.t+=dt; st.vAvant=Math.abs(st.car.v);
   physics(st,dt);
   spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) VIE.passants(st,dt,st.api);
   if(st.mode!=='free' || st.opts.rulesInFree!==false) rules(st,dt);
@@ -916,7 +925,7 @@ function endRun(st,reason){
   const c=st.car;
   const res={reason,elim:st.elim,faults:st.faults.slice(),ded:st.ded,conduite:Math.max(0,10-st.ded),harsh:st.harsh,dist:c.dist,time:st.t,fuelL:c.fuelL,evPct:c.dist>0?c.evDist/c.dist:0,
     l100:c.dist>200?c.fuelL/(c.dist/100000):0,fines:st.fines,points:st.points,dialogs:st.dialogLog,signsSeen:[...st.signsSeen],arrived:reason==='arrive',soc:c.soc,odo:c.odo};
-  setTimeout(()=>{ const cb=st.opts.onEnd; Drive.stop(true); cb && cb(res); },reason==='elim'?0:600);
+  Drive.mes=st.mes; Drive.choc=st.choc||null; setTimeout(()=>{ const cb=st.opts.onEnd; Drive.stop(true); cb && cb(res); },reason==='elim'?0:600);
 }
 Drive.getState=()=>R;
 
