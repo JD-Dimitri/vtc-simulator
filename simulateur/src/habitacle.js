@@ -294,18 +294,19 @@ H.controles=function(st){
     toast(t,k){ const e=document.createElement('p'),tel=st.portrait; e.className=k; e.textContent=t; msg.prepend(e); while(msg.children.length>(tel?1:2)) msg.lastChild.remove(); setTimeout(()=>e.remove(),tel?3800:5200); },
     maj(){ const c=st.car; if(!c) return; [['L','L'],['R','R'],['W','W']].forEach(k=>B(k[0]).setAttribute('aria-pressed',c.blinkState===k[1])); B('feux').setAttribute('aria-pressed',!!c.lights); B('rapport').textContent=c.gear; },
     pause(p){ voile.hidden=!p; menu.hidden=!p; B('menu').setAttribute('aria-expanded',p); if(p) dessMenu(); },
-    fin(){ clearInterval(st._iv); r.classList.remove('guide','vue2d'); }
+    fin(){ clearInterval(st._iv); st.compteur.fin(); r.classList.remove('guide','vue2d'); }
   };
   const X=(el,f,t)=>{ const b=document.createElement('button'); b.type='button'; b.className='croix'; b.setAttribute('aria-label',t||'Fermer'); b.textContent='×'; b.onclick=e=>{ e.stopPropagation(); f(); }; el.prepend(b); }; st.croix=X;
   X(sv,()=>sv.classList.add('ferme'));
+  COMPTEUR.brancher(st,E); X(st.compteur.boite,st.compteur.basculer,'Fermer le compteur');
   function dessMenu(){
     const o=st.opts; menu.innerHTML=`<h2>Menu</h2><button type="button" class="btn" data-m="reprendre">Reprendre</button>
     ${o.relancer?`<fieldset><legend>Conditions (la course repart du début)</legend><label><input type="checkbox" data-c="night" ${o.night?'checked':''}> Nuit</label><label><input type="checkbox" data-c="pluie" ${o.weather==='pluie'?'checked':''}> Pluie</label></fieldset>
     <fieldset><legend>Qualité graphique</legend>${[['eco','Économie'],['standard','Standard'],['haute','Haute']].map(q=>`<label><input type="radio" name="q" value="${q[0]}" ${(o.qualite||'standard')===q[0]?'checked':''}> ${q[1]}</label>`).join('')}</fieldset>
     <button type="button" class="btn ghost" data-m="appliquer">Appliquer et recommencer</button>`:''}
-    ${sv.classList.contains('ferme')?'<button type="button" class="btn ghost" data-m="surv">Afficher « À surveiller »</button>':''}<button type="button" class="btn ghost" data-m="incliner">${st.tilt.on?'Arrêter le volant par inclinaison':'Tourner en inclinant le téléphone'}</button>
+    ${sv.classList.contains('ferme')?'<button type="button" class="btn ghost" data-m="surv">Afficher « À surveiller »</button>':''}<button type="button" class="btn ghost" data-m="compteur">${st.compteur.boite.hidden?'Afficher':'Masquer'} le compteur et le trajet</button><button type="button" class="btn ghost" data-m="incliner">${st.tilt.on?'Arrêter le volant par inclinaison':'Tourner en inclinant le téléphone'}</button>
     <p class="aide">Clavier : ↑ accélérer · ↓ freiner · ← → volant · A et E clignotants · W détresse · L feux · H klaxon · R marche arrière · Échap menu. V change de place · U et O regardent à gauche et à droite · I et K en haut et en bas · X derrière · C devant · F essuie-glaces · G contact · P frein de stationnement · N feux de route. Touchez un bouton, une poignée ou un levier pour l’utiliser. Faites glisser l’image pour tourner la tête.</p>`;
-    menu.onclick=e=>{ const a=e.target.dataset.m; if(!a) return; if(a==='reprendre') basc(); if(a==='surv'){ sv.classList.remove('ferme'); basc(); } if(a==='incliner'){ st.tilt.on?A.disableTilt(st,true):A.enableTilt(st); basc(); }
+    menu.onclick=e=>{ const a=e.target.dataset.m; if(!a) return; if(a==='reprendre') basc(); if(a==='surv'){ sv.classList.remove('ferme'); basc(); } if(a==='compteur'){ st.compteur.basculer(); basc(); } if(a==='incliner'){ st.tilt.on?A.disableTilt(st,true):A.enableTilt(st); basc(); }
       if(a==='appliquer'){ const q=menu.querySelector('[name=q]:checked').value; st.opts.relancer({night:$('[data-c=night]',menu).checked,weather:$('[data-c=pluie]',menu).checked?'pluie':'sec',qualite:q,vue:st.vue.mode}); } };
     X(menu,basc); menu.querySelector('.btn').focus();
   }

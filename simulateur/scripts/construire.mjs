@@ -19,7 +19,7 @@ const polices = [
 const onglets = [['accueil', 'Entrée'], ['histoire', 'Histoire de l’automobile'], ['formation', 'La formation VTC et ses modules'], ['examens', 'Examens : entraînements'], ['outils', 'Outils VTC numériques interactifs'], ['contact', 'Contact'], ['connexion', 'Connexion']];
 const theme = '<button type="button" class="ui" role="switch" aria-checked="false" aria-label="Thème clair"><span aria-hidden="true">☾</span><i></i><span aria-hidden="true">☀</span></button>';
 const prive = process.argv.includes('--prive') && existsSync(join(racine, 'prive/prive.js')) ? script(lire('prive/prive.js')) : '';
-const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'geo.js', 'nature.js', 'postures.js', 'vie.js', 'montee.js', 'voitures.js', 'equipements.js', 'habitacle.js', 'moteur.js', 'ateliers.js'];
+const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'geo.js', 'nature.js', 'postures.js', 'vie.js', 'montee.js', 'voitures.js', 'equipements.js', 'tiers/speedometer-vtc.js', 'compteur.js', 'habitacle.js', 'moteur.js', 'ateliers.js'];
 
 const html = `<!doctype html>
 <!-- Bibliothèques incluses : Three.js r128 (licence MIT, © 2010-2021 three.js authors). Polices Barlow Condensed, Inter et JetBrains Mono (SIL Open Font License 1.1). -->

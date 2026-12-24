@@ -12,6 +12,7 @@ Un bloc = un fichier, une porte d'entrée, des sources connues. Voir `DIRECTIVE_
 | Passants | `simulateur/src/vie.js` | `VIE` | écrit ici | choisit les gestes selon la situation |
 | Voitures et physique | `simulateur/src/voitures.js` | `VOITURES` | écrit ici | |
 | Équipements de voiture | `simulateur/src/equipements.js` | `EQUIP` | écrit ici | |
+| Compteur de vitesse et trajet | `simulateur/src/compteur.js` | `COMPTEUR` | SPEEDOMETER, V2 voiture, 24/12/2026 (`src/tiers/speedometer-vtc.js`, produit par `npm run build:v2`) | lit la vitesse du simulateur en conduite, le GPS sur la page `#compteur` |
 | Langues | `simulateur/src/i18n.js` | `TR`, `choisirLangue` | écrit ici | |
 | Comptes et codes | `serveur/api/` | `api/index.php` | écrit ici | |
 

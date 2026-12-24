@@ -39,6 +39,7 @@ Mise à jour : 24/12/2026 (Europe/Paris)
 - Monde 3D, lot 1 : regard libre depuis les cinq places, conducteur, client et passants animés.
 - Berline, lot 3 bis : équipements interactifs (panneau, clavier, éléments touchés dans la scène) et vue de l'extérieur.
 - GPS : position unique partagée, carte annoncée comme fictive, sortie de route signalée.
+- Compteur de vitesse et de trajet (SPEEDOMETER, V2 voiture) : ouvert depuis le menu de conduite, il lit la vitesse et la limite du simulateur ; page `#compteur` pour le GPS réel (`docs/BLOCS.md`). GPS en déplacement non vérifié ; textes du compteur en français seulement.
 - Gestion : chiffre d'affaires, marge, résultat et trésorerie séparés.
 - Export et import de toute la progression ; thèmes sombre et clair ; ordinateur et téléphone.
 
@@ -59,7 +60,7 @@ Mise à jour : 24/12/2026 (Europe/Paris)
 
 - `bash scripts/verifier-socle.sh`
 - Dans `serveur/` : `node --test serveur/tests/api.test.mjs` (15 contrôles ; SQLite, et MySQL en CI).
-- Dans `simulateur/` : `npm run lint`, `npm test` (9), `npm run build`, `npm run test:navigateur` (630 contrôles).
+- Dans `simulateur/` : `npm run lint`, `npm test` (9), `npm run build`, `npm run test:navigateur` (650 contrôles).
 - Exécutés localement sous Chromium, formats 1366 × 768 et 390 × 844. Pas encore essayé sur un vrai téléphone.
 - CI : https://github.com/JD-Dimitri/vtc-simulator/actions
 
