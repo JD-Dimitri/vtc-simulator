@@ -24,6 +24,9 @@ Mise à jour : 24/12/2026 (Europe/Paris)
 - Cinq voitures au choix et mode fantaisiste sur circuit fermé.
 - Passagers difficiles : premier scénario, au volant ou en texte, trois réactions, bilan.
 - Carte professionnelle : cas réel ou cas fictif, puis lancement du parcours.
+- Environnements : arbres, herbe, vent, ciel, mer, sept paysages ; planète zoomable en relief (`docs/BLOCS.md`).
+- Personnages : gestes d'Hiroshima sur les corps réalistes de Cockpit School.
+- Documentation dans Administration : 16 leçons (Coder, Tests) et prompt de cours.
 - Téléphone : bandeaux réduits pour laisser la route visible ; croix de fermeture partout.
   Les anciennes adresses et les identifiants de progression sont conservés.
 - Examen théorique : une épreuve avec note immédiate, ou les sept avec remise finale ; copie reprise après
@@ -55,7 +58,7 @@ Mise à jour : 24/12/2026 (Europe/Paris)
 
 - `bash scripts/verifier-socle.sh`
 - Dans `serveur/` : `node --test serveur/tests/api.test.mjs` (15 contrôles ; SQLite, et MySQL en CI).
-- Dans `simulateur/` : `npm run lint`, `npm test` (9), `npm run build`, `npm run test:navigateur` (582 contrôles).
+- Dans `simulateur/` : `npm run lint`, `npm test` (9), `npm run build`, `npm run test:navigateur` (606 contrôles).
 - Exécutés localement sous Chromium, formats 1366 × 768 et 390 × 844. Pas encore essayé sur un vrai téléphone.
 - CI : https://github.com/JD-Dimitri/vtc-simulator/actions
 
@@ -68,7 +71,7 @@ Mise à jour : 24/12/2026 (Europe/Paris)
 5. Pictogrammes du tableau de bord à contrôler sur la norme ISO 2575.
 6. Durées et coefficients d'examen à vérifier sur l'arrêté du 6 avril 2017 en vigueur.
 7. Comptes : mise en ligne sur o2switch, réglage de l'envoi des e-mails, SMS (service payant), mentions légales et confidentialité.
-8. Nature réaliste : attend le projet « Hiroshima » de l'auteur.
+8. Pays : routes, panneaux, bâtiments et sens de circulation propres à chacun.
 9. Relecture des traductions par des locuteurs.
 
 ## Décisions attendues
@@ -80,9 +83,9 @@ Mise à jour : 24/12/2026 (Europe/Paris)
 
 ## Prochaine action concrète
 
-Mettre en ligne sur o2switch (`bash deploiement/preparer.sh`, puis `deploiement/LISEZ-MOI.txt`). Ensuite : nature réaliste dès réception du projet « Hiroshima », puis carrosseries propres à chaque voiture.
+Mettre en ligne sur o2switch (`bash deploiement/preparer.sh`, puis `deploiement/LISEZ-MOI.txt`). Ensuite : carrosseries propres à chaque voiture, puis routes propres à chaque pays.
 
 ## Progression
 
-- JP (monde 3D) : lot 1, équipements, base de position, début du lot 4 ; environ 28 %.
-- JPGLOB : environ 45 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).
+- JP (monde 3D) : lot 1, équipements, base de position, début du lot 4, nature, planète et gestes ; environ 40 %.
+- JPGLOB : environ 50 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).

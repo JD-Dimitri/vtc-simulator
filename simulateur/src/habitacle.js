@@ -355,10 +355,8 @@ H.taille=function(st){
   const p=st.portrait; st.cam.fov=p?(d?62:71):(d?48:54); st.cam.aspect=st.W/st.H; st.cam.far=690; st.cam.updateProjectionMatrix(); const bas=!p&&st.H<480; st.incl=d?(p?-.30:bas?-.12:-.20):(p?-.25:bas?-.245:-.165);
   if(!st.cam2) st.cam2=new T3.PerspectiveCamera(); st.cam2.fov=st.cam.fov; st.cam2.aspect=st.cam.aspect; st.cam2.near=.05; st.cam2.far=8; st.cam2.updateProjectionMatrix();
 };
-function ciel(st){
-  const g=new T3.SphereGeometry(640,24,16), n=st.night, pl=st.weather==='pluie', c=n?['.063,.078,.122','.02,.03,.07']:pl?['.557,.6,.639','.42,.46,.5']:['.788,.851,.894','.29,.50,.74'];
-  st.ciel=new T3.Mesh(g,new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(vec3('+c[0]+'),vec3('+c[1]+'),pow(clamp(h*1.5,0.,1.),.75)),1.);}'})); st.ciel.renderOrder=-10; st.scene.add(st.ciel);
-  const s=new T3.Mesh(new T3.CircleGeometry(620,40),new T3.MeshLambertMaterial({color:0x6f726c})); s.rotation.x=-Math.PI/2; st.solLoin=s; st.scene.add(s);
+function ciel(st){ // le ciel vient de nature.js ; ici, seulement le sol lointain, de la couleur du pays
+  const s=new T3.Mesh(new T3.CircleGeometry(620,40),new T3.MeshLambertMaterial({color:(NATURE.paysages[st.paysage].sol||[])[1]||0x6f726c})); s.rotation.x=-Math.PI/2; st.solLoin=s; st.scene.add(s);
 }
 H.rendu=function(st,dt,wpos){
   const R=st.renderer,c=st.car,T=st.T;
@@ -373,7 +371,7 @@ H.rendu=function(st,dt,wpos){
   if(st._deh!==!!st.dehors){ st._deh=!!st.dehors; st.ext.visible=st._deh; st.cam2.far=st._deh?30:8; st.cam2.updateProjectionMatrix(); }
   mettre(st.cam,vx,vy,vz,vry,(st.dehors?0:pente*cy)+vrx);
   if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES); }
-  st.ciel.position.copy(st.cam.position); st.solLoin.position.set(b[0],b[1]-9,b[2]);
+  st.solLoin.position.set(b[0],b[1]-9,b[2]);
   if(st.headlight){ st.headlight.visible=c.lights; st.headlight.position.set(b[0]+fx*2,b[1]+.8,b[2]+fz*2); st.headlight.target.position.set(b[0]+fx*40,b[1]-1,b[2]+fz*40); }
   R.setScissorTest(false);
   const d3=V.mode==='3d';

@@ -85,8 +85,8 @@ Scénario « Excès de vitesse sur autoroute : poursuite policière », dans ce 
 - aucune récompense pour la fuite, aucun conseil d'évasion, aucune procédure présentée comme exacte ;
 - récapitulatif final : physique simulée, éléments fantaisistes, limites et conséquences.
 
-Nature, demande du 24/12/2026 : arbres et environnement à rendre réalistes. L'auteur fournira le projet « Hiroshima » ;
-en extraire seulement le code de la mer, des terres et de la végétation, après contrôle des droits.
+Nature et planète, 24/12/2026 : fait. Voir `docs/BLOCS.md`. Reste : bâtiments, routes et panneaux propres à chaque pays, circulation à
+gauche (Japon, Royaume-Uni, Pakistan), animaux, saisons, mesure de la fluidité sur un vrai téléphone.
 
 ## Lot 5 : police et conséquences (à faire)
 

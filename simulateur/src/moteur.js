@@ -22,7 +22,7 @@ function bau(a){ return 2.6*a; }
 
 function buildTrack(zones, seed, o){
   const rnd=RNG(seed);
-  let total=0; const zs=[]; zones.forEach(z=>{ zs.push({env:z.env,s0:total,s1:total+z.len,ferme:!!z.ferme,name:z.name||ENV_NAMES[z.env]}); total+=z.len; });
+  let total=0; const zs=[]; zones.forEach(z=>{ zs.push({env:z.env,s0:total,s1:total+z.len,ferme:!!z.ferme,cote:!!z.cote,name:z.name||ENV_NAMES[z.env]}); total+=z.len; });
   const N=Math.ceil(total)+300;
   const X=new Float32Array(N),Z=new Float32Array(N),Y=new Float32Array(N),TH=new Float32Array(N),K=new Float32Array(N),A=new Float32Array(N),SL=new Float32Array(N);
   const EN=new Uint8Array(N), SOLID=new Uint8Array(N), LIM=new Uint16Array(N);
@@ -40,7 +40,7 @@ function buildTrack(zones, seed, o){
       else if(env===ENV.MONT){ if(r<0.25){L=40+rnd()*70;} else {const R=35+rnd()*60; L=R*(0.6+rnd()*0.9); kk=pickSign()/R;} const up=(i-zn.s0)<(zn.s1-zn.s0)*0.55; ss=(up?1:-1)*(0.045+rnd()*0.035); }
       else if(zn.ferme){ if(r<0.55){L=900+rnd()*900;} else {L=500+rnd()*600;kk=pickSign()/(2600+rnd()*2000);} ss=(rnd()-0.5)*0.012; }
       else { if(r<0.5){L=500+rnd()*700;} else {L=300+rnd()*500;kk=pickSign()/(1300+rnd()*1500);} ss=(rnd()-0.5)*0.035; }
-      segLeft=Math.round(L); kT=kk; slT=ss;
+      if(zn.cote) ss=0; segLeft=Math.round(L); kT=kk; slT=ss;
     }
     segLeft--;
     const kr = env===ENV.MONT?0.09:0.05;
@@ -49,7 +49,7 @@ function buildTrack(zones, seed, o){
     X[i]=x;Z[i]=z;Y[i]=y;TH[i]=th;K[i]=k;A[i]=a;SL[i]=sl;EN[i]=env;
     th+=k; x+=Math.sin(th); z+=Math.cos(th); y+=sl;
   }
-  const T={N,X,Z,Y,TH,K,A,SL,EN,SOLID,LIM,zones:zs,length:total,signs:[],inters:[],cws:[],radars:[],pns:[],humps:[],gantries:[],works:[],lims:[]};
+  const T={hiver:!!(o&&o.winter),N,X,Z,Y,TH,K,A,SL,EN,SOLID,LIM,zones:zs,length:total,signs:[],inters:[],cws:[],radars:[],pns:[],humps:[],gantries:[],works:[],lims:[]};
   genEvents(T,rnd,o||{});
   zs[zs.length-1].s1=N;
   return T;
@@ -66,7 +66,8 @@ function genEvents(T,rnd,o){
   const zs=T.zones;
   zs.forEach((zn,zi)=>{
     const {env,s0,s1}=zn; const L=s1-s0; const next=zs[zi+1];
-    if(env===ENV.VILLE){
+    if(zn.cote){ lim(s0+1,80,false); sign(s0+60,'B14','80 km'); sign(s0+400,'A1a'); }
+    else if(env===ENV.VILLE){
       sign(s0+8,'EB10','',{townName:zn.name}); lim(s0+8,50,false);
       // zone 30
       let z30=null;
@@ -199,6 +200,14 @@ class GB{
 const hex=h=>[((h>>16)&255)/255,((h>>8)&255)/255,(h&255)/255];
 const C={asph:hex(0x3b3d41),asphW:hex(0x26282b),asphV:hex(0x45464a),line:hex(0xe9e9e4),side:hex(0x85837e),curb:hex(0xa09d97),grass:hex(0x4a7232),grass2:hex(0x587f38),field1:hex(0xa89548),field2:hex(0x6f8a3c),soil:hex(0x7a6247),rock:hex(0x7d7a75),rock2:hex(0x9a958c),snow:hex(0xf2f4f7),pine:hex(0x2f5a33),tree:hex(0x3f7a35),trunk:hex(0x5a4030),conc:hex(0xb9b6ae),rail:hex(0xc4c8cc),gravel:hex(0x8d8778),bau:hex(0x4a4c50)};
 
+/* Paysage du pays choisi : les couleurs du sol sont remplacées avant la construction de la route. */
+const SOLS={grass:C.grass,grass2:C.grass2,field1:C.field1,field2:C.field2,side:C.side}; const SABLE=hex(0xcdb98c), SABLE2=hex(0xa8966c);
+function paysage(st){ st.paysage=NATURE.paysages[st.opts.paysage]?st.opts.paysage:'france'; const q=NATURE.paysages[st.paysage].sol; ['grass','grass2','field1','field2'].forEach((k,i)=>{ C[k]=q?hex(q[i]):SOLS[k]; }); }
+const essence=(st,env,rnd)=>{ const p=NATURE.paysages[st.paysage],L=env===ENV.VILLE?p.ville:env===ENV.MONT?p.mont:p.camp; return L[(rnd()*L.length)|0]; };
+const zoneDe=(T,s)=>T.zones.find(z=>s>=z.s0-.01&&s<=z.s1+.01)||T.zones[T.zones.length-1];
+/* Hauteur du terrain à une distance donnée de la chaussée : l'arbre a toujours le pied sur le sol. */
+function solA(T,env,s,side,off,e){ const q=env===ENV.VILLE?profVille(T,s,side,e):relief(T,env,s,profile(T,env,s,side,e)); for(let i=0;i<q.length-1;i++) if(off<=q[i+1][0]) return lerp(q[i][1],q[i+1][1],clamp((off-q[i][0])/Math.max(.01,q[i+1][0]-q[i][0]),0,1)); return q[q.length-1][1]; }
+
 /* ---------------- Moteur ---------------- */
 const Drive={};
 let R=null; // état du run
@@ -211,6 +220,7 @@ Drive.start=function(opts){
   root.classList.add('drive-on');
   const st={opts,root,mode:opts.mode||'free',t:0,paused:false,ended:false};
   R=st; st.voiture=VOITURES.trouver(opts.voiture);
+  paysage(st);
   const seed=opts.seed||((Math.random()*1e9)|0);
   st.T = opts.signTrack ? buildSignTrack(seed) : buildTrack(opts.zones,seed,{winter:opts.winter});
   st.rnd=RNG(seed^0x5bd1e995);
@@ -243,6 +253,7 @@ Drive.start=function(opts){
     lensOff:new THREE.MeshBasicMaterial({color:0x222222}),
     red:new THREE.MeshBasicMaterial({color:0xff2a1a}), yel:new THREE.MeshBasicMaterial({color:0xffb300}), grn:new THREE.MeshBasicMaterial({color:0x2dff5a})
   };
+  NATURE.ciel.poser(st); if(opts.zones&&opts.zones.some(z=>z.cote)) NATURE.mer(st);
   st.signMats={}; st.chunks=new Map(); st.planeGeo=new THREE.PlaneGeometry(1,1);
   st.boxGeo=new THREE.BoxGeometry(1,1,1);
   // Véhicule joueur
@@ -408,6 +419,9 @@ function buildChunk(st,ci){
     if(a>0.5 && ((s|0)%4===0)){ const p=pose(T,mid); const c=P(p,0,0); lam.box(c[0],c[1],c[2],p.th,0.5,0.8,step*2,C.conc); }
     if((a>0.5||(env===ENV.MONT)) && ((s|0)%4===0)){ const p=pose(T,mid); for(const sd of (a>0.5?[1,-1]:[mt(mid)?-1:1])){ const c=P(p,sd*(eA+0.9),0.45); lam.box(c[0],c[1],c[2],p.th,0.08,0.32,step*2+0.05,C.rail); const cp=P(p,sd*(eA+0.95),0); if((s|0)%8===0) lam.box(cp[0],cp[1],cp[2],p.th,0.12,0.75,0.12,C.rail); } }
   }
+  // arbres et herbe
+  const ARB=[],TOU=[],rare=NATURE.paysages[st.paysage].rare||1, PL=(P,s,env,sd,off,e,k)=>{ const h=solA(T,env,s,sd,off,e),c=P(sd*off,h),esp=essence(st,env,rnd),D=NATURE.especes[esp]; ARB.push({x:c[0],y:c[1],z:c[2],esp,h:(D[1]+rnd()*(D[2]-D[1]))*(k||1),r:rnd()*6.283}); };
+  const TUFFE=(P,s,env,sd,e)=>{ const off=e+1.5+Math.pow(rnd(),1.6)*14,c=P(sd*off,solA(T,env,s,sd,off,e)); TOU.push({x:c[0],y:c[1],z:c[2],s:.16+rnd()*.30,r:rnd()*6.283}); };
   // décor ponctuel
   for(let s=s0+rnd()*10;s<s1;s+=4){
     const env=T.EN[Math.floor(s)], p=pose(T,s), a=p.a, e=edgeR(a)+bau(a);
@@ -415,20 +429,20 @@ function buildChunk(st,ci){
     if(env===ENV.VILLE){
       if(interNear(s,14)) continue;
       if(((s|0)%28)<4){ for(const sd of [1,-1]){ const c=P(sd*5.9,0); lam.box(c[0],c[1],c[2],p.th,0.15,5.5,0.15,hex(0x50555c)); const h=P(sd*5.3,5.4); basic.box(h[0],h[1],h[2],p.th,1.2,0.18,0.4,st.night?[1,0.93,0.7]:hex(0xcfd3d6)); } }
-      if(rnd()<0.08){ const sd=rnd()<0.5?1:-1; const c=P(sd*6.3,0); lam.box(c[0],c[1],c[2],p.th,0.25,1.6,0.25,C.trunk); lam.cone(c[0],c[1]+1.5,c[2],1.35,1.6,C.tree,9); lam.cone(c[0],c[1]+2.4,c[2],1.15,1.6,hex(0x4b8a3e),9); lam.cone(c[0],c[1]+3.2,c[2],0.8,1.5,C.tree,9); }
+      if(((s|0)%14)<4&&rnd()<.55*rare){ const sd=rnd()<0.5?1:-1; if(!T.cws.some(x=>Math.abs(x.s-s)<8)&&!(sd>0&&T.signs.some(x=>x.s-s>-3&&x.s-s<26))) PL(P,s,env,sd,e+.62,e,.86); } // jamais devant un panneau ni un passage piéton
     } else if(env===ENV.PERI){
       if(rnd()<0.05){ const sd=rnd()<0.5?1:-1; const dep=8+rnd()*4; const c=P(sd*(e+12+rnd()*15),0); const col=hex([0xefe6d2,0xe2d6bd,0xf3efe6][(rnd()*3)|0]); lam.box(c[0],c[1],c[2],p.th,dep,5,9,col); lam.cone(c[0],c[1]+5,c[2],6.6,2.6,hex(0x9a4a32),4); }
-      if(rnd()<0.12){ const sd=rnd()<0.5?1:-1; const c=P(sd*(e+4+rnd()*20),0); lam.box(c[0],c[1],c[2],p.th,0.3,1.8,0.3,C.trunk); lam.cone(c[0],c[1]+1.6,c[2],2,4,C.tree,7); }
+      if(rnd()<0.16*rare) PL(P,s,env,rnd()<0.5?1:-1,e+6+rnd()*22,e); for(let i=0;i<9*rare;i++) TUFFE(P,s,env,rnd()<.5?1:-1,e);
     } else if(env===ENV.CAMP){
-      if(rnd()<0.14){ const sd=rnd()<0.5?1:-1; const off=e+3+rnd()*35; const c=P(sd*off,terrainH(T,ENV.CAMP,off)); lam.box(c[0],c[1],c[2],p.th,0.35,2.2,0.35,C.trunk); lam.cone(c[0],c[1]+1.8,c[2],2.4+rnd(),4.5+rnd()*2,rnd()<0.5?C.tree:hex(0x4d8a3a),7); }
-      if(rnd()<0.006){ const sd=rnd()<0.5?1:-1; const c=P(sd*(e+30+rnd()*30),0.3); lam.box(c[0],c[1],c[2],p.th,12,6,18,hex(0xd8cdb8)); lam.cone(c[0],c[1]+6,c[2],12,4,hex(0x8a3d2a),4); }
-      if(((s|0)%60)<4){ const c=P(e+6,0); lam.box(c[0],c[1],c[2],p.th,0.2,8,0.2,hex(0x6a5040)); }
+      const mer=zoneDe(T,s).cote; if(rnd()<0.24*rare){ const sd=mer?-1:rnd()<0.5?1:-1; PL(P,s,env,sd,e+6+Math.pow(rnd(),1.5)*60,e); } for(let i=0;i<14*rare;i++) TUFFE(P,s,env,mer||rnd()<.5?-1:1,e);
+      if(rnd()<0.006){ const sd=mer?-1:rnd()<0.5?1:-1; const c=P(sd*(e+30+rnd()*30),0.3); lam.box(c[0],c[1],c[2],p.th,12,6,18,hex(0xd8cdb8)); lam.cone(c[0],c[1]+6,c[2],12,4,hex(0x8a3d2a),4); }
+      if(!mer&&((s|0)%60)<4){ const c=P(e+6,0); lam.box(c[0],c[1],c[2],p.th,0.2,8,0.2,hex(0x6a5040)); }
     } else if(env===ENV.MONT){
       const cliff=mt(s);
-      if(rnd()<0.25){ const sd=cliff?-1:1; const off=e+4+rnd()*40; const hh=-(0.15*(off-e))*1.1; const c=P(sd*off,cliff?hh:0); lam.box(c[0],c[1],c[2],p.th,0.3,1.4,0.3,C.trunk); lam.cone(c[0],c[1]+1,c[2],1.6+rnd(),6+rnd()*4,C.pine,6); }
+      for(let i=0;i<2;i++) if(rnd()<0.75*rare){ const sd=rnd()<.65?(cliff?-1:1):(cliff?1:-1); PL(P,s,env,sd,e+5+rnd()*52,e,.85); } for(let i=0;i<9*rare;i++) TUFFE(P,s,env,cliff?-1:1,e);
       if(rnd()<0.06){ const sd=cliff?1:-1; const c=P(sd*(e+1.5+rnd()*2),0); lam.box(c[0],c[1],c[2],p.th+rnd(),0.8+rnd(),0.5+rnd()*0.6,0.8+rnd(),C.rock2); }
     } else if(env===ENV.AUTO){
-      if(rnd()<0.05){ const sd=rnd()<0.5?1:-1; const c=P(sd*(e+18+rnd()*40),0.5); lam.box(c[0],c[1],c[2],p.th,0.35,2.2,0.35,C.trunk); lam.cone(c[0],c[1]+1.8,c[2],2.6,5,C.tree,7); }
+      if(rnd()<0.20*rare) PL(P,s,env,rnd()<0.5?1:-1,e+16+rnd()*46,e); for(let i=0;i<9*rare;i++) TUFFE(P,s,env,rnd()<.5?1:-1,e+1);
       if(((s|0)%40)<4){ for(const sd of [1,-1]){ const c=P(sd*(e+0.3),0); basic.box(c[0],c[1],c[2],p.th,0.15,1.0,0.15,hex(0xffffff)); } }
     }
   }
@@ -503,8 +517,8 @@ function buildChunk(st,ci){
     m.position.set(base[0]-Math.sin(p.th)*0.05,base[1]+hgt+sz*0.35,base[2]-Math.cos(p.th)*0.05); m.rotation.y=p.th+Math.PI; m.scale.set(isRect?sz*1.6:sz,sz,1); group.add(m);
     const back=new THREE.Mesh(st.planeGeo,dosMat(st,sg)); back.position.set(base[0]+Math.sin(p.th)*0.01,m.position.y,base[2]+Math.cos(p.th)*0.01); back.rotation.y=p.th; back.scale.set(isRect?sz*1.6:sz,sz,1); group.add(back);
   });
-  st.scene.add(group);
-  return {ci,group};
+  const ch={ci,group}; NATURE.planter(st,ch,ARB,TOU); st.scene.add(group);
+  return ch;
 }
 const FAC=[0xe6dcc6,0xded2b8,0xeae3d3,0xd6cbb4,0xe2d5bf,0xcfc6b6].map(hex), BOUT=[0x5a2320,0x1f3a4d,0x24452f,0x2b2b2e,0x5b4a2a].map(hex), ZINC=hex(0x59626c), VIT=hex(0x32414f), VITJ=[1,0.82,0.5], CADRE=hex(0xf4efe4), FERR=hex(0x25282c);
 function facades(st,T,s0,s1,rnd,lam,basic){
@@ -539,8 +553,9 @@ function profVille(T,s,side,e){ // hauteur du trottoir : 15 cm, ramenée à 0 de
 function profile(T,env,s,side,e){
   if(env===ENV.VILLE) return [[e,0.15,C.curb],[e+0.2,0.15,C.side],[e+3.2,0.15,C.side],[e+3.3,0.15,hex(0x55585c)],[90,0.15,hex(0x55585c)]];
   if(env===ENV.PERI) return [[e,0,C.gravel],[e+1.2,0,C.gravel],[e+4,-0.4,C.grass],[30,0.2,C.grass2],[140,1,C.grass]];
+  if(env===ENV.CAMP&&side>0&&zoneDe(T,s).cote) return [[e,0,C.gravel],[e+1.4,0,C.gravel],[e+4,-1.3,C.grass2],[e+9,-2.6,SABLE],[e+22,-3.5,SABLE],[e+30,-4.4,SABLE2],[150,-12,SABLE2]];
   if(env===ENV.CAMP){ const fld=((Math.floor(s/90)+(side>0?0:1))%3); const fc=fld===0?C.field1:fld===1?C.field2:C.grass2; return [[e,0,C.gravel],[e+1.2,0,C.gravel],[e+3,-0.5,C.grass],[e+6,0,C.grass],[45,0.5,fc],[150,3,fc]]; }
-  if(env===ENV.MONT){ const up=(side>0)===mt(s); if(up) return [[e,0,C.gravel],[e+1,0.1,C.gravel],[e+3,1.2,C.rock],[e+10,8,C.rock2],[e+30,26,C.rock],[e+70,60,C.snow],[150,95,C.snow]]; return [[e,0,C.gravel],[e+1.3,0,C.gravel],[e+4,-2.5,C.grass],[e+16,-16,C.grass2],[e+60,-48,C.pine],[150,-70,C.grass]]; }
+  if(env===ENV.MONT){ const up=(side>0)===mt(s); if(up) return [[e,0,C.gravel],[e+1,0.1,C.gravel],[e+3,1.2,C.rock],[e+10,8,T.hiver?C.snow:C.grass],[e+30,26,T.hiver?C.snow:C.grass2],[e+70,60,T.hiver?C.snow:C.rock],[150,95,C.snow]]; return [[e,0,C.gravel],[e+1.3,0,C.gravel],[e+4,-2.5,C.grass],[e+16,-16,C.grass2],[e+60,-48,C.pine],[150,-70,C.grass]]; }
   return [[e,0,C.gravel],[e+0.8,0,C.grass],[e+5,-0.9,C.grass],[e+14,0,C.grass2],[60,1,C.grass],[150,2,C.grass2]];
 }
 function relief(T,env,s,pr){ // la montagne monte et descend progressivement aux limites de zone et aux changements de versant
@@ -561,7 +576,7 @@ function signMat(st,sg){
   st.signMats[key]=m; return m;
 }
 function textTex(t){ const c=document.createElement('canvas'); c.width=512; c.height=150; const g=c.getContext('2d'); g.fillStyle='#1f5fae'; g.fillRect(0,0,512,150); g.strokeStyle='#fff'; g.lineWidth=6; g.strokeRect(6,6,500,138); g.fillStyle='#fff'; g.font='bold 40px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,256,78); const tx=new THREE.CanvasTexture(c); return tx; }
-function disposeChunk(st,ch){ if(!ch) return; st.scene.remove(ch.group); ch.group.traverse(o=>{ if(o.geometry && o.geometry!==st.planeGeo && o.geometry!==st.boxGeo) o.geometry.dispose(); if(o.material && o.material.map && !Object.values(st.signMats).includes(o.material)){ o.material.map.dispose(); o.material.dispose(); } }); if(st.lightRefs) st.lightRefs=st.lightRefs.filter(l=>l.ci!==ch.ci); }
+function disposeChunk(st,ch){ if(!ch) return; NATURE.oublier(st,ch); st.scene.remove(ch.group); ch.group.traverse(o=>{ if(o.isInstancedMesh&&o.dispose) o.dispose(); if(o.material&&o.material.userData&&o.material.userData.partage) return; if(o.geometry && !o.geometry.userData.partage && o.geometry!==st.planeGeo && o.geometry!==st.boxGeo) o.geometry.dispose(); if(o.material && o.material.map && !Object.values(st.signMats).includes(o.material)){ o.material.map.dispose(); o.material.dispose(); } }); if(st.lightRefs) st.lightRefs=st.lightRefs.filter(l=>l.ci!==ch.ci); }
 function updateChunks(st){
   const c0=Math.floor((st.car.s-VIEW_BEHIND)/CH), c1=Math.floor((st.car.s+VIEW_AHEAD)/CH);
   let built=0;
@@ -933,7 +948,8 @@ Drive.getState=()=>R;
 function render(st,dt){
   updateChunks(st);
   if(st.lightRefs) st.lightRefs.forEach(l=>{ const L=lightState(l.it,st.t); l.lens.forEach(x=>{ x.m.material = x.col===L ? (L==='Rd'?st.mats.red:L==='Y'?st.mats.yel:st.mats.grn) : st.mats.lensOff; }); });
-  window.HABITACLE.rendu(st,dt,wpos);
+  if(st.eauMer){ const z=st.T.zones.find(z=>z.cote); st.eauMer.position.set(st.cam.position.x,st.T.Y[Math.floor(z.s0)+5]-3.75,st.cam.position.z); }
+  if(window.VIE&&VIE.pret) VIE.poser(st,st.paused?0:dt); NATURE.maj(st,dt); window.HABITACLE.rendu(st,dt,wpos);
 }
 
 window.Drive=Drive; window.DRIVE_ENV=ENV;
