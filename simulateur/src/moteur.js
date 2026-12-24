@@ -513,7 +513,7 @@ function buildChunk(st,ci){
     const isRect=['EB10','EB20','KD22'].includes(sg.code);
     const d=edgeR(a)+bau(a)+(env===ENV.VILLE?1.6:1.1);
     const hgt=env===ENV.VILLE?2.3:(big?2.2:1.7);
-    const base=wpos(T,sg.s,d,0);
+    const base=wpos(T,sg.s,d,0); OB.push({s:sg.s,d,r:.05,l:.05,n:'un panneau',k:'poteau'});
     const post=new THREE.Mesh(st.boxGeo,st.mats.post); post.position.set(base[0],base[1]+hgt/2,base[2]); post.scale.set(0.07,hgt+sz*0.5,0.07); group.add(post);
     const mat=signMat(st,sg); const m=new THREE.Mesh(st.planeGeo,mat);
     m.position.set(base[0]-Math.sin(p.th)*0.05,base[1]+hgt+sz*0.35,base[2]-Math.cos(p.th)*0.05); m.rotation.y=p.th+Math.PI; m.scale.set(isRect?sz*1.6:sz,sz,1); group.add(m);

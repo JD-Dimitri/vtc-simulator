@@ -13,6 +13,10 @@ Demandée par l'auteur le 24/12/2026. Elle vaut pour tout ce qui bouge ou se tou
 - Le résultat ne dépend pas du nombre d'images par seconde.
 - Chaque règle mesurable a son contrôle dans `simulateur/tests/navigateur.mjs`.
 
+Mesuré le 24/12/2026 : corps enfoncés de 4,5 cm au plus dans la mousse des sièges, jusqu'à 7 cm pendant qu'une personne s'assoit ; passants toujours à plus de 20 cm du centre d'un poteau ou d'un arbre.
+
+L'aperçu d'un téléphone interdit `eval` et `blob:` : les modèles 3D ne doivent jamais en dépendre (contrôle « aperçu strict »).
+
 Écarts connus, à corriger : les autres voitures suivent leur voie sans dérapage ; le relief ne fait pas décoller ni basculer la voiture ; une porte ouverte ne heurte rien ; un piéton renversé reste rigide ; les vêtements, les cheveux et les bagages ne pèsent rien ; les voitures du décor ne se heurtent pas entre elles.
 
 Situations réelles à ajouter : panne et dépannage, crevaison, animal sur la route, véhicule de secours prioritaire, travaux, manifestation, malaise d'un autre usager, contrôle routier, objet oublié, fourrière.

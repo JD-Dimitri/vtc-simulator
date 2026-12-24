@@ -4,7 +4,7 @@
 'use strict';
 const T3=THREE, H={};
 /* Places : x latéral, y et z des yeux ; assise = hauteur du coussin, dos = position du dossier. */
-const SIEGES=[{n:'Conducteur',x:-.37,y:1.2,z:.02,assise:.57,dos:.40},{n:'Passager avant',x:.38,y:1.2,z:.06,assise:.57,dos:.40},{n:'Arrière gauche',x:-.40,y:1.19,z:.98,assise:.56,dos:1.30},{n:'Arrière milieu',x:0,y:1.215,z:.99,assise:.58,dos:1.30},{n:'Arrière droit',x:.40,y:1.19,z:.98,assise:.56,dos:1.30}];
+const SIEGES=[{n:'Conducteur',x:-.37,y:1.2,z:.02,assise:.57,dos:.40},{n:'Passager avant',x:.38,y:1.2,z:.06,assise:.57,dos:.40},{n:'Arrière gauche',x:-.44,y:1.19,z:.98,assise:.56,dos:1.30},{n:'Arrière milieu',x:0,y:1.215,z:.99,assise:.58,dos:1.30},{n:'Arrière droit',x:.44,y:1.19,z:.98,assise:.56,dos:1.30}];
 H.SIEGES=SIEGES;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const COND="'Barlow Condensed','Arial Narrow',sans-serif", MONO="'JetBrains Mono',monospace";
@@ -156,12 +156,12 @@ function construire(st){
   // banquette arrière, trois appuie-têtes, ceintures, plage et lunette arrière
   add(arrondi(1.44,.14,.40,.06,.04),m.cuirB,0,.49,1.13,.08,0,0); add(arrondi(1.40,.60,.13,.09,.045),m.cuirB,0,.84,1.38,.24,0,0); [-.24,.24].forEach(x=>couture(new T3.CatmullRomCurve3([[x,.60,1.245],[x,.85,1.306],[x,1.08,1.362]].map(p=>new T3.Vector3(...p))),46,m.fil,G));
   [-.40,0,.40].forEach(x=>{ add(arrondi(x?.25:.22,x?.16:.12,.08,.05,.03),m.cuirB,x,x?1.215:1.18,1.475,.16,0,0); });
-  [-1,1].forEach(k=>add(nappe(serie(0,1,8),t=>[[k*(.60-t*.12),1.13-t*.56,1.375-t*.17],[k*(.565-t*.12),1.13-t*.56,1.37-t*.17]]),m.noir));
+  st.sangles={}; [-1,1].forEach(k=>st.sangles[k<0?2:4]=add(nappe(serie(0,1,8),t=>[[k*(.60-t*.12),1.13-t*.56,1.375-t*.17],[k*(.565-t*.12),1.13-t*.56,1.37-t*.17]]),m.noir));
   add(nappe(serie(-.80,.80,16),x=>[[.965,1.47],[.955,1.62],[.945,1.90],[.945,2.10]].map(p=>[x,p[0]-.02*Math.pow(Math.abs(x)/.8,3),p[1]])),m.tissu); add(new T3.PlaneGeometry(1.7,.8),m.noir,0,.56,1.5);
   const oCoffre=add(nappe(serie(-.80,.80,16),x=>lisse([[.955,2.08],[.965,2.2],[.955,2.45],[.92,2.62],[.80,2.68]],12).map(p=>[x,p[0]-.05*Math.pow(Math.abs(x)/.8,2.6),p[1]])),m.carros);
   poutre([-.55,1.385,1.62],[.55,1.385,1.62],.05,.03,m.tissu,G); const feu3=add(arrondi(.22,.022,.02,.006,.002),new T3.MeshBasicMaterial({color:0x4a0d0a}),0,.965,2.02); st.feu3=feu3;
   // plancher et cloison avant : ferme tout l'habitacle
-  add(new T3.PlaneGeometry(1.72,3.2),m.noir,0,.21,.3,-Math.PI/2,0,0); add(arrondi(.30,.20,1.0,.06,.03),m.tissu,0,.27,.95); add(new T3.PlaneGeometry(1.72,.8),m.noir,0,.55,-.97);
+  add(new T3.PlaneGeometry(1.72,3.2),m.noir,0,.21,.3,-Math.PI/2,0,0); add(arrondi(.20,.05,1.0,.02,.01),m.tissu,0,.215,.95); add(new T3.PlaneGeometry(1.72,.8),m.noir,0,.55,-.97);
   [[-.30,.06,.11],[-.44,.085,.075]].forEach(p=>add(arrondi(p[1],p[2],.012,.01,.003),m.alu,p[0],.40,-.86,-.6,0,0));
 
   st.capotM=[oCapot]; EQUIP.construire(st,{sc,G,m,nappe,serie,lisse,fil,couture,arrondi,poutre,add,toile,col,gant:oGant,capot:[oCapot],coffre:[oCoffre]}); retros.forEach(([k,g])=>st.porteAv[k].add(g));
@@ -327,7 +327,7 @@ H.controles=function(st){
   const eq=EQUIP.panneau(st,E); st.montreEq=o=>{ eq.hidden=!o; if(o) pl.hidden=true; B('siege').setAttribute('aria-expanded',!pl.hidden); B('equip').setAttribute('aria-expanded',o); eq.style.bottom=(r.getBoundingClientRect().bottom-bar.getBoundingClientRect().top+8)+'px'; eq.style.maxHeight=Math.max(180,bar.getBoundingClientRect().top-r.getBoundingClientRect().top-(st.portrait?120:140))+'px'; EQUIP.maj(st); };
   X(pl,()=>B('siege').click()); X(eq,()=>st.montreEq(false));
   const bulle=E('div','p-bulle'); bulle.hidden=true;
-  H.regarder=(st,d)=>{ const v=st.vue; v.t=performance.now()+6000; v.but={g:[1.35,0],d:[-1.35,0],av:[0,0],h:[v.y,.75],b:[v.y,-.7],ar:st.siege?[v.y<0?-Math.PI+.12:Math.PI-.12,-.02]:[-Math.PI+.07,-.13]}[d]; };
+  H.regarder=(st,d)=>{ const v=st.vue; v.t=performance.now()+6000; v.but={g:[1.35,0],d:[-1.35,0],av:[0,0],h:[v.y,.75],b:[v.y,-.7],ar:st.siege?[v.y<0?-Math.PI+.12:Math.PI-.12,-.02]:[-Math.PI+.28,-.13]}[d]; };
   pl.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.s) H.asseoir(st,+b.dataset.s); else { if(b.dataset.c) H.asseoir(st,0); H.regarder(st,b.dataset.r); } };
   H.touche=(st,k)=>{ const m={u:'g',o:'d',i:'h',k:'b',x:'ar',c:'av'}; if(k==='f') EQUIP.actions.essuie(st); else if(k==='g') EQUIP.actions.contact(st); else if(k==='p') EQUIP.actions.frein(st); else if(k==='n') EQUIP.actions.route(st); else if(k==='v') H.asseoir(st,st.dehors?0:st.siege+1); else if(m[k]) H.regarder(st,m[k]); };
   // regard : glisser sur l'image
@@ -369,7 +369,7 @@ H.rendu=function(st,dt,wpos){
   else if(!st.siege&&!st.dehors&&!st.regard()&&performance.now()-(V.t||0)>1600&&Math.abs(c.v)>1){ V.y*=1-Math.min(1,dt*3); V.p*=1-Math.min(1,dt*3); }
   const p=st.api.pose(T,c.s),phi=p.th+c.psi,fx=Math.sin(phi),fz=Math.cos(phi),rx=-Math.cos(phi),rz=Math.sin(phi),b=wpos(T,c.s,c.d,0),bob=Math.sin(st.t*14)*c.bump*.02,pente=Math.atan(p.sl);
   const mettre=(cam,x,y,z,ry,rxx)=>{ cam.position.set(b[0]+rx*x-fx*z,b[1]+y+bob,b[2]+rz*x-fz*z); cam.rotation.order='YXZ'; cam.rotation.set(rxx,phi+Math.PI+ry,0); };
-  const S0=SIEGES[st.siege],ra=EQUIP.etat(st).siege,O=st.siege?S0:{x:S0.x,y:S0.y+ra.h,z:S0.z+ra.l}, k1=st.siege?.45:1, cy=Math.cos(V.y), arr=st.siege||st.dehors?0:clamp((Math.abs(V.y)-1.7)/.9,0,1),dos=arr*arr*(3-2*arr),penche=dos*(V.y<0?.20:-.06); // le conducteur se retourne : la tête avance et se décale vers le milieu, les dossiers restent là et cachent ce qu'ils cachent en vrai
+  const S0=SIEGES[st.siege],ra=EQUIP.etat(st).siege,O=st.siege?S0:{x:S0.x,y:S0.y+ra.h,z:S0.z+ra.l}, k1=st.siege?.45:1, cy=Math.cos(V.y), arr=st.siege||st.dehors?0:clamp((Math.abs(V.y)-1.7)/.9,0,1),dos=arr*arr*(3-2*arr),penche=dos*(V.y<0?.25:-.06); // le conducteur se retourne : la tête avance et se décale vers le milieu, les dossiers restent là et cachent ce qu'ils cachent en vrai
   const incl=(st.incl*k1)*Math.max(0,cy); let vx=O.x+penche,vy=O.y+dos*.05,vz=O.z-dos*.36,vry=V.y,vrx=incl+V.p;
   if(st.dehors){ const r=st.portrait?8.6:6.2,el=clamp(.28-V.p,.05,1.2),a=V.y+2.55; vx=Math.sin(a)*Math.cos(el)*r; vz=-.1-Math.cos(a)*Math.cos(el)*r; vy=.75+Math.sin(el)*r; const dx=-vx,dz=-.1-vz; vry=Math.atan2(-dx,-dz); vrx=Math.atan2(.75-vy,Math.hypot(dx,dz)); }
   { const k=CHOCS.elan(st),e=st.elan; if(k&&!st.dehors){ vx+=e.d*k*.16; vz-=e.f*k*.22; vy-=Math.abs(e.f)*k*.05; vrx-=e.f*k*.35; } } // la tête part vers l'avant, la ceinture la retient
