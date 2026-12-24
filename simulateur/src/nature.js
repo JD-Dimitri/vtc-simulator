@@ -12,13 +12,13 @@ const E=N.especes={
  palmier:['Palmier',7,12,'palmier','palme',2.9,0x5d8a3a],acacia:['Acacia',6,9,'parasol','ovale',.45,0x7c8a44]};
 /* paysage : essences selon le lieu, couleurs du sol [herbe, herbe 2, champ 1, champ 2] */
 N.paysages={
- france:{n:'France',ville:['platane','tilleul'],camp:['chene','chene','peuplier','bouleau'],mont:['sapin','sapin','bouleau']},
- mediterranee:{n:'Méditerranée',ville:['pin','platane'],camp:['olivier','cypres','pin'],mont:['pin','cypres'],sol:[0x8c8f55,0x9a9560,0xb9a468,0xa8a05c]},
- japon:{n:'Japon',ville:['ginkgo','cerisier'],camp:['camphrier','muku','saule','cerisier'],mont:['epicea','pin'],sol:[0x4f7a3c,0x5d8745,0x7d9a4a,0x6b9050]},
- nord:{n:'Europe du Nord',ville:['tilleul','bouleau'],camp:['epicea','bouleau'],mont:['epicea'],sol:[0x55734a,0x627d52,0x7f8a55,0x6c8054]},
- tropical:{n:'Pays tropical',ville:['palmier'],camp:['palmier','camphrier','muku'],mont:['camphrier','palmier'],sol:[0x3f7d33,0x4c8a3a,0x6b8f3a,0x5a8a36]},
- desert:{n:'Désert',ville:['palmier'],camp:['acacia'],mont:['acacia'],sol:[0xc9a56e,0xd2b27c,0xd8b988,0xc4a068],rare:.25},
- savane:{n:'Savane',ville:['acacia','palmier'],camp:['acacia'],mont:['acacia'],sol:[0xa89a56,0xb5a35e,0xbca966,0xa99a58],rare:.6}};
+ france:{bati:{e:[4,6]},n:'France',ville:['platane','tilleul'],camp:['chene','chene','peuplier','bouleau'],mont:['sapin','sapin','bouleau']},
+ mediterranee:{bati:{m:[0xf0dcb8,0xe9c9a0,0xe8b48c,0xf3e6cf,0xdfb98f],t:0xb5613c,h:1.3,e:[3,5]},n:'Méditerranée',ville:['pin','platane'],camp:['olivier','cypres','pin'],mont:['pin','cypres'],sol:[0x8c8f55,0x9a9560,0xb9a468,0xa8a05c]},
+ japon:{bati:{m:[0xd9d9d4,0xc7c9c8,0xb8a898,0xe6e4dc,0xa9aeb0],t:0x55595d,h:.5,e:[3,8]},n:'Japon',ville:['ginkgo','cerisier'],camp:['camphrier','muku','saule','cerisier'],mont:['epicea','pin'],sol:[0x4f7a3c,0x5d8745,0x7d9a4a,0x6b9050]},
+ nord:{bati:{m:[0xa23b2c,0xd9a441,0xe8e2d2,0x7c8f96,0xc9684a],t:0x3f444a,h:2.8,e:[3,5]},n:'Europe du Nord',ville:['tilleul','bouleau'],camp:['epicea','bouleau'],mont:['epicea'],sol:[0x55734a,0x627d52,0x7f8a55,0x6c8054]},
+ tropical:{bati:{m:[0xf2e3c2,0x9fcfc4,0xf0b8a0,0xf4f0e4,0xe8d27a],t:0x9c9a94,h:.5,e:[2,5]},n:'Pays tropical',ville:['palmier'],camp:['palmier','camphrier','muku'],mont:['camphrier','palmier'],sol:[0x3f7d33,0x4c8a3a,0x6b8f3a,0x5a8a36]},
+ desert:{bati:{m:[0xdcc094,0xd2b184,0xe6d3ae,0xcfae7e,0xeee0c4],t:0xc2a47a,h:.4,e:[2,5]},n:'Désert',ville:['palmier'],camp:['acacia'],mont:['acacia'],sol:[0xc9a56e,0xd2b27c,0xd8b988,0xc4a068],rare:.25},
+ savane:{bati:{m:[0xd8c09a,0xc99f74,0xe5d6b8,0xb98a62,0xdcd0b4],t:0x9a8468,h:.6,e:[1,4]},n:'Savane',ville:['acacia','palmier'],camp:['acacia'],mont:['acacia'],sol:[0xa89a56,0xb5a35e,0xbca966,0xa99a58],rare:.6}};
 /* ---------- Textures dessinées ---------- */
 const toile=(w,h,f)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d'),w,h); return c; }, cache={};
 function feuille(k){ return cache['f'+k]||(cache['f'+k]=toile(128,256,g=>{

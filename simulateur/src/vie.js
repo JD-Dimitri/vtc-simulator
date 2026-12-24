@@ -55,6 +55,10 @@ V.fin=function(st){ (st.passants||[]).forEach(q=>V.oter(st,q.g)); st.passants=[]
 /* ---------- Occupants de la voiture ---------- */
 const _a=new T3.Vector3(),_b=new T3.Vector3(),_c=new T3.Vector3(),_q=new T3.Quaternion(),_p=new T3.Quaternion(),_e=new T3.Quaternion();
 function viser(os,bout,cible){ os.getWorldPosition(_a); bout.getWorldPosition(_b); _q.setFromUnitVectors(_b.sub(_a).normalize(),_c.copy(cible).sub(_a).normalize()); os.parent.getWorldQuaternion(_p); os.getWorldQuaternion(_e); os.quaternion.copy(_p.invert().multiply(_q.multiply(_e))); os.updateMatrixWorld(true); }
+/* Les corps ne se traversent pas : chaque main est repoussée hors des cuisses, autant que nécessaire et pas plus. */
+const CUISSE=.088,DOIGTS=['hand','thumb_03','index_01','index_03','middle_01','middle_03','ring_03','pinky_01','pinky_03'];
+V.dansCuisse=function(h){ const B=h.os||(h.os={}),o=n=>B[n]||(h.obj.traverse(x=>{ if(!B[n]&&x.isBone&&x.name===n) B[n]=x; }),B[n]),r={}; ['l','r'].forEach(c=>{ let pire=0; DOIGTS.forEach(d=>{ const b=o(d+'_'+c); if(!b) return; b.getWorldPosition(_a); ['l','r'].forEach(k=>{ const t=o('thigh_'+k),g=o('calf_'+k); if(!t||!g) return; t.getWorldPosition(_b); g.getWorldPosition(_c); _c.sub(_b); const u=Math.max(0,Math.min(1,_a.clone().sub(_b).dot(_c)/_c.lengthSq())),p=_b.clone().addScaledVector(_c,u),dx=Math.hypot(_a.x-p.x,_a.z-p.z),R=CUISSE+(d==='hand'?.03:.012); if(u<=0||u>=1&&_a.distanceTo(p)>R||dx>=R) return; const e=Math.sqrt(R*R-dx*dx)-(_a.y-p.y); if(e>0&&_a.y-p.y>-.16) pire=Math.max(pire,e); }); }); r[c]=pire; }); return r; };
+function repousser(h){ for(let n=0;n<3;n++){ h.obj.updateMatrixWorld(true); const e=V.dansCuisse(h); let fini=true; ['l','r'].forEach(c=>{ if(e[c]>.003){ fini=false; const p=h.os['hand_'+c].getWorldPosition(new T3.Vector3()); p.y+=e[c]; const q=h.os['hand_'+c].getWorldQuaternion(new T3.Quaternion()); bras(h,c,p); const pr=h.os['hand_'+c].parent.getWorldQuaternion(new T3.Quaternion()).invert(); h.os['hand_'+c].quaternion.copy(pr.multiply(q)); } }); if(fini) return; } h.obj.updateMatrixWorld(true); }
 function bras(h,cote,cible){ // coude calculé pour que la main tienne le volant
   const B=h.os||(h.os={}), o=n=>B[n]||(h.obj.traverse(x=>{ if(!B[n]&&x.isBone&&x.name===n) B[n]=x; }),B[n]); const u=o('upperarm_'+cote),l=o('lowerarm_'+cote),m=o('hand_'+cote); if(!u||!l||!m) return;
   const S=u.getWorldPosition(new T3.Vector3()),C=l.getWorldPosition(new T3.Vector3()),M=m.getWorldPosition(new T3.Vector3()),a=S.distanceTo(C),b=C.distanceTo(M),D=cible.clone().sub(S),d=Math.min(D.length(),(a+b)*.995); D.normalize();
@@ -74,6 +78,8 @@ V.occupants=function(st,SIEGES,dt){
   const attend=st.bord&&st.bord.etat==='attend',P=Object.keys(O).filter(i=>i!=='0'&&O[i].h&&!O[i].bouge&&!attend),cl=st.dialog||(st.opts.scenario&&st.opts.scenario.dit); if((st._to=(st._to||0)-(dt||.016))<=0||cl!==st._cl){ st._cl=cl; st._to=4+Math.random()*5; const qui=cl?'4':P.length>1?P[(Math.random()*P.length)|0]:null; P.forEach(i=>{ const n=i===qui?'Sitting_Talking_Loop':qui&&Math.random()<.5?'Sitting_Nodding_Loop':'Sitting_Idle_Loop'; if(O[i].nom!==n){ O[i].h.play(n,.5); O[i].nom=n; } }); }
   for(const i in O){ const o=O[i], moi=+i===st.siege; o.g.visible=(!moi||!!st.dehors||!!o.bouge)&&!(attend&&i!=='0'); if(i==='0'){ const r=st.eq.siege; if(o.z0==null){ o.z0=o.g.position.z; o.y0=o.g.position.y; } o.g.position.z=o.z0+r.l; o.g.position.y=o.y0+r.h; } if(o.h&&o.g.visible&&i==='0'&&st.volant){ o.g.updateMatrixWorld(true); const vo=st.volant; vo.updateMatrixWorld(true); [['l',2.75],['r',.39]].forEach(k=>{ const p=new T3.Vector3(Math.cos(k[1])*.184,Math.sin(k[1])*.184,.055); bras(o.h,k[0],vo.localToWorld(p)); }); } }
   if(window.MONTEE) MONTEE.poser(st);
+  for(const i in O){ const o=O[i]; if(i!=='0'&&o.h&&o.g.visible&&o.g.position.x<1.2&&!o.geste) repousser(o.h); }
+  if(window.CHOCS) CHOCS.poser(st,dt||.016);
 };
 window.VIE=V;
 })();

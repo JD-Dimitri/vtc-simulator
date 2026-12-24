@@ -164,7 +164,7 @@ function construire(st){
   add(new T3.PlaneGeometry(1.72,3.2),m.noir,0,.21,.3,-Math.PI/2,0,0); add(arrondi(.30,.20,1.0,.06,.03),m.tissu,0,.27,.95); add(new T3.PlaneGeometry(1.72,.8),m.noir,0,.55,-.97);
   [[-.30,.06,.11],[-.44,.085,.075]].forEach(p=>add(arrondi(p[1],p[2],.012,.01,.003),m.alu,p[0],.40,-.86,-.6,0,0));
 
-  EQUIP.construire(st,{sc,G,m,nappe,serie,lisse,fil,couture,arrondi,poutre,add,toile,col,gant:oGant,capot:[oCapot],coffre:[oCoffre]}); retros.forEach(([k,g])=>st.porteAv[k].add(g));
+  st.capotM=[oCapot]; EQUIP.construire(st,{sc,G,m,nappe,serie,lisse,fil,couture,arrondi,poutre,add,toile,col,gant:oGant,capot:[oCapot],coffre:[oCoffre]}); retros.forEach(([k,g])=>st.porteAv[k].add(g));
   st.sc2=sc; st.tex1=e1.t; st.tex2=e2.t;
   // Rétroviseurs : rendus réels, inversés horizontalement comme un miroir
   const inv=(o,w,h)=>{ const p=o.geometry.attributes.position, u=new Float32Array(p.count*2); for(let i=0;i<p.count;i++){ u[i*2]=.5-p.getX(i)/w; u[i*2+1]=.5+p.getY(i)/h; } o.geometry.setAttribute('uv',new T3.BufferAttribute(u,2)); };
@@ -333,7 +333,7 @@ H.controles=function(st){
   // regard : glisser sur l'image
   let g0=null; zone.onpointerleave=()=>{ bulle.hidden=true; };
   zone.onpointerdown=e=>{ bulle.hidden=true; g0={id:e.pointerId,x:e.clientX,y:e.clientY,yy:st.vue.y,pp:st.vue.p,t:performance.now()}; zone.setPointerCapture(e.pointerId); };
-  zone.onpointermove=e=>{ if(!g0&&e.pointerType==='mouse'&&!(st._vi>performance.now()-90)){ st._vi=performance.now(); const o=EQUIP.viser(st,e.clientX,e.clientY); zone.style.cursor=o?'pointer':''; bulle.hidden=!o; if(o){ bulle.textContent=o.userData.nom; const b=r.getBoundingClientRect(); bulle.style.left=Math.min(b.width-230,e.clientX-b.left+14)+'px'; bulle.style.top=(e.clientY-b.top+18)+'px'; } } if(!g0||e.pointerId!==g0.id) return; if(!g0.m&&Math.hypot(e.clientX-g0.x,e.clientY-g0.y)<7) return; g0.m=1; const k=1.7/Math.min(st.W,900); st.vue.but=null; st.vue.y=clamp(g0.yy-(e.clientX-g0.x)*k*1.5,-3.05,3.05); st.vue.p=clamp(g0.pp+(e.clientY-g0.y)*k,-.95,1.0); st.vue.t=performance.now(); };
+  zone.onpointermove=e=>{ if(!g0&&e.pointerType==='mouse'&&!(st._vi>performance.now()-90)){ st._vi=performance.now(); const o=EQUIP.viser(st,e.clientX,e.clientY); zone.style.cursor=o?'pointer':''; bulle.hidden=!o; if(o){ bulle.textContent=o.userData.nom; const b=r.getBoundingClientRect(); bulle.style.left=Math.min(b.width-230,e.clientX-b.left+14)+'px'; bulle.style.top=(e.clientY-b.top+18)+'px'; } } if(!g0||e.pointerId!==g0.id) return; if(!g0.m&&Math.hypot(e.clientX-g0.x,e.clientY-g0.y)<7) return; g0.m=1; const k=1.7/Math.min(st.W,900); st.vue.but=null; st.vue.y=clamp(g0.yy+(e.clientX-g0.x)*k*1.5,-3.05,3.05); st.vue.p=clamp(g0.pp+(e.clientY-g0.y)*k,-.95,1.0); st.vue.t=performance.now(); };
   zone.onpointerup=zone.onpointercancel=e=>{ if(e&&e.type==='pointerup'&&g0&&!g0.m&&performance.now()-g0.t<600){ const o=EQUIP.viser(st,e.clientX,e.clientY); if(o){ A.resumeAudio(st); o.userData.act(); EQUIP.maj(st); } } g0=null; st.vue.t=performance.now(); }; st.regard=()=>!!g0;
   // volant tactile
   vol.onpointerdown=e=>{ e.preventDefault(); st.touch.steerId=e.pointerId; st.touch.x0=e.clientX; vol.setPointerCapture(e.pointerId); A.resumeAudio(st); };
@@ -343,10 +343,11 @@ H.controles=function(st){
   let dern=performance.now();
   st._iv=setInterval(()=>{ // affichages : 5 fois par seconde
     if(st.portrait&&!con.hidden&&Math.abs(st.car?st.car.v:0)>1.5&&performance.now()-con._t>3500) con.classList.add('mini');
+    { const q=GEO.position(st).lieu,g=st.opts.geo; if(g&&q!==st._lieu){ st._lieu=q; A.toast(st,[q,g.region!==q?g.region:'',g.pays!==q?g.pays:''].filter(Boolean).join(' · '),'info'); } }
     if(mb){ const x=MONTEE.phrase(st); mb.hidden=!x; r.classList.toggle('abord',!!x); if(x&&mb.firstChild.textContent!==x) mb.firstChild.textContent=x; }
     EQUIP.maj(st); const now=performance.now(),dt=st.paused?0:(now-dern)/1000; dern=now; const c=st.car; if(!c||!st.sc2) return; const v=vitesse(st),L=lim(st),re=Math.max(0,st.endS-c.s);
     $('[data-h]',bd).textContent=heure(st); const ev=$('[data-v]',bd); ev.textContent=v+' km/h'; ev.className=v>L?'al':''; $('[data-l]',bd).textContent=brut(L); if(chr){ const m=st.mes||{p:{},max:0},f=(x,n)=>String(x.toFixed(n)).replace('.',','); chr.lastChild.textContent=[100,200,300,400].filter(k=>m.p[k]!=null).slice(st.portrait?-2:0).map(k=>'0–'+k+' : '+f(m.p[k],1)+' s').concat('max '+Math.round(m.max)+' km/h',m.fr?'freinage '+Math.round(m.fr.v)+' à 0 : '+Math.round(m.fr.d)+' m':[]).join(' · '); } $('[data-r]',bd).textContent=(re>=1000?(re/1000).toFixed(1).replace('.',',')+' km':Math.round(re/10)*10+' m')+(st.portrait?'':' · env. '+Math.max(1,Math.ceil(re/9/60))+' min');
-    const ls=st.lastSign, vis=ls&&st.t-ls.t<(st.portrait?3.5:5); sig.hidden=!vis; if(vis&&sig._i!==ls.t){ sig._i=ls.t; const cg=sig.firstChild.getContext('2d'); cg.clearRect(0,0,256,256); cg.drawImage(window.SIGNS.canvas(ls.idx),0,0); sig.lastChild.textContent=(ls.code?ls.code+' · ':'')+ls.name; }
+    const ls=st.lastSign, vis=ls&&st.t-ls.t<(st.portrait?3.5:5); sig.hidden=!vis; if(vis&&sig._i!==ls.t){ sig._i=ls.t; const cg=sig.firstChild.getContext('2d'); cg.clearRect(0,0,256,256); cg.drawImage(ls.img||window.SIGNS.canvas(ls.idx),0,0); sig.lastChild.textContent=(ls.code?ls.code+' · ':'')+ls.name; }
     const lst=prochaine(st).slice(0,2).map(o=>Math.max(10,Math.round(o.d/10)*10)+' m · '+o.t+(o.k==='feu'?' : '+({G:'vert',Y:'jaune',Rd:'rouge'})[A.lightState(o.i,st.t)]:'')); if(v>L) lst.unshift('Vitesse : revenez à '+L+' km/h'); if(!lst.length) lst.push('Rétroviseurs et distance avec le véhicule devant');
     const hb=bar.offsetHeight; if(hb!==st._hb){ st._hb=hb; r.style.setProperty('--hb',hb+'px'); } const h=lst.map(x=>'<li>'+x+'</li>').join(''); if(h!==sv._h){ sv._h=h; $('ul',sv).innerHTML=h; }
     vol.setAttribute('aria-valuenow',Math.round(c.steer*100)); vol.firstChild.style.transform='translateX('+c.steer*vol.clientWidth*.36+'px)';
@@ -368,14 +369,13 @@ H.rendu=function(st,dt,wpos){
   else if(!st.siege&&!st.dehors&&!st.regard()&&performance.now()-(V.t||0)>1600&&Math.abs(c.v)>1){ V.y*=1-Math.min(1,dt*3); V.p*=1-Math.min(1,dt*3); }
   const p=st.api.pose(T,c.s),phi=p.th+c.psi,fx=Math.sin(phi),fz=Math.cos(phi),rx=-Math.cos(phi),rz=Math.sin(phi),b=wpos(T,c.s,c.d,0),bob=Math.sin(st.t*14)*c.bump*.02,pente=Math.atan(p.sl);
   const mettre=(cam,x,y,z,ry,rxx)=>{ cam.position.set(b[0]+rx*x-fx*z,b[1]+y+bob,b[2]+rz*x-fz*z); cam.rotation.order='YXZ'; cam.rotation.set(rxx,phi+Math.PI+ry,0); };
-  const S0=SIEGES[st.siege],ra=EQUIP.etat(st).siege,O=st.siege?S0:{x:S0.x,y:S0.y+ra.h,z:S0.z+ra.l}, k1=st.siege?.45:1, cy=Math.cos(V.y), arr=st.siege||st.dehors?0:clamp((Math.abs(V.y)-1.7)/.9,0,1),dos=arr*arr*(3-2*arr),penche=dos*.29; // le conducteur se tourne en se penchant entre les sièges : il voit ses passagers, pas son propre dossier
+  const S0=SIEGES[st.siege],ra=EQUIP.etat(st).siege,O=st.siege?S0:{x:S0.x,y:S0.y+ra.h,z:S0.z+ra.l}, k1=st.siege?.45:1, cy=Math.cos(V.y), arr=st.siege||st.dehors?0:clamp((Math.abs(V.y)-1.7)/.9,0,1),dos=arr*arr*(3-2*arr),penche=dos*(V.y<0?.20:-.06); // le conducteur se retourne : la tête avance et se décale vers le milieu, les dossiers restent là et cachent ce qu'ils cachent en vrai
   const incl=(st.incl*k1)*Math.max(0,cy); let vx=O.x+penche,vy=O.y+dos*.05,vz=O.z-dos*.36,vry=V.y,vrx=incl+V.p;
   if(st.dehors){ const r=st.portrait?8.6:6.2,el=clamp(.28-V.p,.05,1.2),a=V.y+2.55; vx=Math.sin(a)*Math.cos(el)*r; vz=-.1-Math.cos(a)*Math.cos(el)*r; vy=.75+Math.sin(el)*r; const dx=-vx,dz=-.1-vz; vry=Math.atan2(-dx,-dz); vrx=Math.atan2(.75-vy,Math.hypot(dx,dz)); }
+  { const k=CHOCS.elan(st),e=st.elan; if(k&&!st.dehors){ vx+=e.d*k*.16; vz-=e.f*k*.22; vy-=Math.abs(e.f)*k*.05; vrx-=e.f*k*.35; } } // la tête part vers l'avant, la ceinture la retient
   if(st._deh!==!!st.dehors){ st._deh=!!st.dehors; st.ext.visible=st._deh; st.cam2.far=st._deh?30:8; st.cam2.updateProjectionMatrix(); }
   mettre(st.cam,vx,vy,vz,vry,(st.dehors?0:pente*cy)+vrx);
   if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES,st.paused?.016:dt); }
-  if(st.siegeC[0].visible!==arr<.35) st.siegeC.forEach(m=>{ m.visible=arr<.35; });
-  { const q=arr<.35||!!(st.occ&&st.occ[1])||!!st.siege; if(st.siegeP[0].visible!==q) st.siegeP.forEach(m=>{ m.visible=q; }); } // place avant libre : son dossier ne cache pas les clients
   st.solLoin.position.set(b[0],b[1]-9,b[2]);
   if(st.headlight){ st.headlight.visible=c.lights; st.headlight.position.set(b[0]+fx*2,b[1]+.8,b[2]+fz*2); st.headlight.target.position.set(b[0]+fx*40,b[1]-1,b[2]+fz*40); }
   R.setScissorTest(false);
