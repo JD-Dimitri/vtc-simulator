@@ -61,7 +61,7 @@ Mise à jour : 24/12/2026 (Europe/Paris)
 
 - `bash scripts/verifier-socle.sh`
 - Dans `serveur/` : `node --test serveur/tests/api.test.mjs` (15 contrôles ; SQLite, et MySQL en CI).
-- Dans `simulateur/` : `npm run lint`, `npm test` (9), `npm run build`, `npm run test:navigateur` (678 contrôles).
+- Dans `simulateur/` : `npm run lint`, `npm test` (9), `npm run build`, `npm run test:navigateur` (689 contrôles).
 - Exécutés localement sous Chromium, formats 1366 × 768 et 390 × 844. Pas encore essayé sur un vrai téléphone.
 - CI : https://github.com/JD-Dimitri/vtc-simulator/actions
 
@@ -90,5 +90,5 @@ Mettre en ligne sur o2switch (`bash deploiement/preparer.sh`, puis `deploiement/
 
 ## Progression
 
-- JP (monde 3D) : lot 1, équipements, base de position, début du lot 4, nature, planète et gestes ; environ 40 %.
-- JPGLOB : environ 50 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).
+- JP (monde 3D) : montée, ceintures, collisions, police, villes et régions ajoutées ; environ 48 %.
+- JPGLOB : environ 53 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).

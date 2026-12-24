@@ -1740,7 +1740,7 @@
 			this.nodeNamesUsed = {}; // Use an THREE.ImageBitmapLoader if imageBitmaps are supported. Moves much of the
 			// expensive work of uploading a texture to the GPU off the main thread.
 
-			if ( typeof createImageBitmap !== 'undefined' && /Firefox/.test( navigator.userAgent ) === false ) {
+			if ( false /* modifié : pas de fetch, interdit par les visionneuses strictes */ ) {
 
 				this.textureLoader = new THREE.ImageBitmapLoader( this.options.manager );
 
@@ -2297,11 +2297,10 @@
 
 					}
 
-					isObjectURL = true;
-					const blob = new Blob( [ bufferView ], {
-						type: source.mimeType
-					} );
-					sourceURI = URL.createObjectURL( blob );
+					// modifié : image lue par une adresse data:, sans blob ; permise même dans un aperçu strict
+					const octets = new Uint8Array( bufferView ); let texte = '';
+					for ( let i = 0; i < octets.length; i += 32768 ) texte += String.fromCharCode.apply( null, octets.subarray( i, i + 32768 ) );
+					sourceURI = 'data:' + source.mimeType + ';base64,' + btoa( texte );
 					return sourceURI;
 
 				} );
@@ -2328,7 +2327,11 @@
 
 					}
 
-					loader.load( resolveURL( sourceURI, options.path ), onLoad, undefined, reject );
+					loader.load( resolveURL( sourceURI, options.path ), onLoad, undefined, function () { // modifié : une image refusée ne fait plus disparaître le personnage
+
+						const c = document.createElement( 'canvas' ); c.width = c.height = 4; const g = c.getContext( '2d' ); g.fillStyle = '#c9a184'; g.fillRect( 0, 0, 4, 4 ); resolve( new THREE.CanvasTexture( c ) );
+
+					} );
 
 				} );
 

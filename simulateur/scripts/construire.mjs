@@ -49,8 +49,8 @@ function monde() {
 // Personnages 3D (CC0) : lus en mémoire au premier besoin, sans réseau.
 function personnages() {
   const glb = (n) => base64(`src/personnages/${n}.glb`);
-  const donnees = { glb: { m: glb('ubc_m'), f: glb('ubc_f'), a1: glb('anim_1'), a2: glb('anim_2'), hair: Object.fromEntries(['simpleparted', 'buzzed', 'long', 'buns', 'beard', 'buzzedfemale'].map((k) => [k, glb(`hair_${k}`)])) }, gltf: lire('src/tiers/GLTFLoader.r128.js'), sku: lire('src/tiers/SkeletonUtils.r128.js') };
-  return [`window.__PS_HUMAN_DATA__=${JSON.stringify(donnees)};`, lire('src/personnages/apparence.js'), lire('src/personnages/humains.js')].map(script).join('\n');
+  const donnees = { glb: { m: glb('ubc_m'), f: glb('ubc_f'), a1: glb('anim_1'), a2: glb('anim_2'), hair: Object.fromEntries(['simpleparted', 'buzzed', 'long', 'buns', 'beard', 'buzzedfemale'].map((k) => [k, glb(`hair_${k}`)])) } };
+  return [lire('src/tiers/GLTFLoader.r128.js'), lire('src/tiers/SkeletonUtils.r128.js'), `window.__PS_HUMAN_DATA__=${JSON.stringify(donnees)};`, lire('src/personnages/apparence.js'), lire('src/personnages/humains.js')].map(script).join('\n');
 }
 
 // app.js définit l'état et le routeur ; parcours et panneaux s'y greffent avant le premier affichage.

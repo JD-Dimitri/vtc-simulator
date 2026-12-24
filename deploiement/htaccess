@@ -16,7 +16,7 @@ AddDefaultCharset utf-8
 Header set Cache-Control "no-cache"
 Header set X-Content-Type-Options "nosniff"
 Header set Referrer-Policy "no-referrer"
-Header set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob: https://server.arcgisonline.com https://s3.amazonaws.com; font-src data:; media-src data: blob:; connect-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+Header set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://server.arcgisonline.com https://s3.amazonaws.com; font-src data:; media-src data: blob:; connect-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 # Partage entre élèves : le site n'apparaît pas dans les moteurs de recherche. Retirer la ligne pour l'ouvrir au public.
 Header set X-Robots-Tag "noindex, nofollow"
 </IfModule>

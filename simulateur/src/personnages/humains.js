@@ -18,7 +18,6 @@ function gpuOK(){ try { if (window.__PS_FORCE_GPU_FAIL__) return gpuFail('essai 
 function gpuFail(why){ H.st = -1; H.gpuFail = why; console.warn('R3DI personnages 3D désactivés :', why); try { flash('Personnages 3D non pris en charge par cet appareil : silhouettes simplifiées affichées', 'am'); } catch (e) {} H.cb.splice(0); return false; }
 function load(){ if (H.st) return; H.st = 1; try {
     var DD = null; try { DD = window.__PS_HUMAN_DATA__ || (window.parent && window.parent.__PS_HUMAN_DATA__); } catch (e) {} if (!DD) { H.st = -1; return; }
-    if (!THREE.GLTFLoader) (0, eval)(DD.gltf); if (!THREE.SkeletonUtils) (0, eval)(DD.sku);
     var L = new THREE.GLTFLoader(), G = DD.glb, HK = Object.keys(G.hair || {}), left = 4 + HK.length, done = function(){ if (--left) return; H.st = 2; if (!gpuOK()) return; H.cb.splice(0).forEach(function(f){ try { f(); } catch (e) {} }); }, fail = function(e){ H.st = -1; console.warn('R3DI', e); };
     H.hair = {};
     L.parse(b64(G.m), '', function(g){ try { H.tpl.m = g.scene; } catch (e) { console.warn('R3DI prep', e); } done(); }, fail);
