@@ -152,7 +152,7 @@ function construire(st){
 
   // Sièges
   const siege=(x,z)=>{ z=z||0; add(arrondi(.50,.14,.52,.06,.04),m.cuirB,x,.50,.12+z,.08,0,0); add(arrondi(.50,.62,.14,.10,.05),m.cuirB,x,.86,.46+z,.22,0,0); add(arrondi(.27,.17,.09,.06,.03),m.cuirB,x,1.255,.55+z,.15,0,0); [-.06,.06].forEach(k=>add(new T3.CylinderGeometry(.006,.006,.10,10),m.alu,x+k,1.165,.535+z,.15,0,0));
-    const co=new T3.CatmullRomCurve3(serie(0,1,8).map(t=>new T3.Vector3(x-.19+t*.38,1.10,.5+z))); couture(co,30,m.fil,G); }; siege(.40); st.siegeC=G.children.length; siege(-.37); st.siegeC=G.children.slice(st.siegeC);
+    const co=new T3.CatmullRomCurve3(serie(0,1,8).map(t=>new T3.Vector3(x-.19+t*.38,1.10,.5+z))); couture(co,30,m.fil,G); }; { const n0=G.children.length; siege(.40); st.siegeC=G.children.length; siege(-.37); st.siegeP=G.children.slice(n0,st.siegeC); st.siegeC=G.children.slice(st.siegeC); }
   // banquette arrière, trois appuie-têtes, ceintures, plage et lunette arrière
   add(arrondi(1.44,.14,.54,.06,.04),m.cuirB,0,.49,1.06,.08,0,0); add(arrondi(1.40,.60,.13,.09,.045),m.cuirB,0,.84,1.38,.24,0,0); [-.24,.24].forEach(x=>couture(new T3.CatmullRomCurve3([[x,.60,1.245],[x,.85,1.306],[x,1.08,1.362]].map(p=>new T3.Vector3(...p))),46,m.fil,G));
   [-.40,0,.40].forEach(x=>{ add(arrondi(x?.25:.22,x?.16:.12,.08,.05,.03),m.cuirB,x,x?1.215:1.18,1.475,.16,0,0); });
@@ -320,13 +320,13 @@ H.controles=function(st){
     else if(a==='rapport') A.setGear(st,{P:'D',D:'B',B:'R',R:'P'}[c.gear]); else if(a==='vue'){ st.vue.mode=st.vue.mode==='3d'?'2d':'3d'; H.taille(st); } };
   const kx=B('klaxon'); kx.onpointerdown=()=>{ A.resumeAudio(st); A.horn(st,true); }; kx.onpointerup=kx.onpointerleave=()=>A.horn(st,false);
   // places et direction du regard
-  const pl=E('div','p-places vis',`<b>Je m’assieds à la place</b><div class="pls">${SIEGES.map((s,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===0}">${s.n}</button>`).join('')}<button type="button" data-s="5" aria-pressed="false">Dehors</button></div><b>Je regarde</b><div class="pls rg"><button type="button" data-r="g">À gauche</button><button type="button" data-r="av">Devant</button><button type="button" data-r="d">À droite</button><button type="button" data-r="h">En haut</button><button type="button" data-r="ar">Derrière</button><button type="button" data-r="b">En bas</button></div>`); pl.hidden=true;
+  const pl=E('div','p-places vis',`<b>Je m’assieds à la place</b><div class="pls">${SIEGES.map((s,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===0}">${s.n}</button>`).join('')}<button type="button" data-s="5" aria-pressed="false">Dehors</button></div>${Object.keys(VIE.equipage(st)).length>1?'<button type="button" class="voirp" data-r="ar" data-c="1">Voir mes passagers</button>':''}<b>Je regarde</b><div class="pls rg"><button type="button" data-r="g">À gauche</button><button type="button" data-r="av">Devant</button><button type="button" data-r="d">À droite</button><button type="button" data-r="h">En haut</button><button type="button" data-r="ar">Derrière</button><button type="button" data-r="b">En bas</button></div>`); pl.hidden=true;
   H.asseoir=(st,i)=>{ st.dehors=i===5; if(i===5){ st.vue.y=0; st.vue.p=0; st.vue.but=null; pl.querySelectorAll('[data-s]').forEach((b,k)=>b.setAttribute('aria-pressed',k===5)); A.toast(st,'Vue de l’extérieur : glissez pour tourner autour, touchez une poignée pour ouvrir','info'); return; } st.siege=i; st.vue.y=0; st.vue.p=0; st.vue.but=null; pl.querySelectorAll('[data-s]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i)); st.cvI&&A.toast(st,i?'Place : '+SIEGES[i].n+'. La voiture garde ses commandes.':'Place du conducteur','info'); };
   const eq=EQUIP.panneau(st,E); st.montreEq=o=>{ eq.hidden=!o; if(o) pl.hidden=true; B('siege').setAttribute('aria-expanded',!pl.hidden); B('equip').setAttribute('aria-expanded',o); eq.style.bottom=(r.getBoundingClientRect().bottom-bar.getBoundingClientRect().top+8)+'px'; eq.style.maxHeight=Math.max(180,bar.getBoundingClientRect().top-r.getBoundingClientRect().top-(st.portrait?120:140))+'px'; EQUIP.maj(st); };
   X(pl,()=>B('siege').click()); X(eq,()=>st.montreEq(false));
   const bulle=E('div','p-bulle'); bulle.hidden=true;
-  H.regarder=(st,d)=>{ const v=st.vue; v.t=performance.now()+6000; v.but={g:[1.35,0],d:[-1.35,0],av:[0,0],h:[v.y,.75],b:[v.y,-.7],ar:[v.y<0?-Math.PI+.12:Math.PI-.12,-.02]}[d]; };
-  pl.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.s) H.asseoir(st,+b.dataset.s); else H.regarder(st,b.dataset.r); };
+  H.regarder=(st,d)=>{ const v=st.vue; v.t=performance.now()+6000; v.but={g:[1.35,0],d:[-1.35,0],av:[0,0],h:[v.y,.75],b:[v.y,-.7],ar:st.siege?[v.y<0?-Math.PI+.12:Math.PI-.12,-.02]:[-Math.PI+.07,-.13]}[d]; };
+  pl.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.s) H.asseoir(st,+b.dataset.s); else { if(b.dataset.c) H.asseoir(st,0); H.regarder(st,b.dataset.r); } };
   H.touche=(st,k)=>{ const m={u:'g',o:'d',i:'h',k:'b',x:'ar',c:'av'}; if(k==='f') EQUIP.actions.essuie(st); else if(k==='g') EQUIP.actions.contact(st); else if(k==='p') EQUIP.actions.frein(st); else if(k==='n') EQUIP.actions.route(st); else if(k==='v') H.asseoir(st,st.dehors?0:st.siege+1); else if(m[k]) H.regarder(st,m[k]); };
   // regard : glisser sur l'image
   let g0=null; zone.onpointerleave=()=>{ bulle.hidden=true; };
@@ -365,18 +365,23 @@ H.rendu=function(st,dt,wpos){
   else if(!st.siege&&!st.dehors&&!st.regard()&&performance.now()-(V.t||0)>1600&&Math.abs(c.v)>1){ V.y*=1-Math.min(1,dt*3); V.p*=1-Math.min(1,dt*3); }
   const p=st.api.pose(T,c.s),phi=p.th+c.psi,fx=Math.sin(phi),fz=Math.cos(phi),rx=-Math.cos(phi),rz=Math.sin(phi),b=wpos(T,c.s,c.d,0),bob=Math.sin(st.t*14)*c.bump*.02,pente=Math.atan(p.sl);
   const mettre=(cam,x,y,z,ry,rxx)=>{ cam.position.set(b[0]+rx*x-fx*z,b[1]+y+bob,b[2]+rz*x-fz*z); cam.rotation.order='YXZ'; cam.rotation.set(rxx,phi+Math.PI+ry,0); };
-  const S0=SIEGES[st.siege],ra=EQUIP.etat(st).siege,O=st.siege?S0:{x:S0.x,y:S0.y+ra.h,z:S0.z+ra.l}, k1=st.siege?.45:1, cy=Math.cos(V.y), penche=st.siege?0:clamp((Math.abs(V.y)-1.2)/1.4,0,1)*.13*(V.y>0?-.4:1); // tête légèrement penchée vers le centre pour regarder derrière
-  const incl=(st.incl*k1)*Math.max(0,cy); let vx=O.x+penche,vy=O.y,vz=O.z,vry=V.y,vrx=incl+V.p;
+  const S0=SIEGES[st.siege],ra=EQUIP.etat(st).siege,O=st.siege?S0:{x:S0.x,y:S0.y+ra.h,z:S0.z+ra.l}, k1=st.siege?.45:1, cy=Math.cos(V.y), arr=st.siege||st.dehors?0:clamp((Math.abs(V.y)-1.7)/.9,0,1),dos=arr*arr*(3-2*arr),penche=dos*.29; // le conducteur se tourne en se penchant entre les sièges : il voit ses passagers, pas son propre dossier
+  const incl=(st.incl*k1)*Math.max(0,cy); let vx=O.x+penche,vy=O.y+dos*.05,vz=O.z-dos*.36,vry=V.y,vrx=incl+V.p;
   if(st.dehors){ const r=st.portrait?8.6:6.2,el=clamp(.28-V.p,.05,1.2),a=V.y+2.55; vx=Math.sin(a)*Math.cos(el)*r; vz=-.1-Math.cos(a)*Math.cos(el)*r; vy=.75+Math.sin(el)*r; const dx=-vx,dz=-.1-vz; vry=Math.atan2(-dx,-dz); vrx=Math.atan2(.75-vy,Math.hypot(dx,dz)); }
   if(st._deh!==!!st.dehors){ st._deh=!!st.dehors; st.ext.visible=st._deh; st.cam2.far=st._deh?30:8; st.cam2.updateProjectionMatrix(); }
   mettre(st.cam,vx,vy,vz,vry,(st.dehors?0:pente*cy)+vrx);
-  if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES); }
+  if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES,st.paused?.016:dt); }
+  if(st.siegeC[0].visible!==arr<.35) st.siegeC.forEach(m=>{ m.visible=arr<.35; });
   st.solLoin.position.set(b[0],b[1]-9,b[2]);
   if(st.headlight){ st.headlight.visible=c.lights; st.headlight.position.set(b[0]+fx*2,b[1]+.8,b[2]+fz*2); st.headlight.target.position.set(b[0]+fx*40,b[1]-1,b[2]+fz*40); }
   R.setScissorTest(false);
   const d3=V.mode==='3d';
   if(d3){ // un rétroviseur par image
-    const i=st._n%3,m=st.rt[i]; const pos=[[0,1.32,-.5,0,-.03],[-1.0,1.0,-.7,-.16,-.05],[1.0,1.0,-.7,.16,-.05]][i],rg=EQUIP.etat(st).miroir[i]; mettre(m.c,pos[0],pos[1],pos[2],Math.PI+pos[3]+rg[0],pos[4]-pente+rg[1]); R.setRenderTarget(m.r); R.clear(); R.render(st.scene,m.c); R.setRenderTarget(null);
+    const i=st._n%3,m=st.rt[i]; const pos=[[0,1.32,-.5,0,-.03],[-1.0,1.0,-.7,-.16,-.05],[1.0,1.0,-.7,.16,-.05]][i],rg=EQUIP.etat(st).miroir[i]; mettre(m.c,pos[0],pos[1],pos[2],Math.PI+pos[3]+rg[0],pos[4]-pente+rg[1]); R.setRenderTarget(m.r); R.clear(); R.render(st.scene,m.c);
+    if(i===0&&Object.keys(st.occ||{}).length>1){ // le rétroviseur intérieur montre aussi les passagers
+      const k=st.camR||(st.camR=new T3.PerspectiveCamera(17,m.c.aspect,.3,6)),L=[st.miroirI,st.miroirG,st.miroirD].concat(st.siege?[]:[st.occ[0].g],st.siegeC,st.occ[1]?[]:st.siegeP).filter(x=>x&&x.visible); k.position.set(pos[0],pos[1],pos[2]); k.rotation.order='YXZ'; k.rotation.set(pos[4]+rg[1]-.07,Math.PI+rg[0],0); L.forEach(x=>{ x.visible=false; }); R.clearDepth(); R.render(st.sc2,k); L.forEach(x=>{ x.visible=true; });
+      const cv=st.retroCv; if(cv&&cv.isConnected&&cv.offsetParent){ const w=m.r.width,h=m.r.height; if(cv.width!==w){ cv.width=w; cv.height=h; st.retroPx=new Uint8Array(w*h*4); } R.readRenderTargetPixels(m.r,0,0,w,h,st.retroPx); const g=cv.getContext('2d'),I=g.createImageData(w,h); for(let y=0;y<h;y++) I.data.set(st.retroPx.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4); g.putImageData(I,0,0); } }
+    R.setRenderTarget(null);
   }
   if(st._n%3===0){ instruments(st); gps(st); EQUIP.ecrans(st); if(d3){ st.tex1.needsUpdate=true; st.tex2.needsUpdate=true; } } st._n++;
   R.setViewport(0,0,st.W,st.H); R.clear(); R.render(st.scene,st.cam);

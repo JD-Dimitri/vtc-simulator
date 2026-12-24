@@ -51,7 +51,7 @@ V.passants=function(st,dt,A){
 };
 V.poser=function(st,dt){ (st.passants||[]).forEach(q=>V.gestes(q,dt,st)); };
 V.oter=function(st,g){ const h=g.userData.h; st.scene.remove(g); if(h) P().drop(h); };
-V.fin=function(st){ (st.passants||[]).forEach(q=>V.oter(st,q.g)); st.passants=[]; Object.values(st.occ||{}).forEach(o=>P()&&P().drop(o.h)); (st.pedPool||[]).forEach(g=>g.userData.h&&P().drop(g.userData.h)); };
+V.fin=function(st){ (st.passants||[]).forEach(q=>V.oter(st,q.g)); st.passants=[]; Object.values(st.occ||{}).forEach(o=>o.h&&P()&&P().drop(o.h)); (st.pedPool||[]).forEach(g=>g.userData.h&&P().drop(g.userData.h)); };
 /* ---------- Occupants de la voiture ---------- */
 const _a=new T3.Vector3(),_b=new T3.Vector3(),_c=new T3.Vector3(),_q=new T3.Quaternion(),_p=new T3.Quaternion(),_e=new T3.Quaternion();
 function viser(os,bout,cible){ os.getWorldPosition(_a); bout.getWorldPosition(_b); _q.setFromUnitVectors(_b.sub(_a).normalize(),_c.copy(cible).sub(_a).normalize()); os.parent.getWorldQuaternion(_p); os.getWorldQuaternion(_e); os.quaternion.copy(_p.invert().multiply(_q.multiply(_e))); os.updateMatrixWorld(true); }
@@ -60,11 +60,19 @@ function bras(h,cote,cible){ // coude calculé pour que la main tienne le volant
   const S=u.getWorldPosition(new T3.Vector3()),C=l.getWorldPosition(new T3.Vector3()),M=m.getWorldPosition(new T3.Vector3()),a=S.distanceTo(C),b=C.distanceTo(M),D=cible.clone().sub(S),d=Math.min(D.length(),(a+b)*.995); D.normalize();
   const x=(a*a-b*b+d*d)/(2*d),y=Math.sqrt(Math.max(0,a*a-x*x)),pole=new T3.Vector3(cote==='l'?-.55:.55,-1,.15); pole.addScaledVector(D,-pole.dot(D)).normalize();
   viser(u,l,S.clone().addScaledVector(D,x).addScaledVector(pole,y)); viser(l,m,S.clone().addScaledVector(D,d)); }
-V.occupants=function(st,SIEGES){
-  if(!V.pret||!st.sc2) return; const O=st.occ||(st.occ={});
-  const veut={0:{sexe:'m',graine:.31,haut:0x1d2430,bas:0x15181d}}; if(st.opts.clientName&&st.opts.clientName!=='Sans client') veut[4]={sexe:/^(Mme|Mrs|Ms)/.test(st.opts.clientName)?'f':'m',graine:.12+(st.opts.clientName.length*.137)%.8};
-  for(const i in veut) if(!O[i]){ const h=V.creer(veut[i]); if(!h) return; h.play('Sitting_Idle_Loop',0); h.mixer.update(0); const g=new T3.Group(); g.add(h.obj); st.sc2.add(g); h.obj.updateMatrixWorld(true); let b=null,t=null; h.obj.traverse(x=>{ if(x.isBone&&x.name==='pelvis') b=x; if(x.isBone&&/^head$/i.test(x.name)) t=x; }); const p=b.getWorldPosition(new T3.Vector3()), S=SIEGES[i]; g.rotation.y=Math.PI; g.position.set(S.x+p.x,S.assise+.075-p.y,S.dos-.10+p.z); O[i]={g,h}; }
-  for(const i in O){ const o=O[i], moi=+i===st.siege; o.g.visible=!moi||!!st.dehors; if(i==='0'){ const r=st.eq.siege; if(o.z0==null){ o.z0=o.g.position.z; o.y0=o.g.position.y; } o.g.position.z=o.z0+r.l; o.g.position.y=o.y0+r.h; } if(o.g.visible&&i==='0'&&st.volant){ o.g.updateMatrixWorld(true); const vo=st.volant; vo.updateMatrixWorld(true); [['l',2.75],['r',.39]].forEach(k=>{ const p=new T3.Vector3(Math.cos(k[1])*.184,Math.sin(k[1])*.184,.055); bras(o.h,k[0],vo.localToWorld(p)); }); } }
+/* Qui est à bord : le conducteur, puis les passagers annoncés, de l'arrière droit vers l'avant. */
+const ORDRE=[4,2,3,1];
+V.equipage=function(st){ if(st.aBord) return st.aBord; const o=st.opts,c=o.clientName&&o.clientName!=='Sans client'?o.clientName:null,n=Math.max(0,Math.min(4,o.passagers!=null?o.passagers:c?1:0)),L={0:{sexe:'m',graine:.31,haut:0x1d2430,bas:0x15181d}},b=c?.12+(c.length*.137)%.8:.27; for(let i=0;i<n;i++) L[ORDRE[i]]=i===0&&c?{sexe:/^(Mme|Mrs|Ms)/.test(c)?'f':'m',graine:b}:{sexe:(i+(c&&/^(Mme|Mrs|Ms)/.test(c)?1:0))%2?'m':'f',graine:(b+i*.213)%1}; return st.aBord=L; };
+/* Silhouette simple : visible tout de suite, et gardée si le téléphone ne peut pas afficher les modèles réalistes. */
+function simple(d,S){ const g=new T3.Group(),t=[0x3d5f8f,0xb3362e,0x2f6f4f,0xb98b52,0x5b4a7a][(d.graine*50|0)%5],M=c=>new T3.MeshLambertMaterial({color:c}),p=M([0xc99a78,0x8a5a3c,0xe0b898][(d.graine*30|0)%3]),h=M(d.haut||t),b=M(d.bas||0x2a3442),k=M(0x2b211b),A=(ge,m,x,y,z,rx,sx,sy,sz)=>{ const o=new T3.Mesh(ge,m); o.position.set(x,y,z); o.rotation.x=rx||0; if(sx) o.scale.set(sx,sy,sz); g.add(o); },sp=new T3.SphereGeometry(1,20,14),cy=new T3.CylinderGeometry(1,1,1,14);
+  A(sp,h,0,.30,.02,0,.165,.31,.115); A(sp,p,0,.70,0,0,.088,.118,.10); A(sp,k,0,.745,.022,0,.096,.10,.105); A(cy,p,0,.585,.01,0,.045,.10,.045); [-1,1].forEach(q=>{ A(cy,h,q*.185,.33,-.03,.35,.045,.30,.045); A(cy,p,q*.165,.17,-.20,1.35,.034,.26,.034); A(cy,b,q*.10,.02,-.24,1.5,.072,.46,.072); A(cy,b,q*.10,-.22,-.47,.08,.052,.42,.052); A(sp,k,q*.10,-.44,-.52,0,.05,.045,.12); }); g.position.set(S.x,S.assise+.10,S.dos-.13); return g; }
+V.occupants=function(st,SIEGES,dt){
+  if(!st.sc2) return; const O=st.occ||(st.occ={}),veut=V.equipage(st);
+  for(const i in veut){ const a=O[i]; if(a&&a.h) continue; const h=V.pret?V.creer(veut[i]):null; if(!h){ if(!a){ const g=simple(veut[i],SIEGES[i]); st.sc2.add(g); O[i]={g}; } continue; }
+    if(a) st.sc2.remove(a.g); h.play('Sitting_Idle_Loop',0); h.mixer.update(0); const g=new T3.Group(); g.add(h.obj); st.sc2.add(g); h.obj.updateMatrixWorld(true); let b=null; h.obj.traverse(x=>{ if(x.isBone&&x.name==='pelvis') b=x; }); const p=b.getWorldPosition(new T3.Vector3()), S=SIEGES[i]; g.rotation.y=Math.PI; let t=null; h.obj.traverse(x=>{ if(x.isBone&&/^head$/i.test(x.name)) t=x; }); const ht=t?t.getWorldPosition(new T3.Vector3()).y-p.y+S.assise+.075+.235:0,k=ht>1.385?Math.max(.86,(1.385-S.assise-.075)/(ht-S.assise-.075)):1; g.scale.setScalar(k); g.position.set(S.x+p.x*k,S.assise+.075-p.y*k,S.dos-.10+p.z*k); O[i]={g,h}; } // une personne grande tient sous le pavillon
+  // les passagers vivent : l'un parle, les autres écoutent ou regardent dehors
+  const P=Object.keys(O).filter(i=>i!=='0'&&O[i].h),cl=st.dialog||(st.opts.scenario&&st.opts.scenario.dit); if((st._to=(st._to||0)-(dt||.016))<=0||cl!==st._cl){ st._cl=cl; st._to=4+Math.random()*5; const qui=cl?'4':P.length>1?P[(Math.random()*P.length)|0]:null; P.forEach(i=>{ const n=i===qui?'Sitting_Talking_Loop':qui&&Math.random()<.5?'Sitting_Nodding_Loop':'Sitting_Idle_Loop'; if(O[i].nom!==n){ O[i].h.play(n,.5); O[i].nom=n; } }); }
+  for(const i in O){ const o=O[i], moi=+i===st.siege; o.g.visible=!moi||!!st.dehors; if(i==='0'){ const r=st.eq.siege; if(o.z0==null){ o.z0=o.g.position.z; o.y0=o.g.position.y; } o.g.position.z=o.z0+r.l; o.g.position.y=o.y0+r.h; } if(o.h&&o.g.visible&&i==='0'&&st.volant){ o.g.updateMatrixWorld(true); const vo=st.volant; vo.updateMatrixWorld(true); [['l',2.75],['r',.39]].forEach(k=>{ const p=new T3.Vector3(Math.cos(k[1])*.184,Math.sin(k[1])*.184,.055); bras(o.h,k[0],vo.localToWorld(p)); }); } }
 };
 window.VIE=V;
 })();
