@@ -2,6 +2,21 @@
 
 Mise à jour : 23/12/2026. États : **fait** (implémenté et testé), **approché**, **à faire**, **décision**.
 
+
+## Règle permanente : 100 % du projet respecte les lois physiques
+
+Demandée par l'auteur le 24/12/2026. Elle vaut pour tout ce qui bouge ou se touche.
+
+- Deux corps solides n'occupent jamais le même volume : personnes, sièges, voitures, décor.
+- Une vitesse ne change que sous l'effet d'une force ; un choc conserve la quantité de mouvement et ne crée jamais d'énergie.
+- Ce qui n'est pas porté tombe à 9,81 m/s².
+- Le résultat ne dépend pas du nombre d'images par seconde.
+- Chaque règle mesurable a son contrôle dans `simulateur/tests/navigateur.mjs`.
+
+Écarts connus, à corriger : les autres voitures suivent leur voie sans dérapage ; le relief ne fait pas décoller ni basculer la voiture ; une porte ouverte ne heurte rien ; un piéton renversé reste rigide ; les vêtements, les cheveux et les bagages ne pèsent rien ; les voitures du décor ne se heurtent pas entre elles.
+
+Situations réelles à ajouter : panne et dépannage, crevaison, animal sur la route, véhicule de secours prioritaire, travaux, manifestation, malaise d'un autre usager, contrôle routier, objet oublié, fourrière.
+
 ## Lot 1 : places et personnages
 
 | Élément | État | Précision |

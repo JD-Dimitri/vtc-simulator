@@ -221,3 +221,4 @@ html[dir=rtl] .drap{right:auto;left:10px}@media(max-width:1240px){html[dir=rtl] 
 @media (min-width:761px){#drive.vue2d .p-compteur{width:158px;top:12px;right:12px}#drive.vue2d .p-compteur .croix{right:-5px;top:-7px}}
 @media (max-height:480px) and (orientation:landscape){#drive .p-compteur{width:136px}#drive.vue2d .p-compteur{width:120px;top:8px;right:12px}}
 @media (max-width:760px) and (max-height:480px) and (orientation:landscape){#drive.vue2d .p-compteur{display:none}}
+#drive .p-choc h3{margin:0 0 6px;font-size:19px}#drive .p-choc .chl{list-style:none;margin:0;padding:0}#drive .p-choc .chl li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #2c3036;font-size:15px}#drive .p-choc .chl b{text-align:right}#drive .p-choc .psc.bon{border-color:#3ddc84}#drive .p-choc .psc.faux{border-color:#ff6a5a}#drive .p-choc p{font-size:15px;margin:8px 0 0}
