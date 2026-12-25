@@ -356,7 +356,7 @@ H.controles=function(st){
 };
 H.taille=function(st){
   const d=st.vue&&st.vue.mode==='2d'; st.root.classList.toggle('vue2d',!!d); const b=st.root.querySelector('[data-a=vue]'); if(b) b.textContent=d?'Vue 3D':'Vue 2D';
-  const p=st.portrait; st.cam.fov=p?(d?62:71):(d?48:54); st.cam.aspect=st.W/st.H; st.cam.far=690; st.cam.updateProjectionMatrix(); const bas=!p&&st.H<480; st.incl=d?(p?-.30:bas?-.12:-.20):(p?-.25:bas?-.245:-.165);
+  const p=st.portrait; st.cam.fov=st.temoin?(p?94:66):p?(d?62:71):(d?48:54); st.cam.aspect=st.W/st.H; st.cam.far=690; st.cam.updateProjectionMatrix(); const bas=!p&&st.H<480; st.incl=d?(p?-.30:bas?-.12:-.20):(p?-.25:bas?-.245:-.165);
   if(!st.cam2) st.cam2=new T3.PerspectiveCamera(); st.cam2.fov=st.cam.fov; st.cam2.aspect=st.cam.aspect; st.cam2.near=.05; st.cam2.far=8; st.cam2.updateProjectionMatrix();
 };
 function ciel(st){ // le ciel vient de nature.js ; ici, seulement le sol lointain, de la couleur du pays
@@ -372,7 +372,8 @@ H.rendu=function(st,dt,wpos){
   const S0=SIEGES[st.siege],ra=EQUIP.etat(st).siege,O=st.siege?S0:{x:S0.x,y:S0.y+ra.h,z:S0.z+ra.l}, k1=st.siege?.45:1, cy=Math.cos(V.y), arr=st.siege||st.dehors?0:clamp((Math.abs(V.y)-1.7)/.9,0,1),dos=arr*arr*(3-2*arr),penche=dos*(V.y<0?.25:-.06); // le conducteur se retourne : la tête avance et se décale vers le milieu, les dossiers restent là et cachent ce qu'ils cachent en vrai
   const incl=(st.incl*k1)*Math.max(0,cy); let vx=O.x+penche,vy=O.y+dos*.05,vz=O.z-dos*.36,vry=V.y,vrx=incl+V.p;
   if(st.dehors){ const r=st.portrait?8.6:6.2,el=clamp(.28-V.p,.05,1.2),a=V.y+2.55; vx=Math.sin(a)*Math.cos(el)*r; vz=-.1-Math.cos(a)*Math.cos(el)*r; vy=.75+Math.sin(el)*r; const dx=-vx,dz=-.1-vz; vry=Math.atan2(-dx,-dz); vrx=Math.atan2(.75-vy,Math.hypot(dx,dz)); }
-  { const k=CHOCS.elan(st),e=st.elan; if(k&&!st.dehors){ vx+=e.d*k*.16; vz-=e.f*k*.22; vy-=Math.abs(e.f)*k*.05; vrx-=e.f*k*.35; } } // la tête part vers l'avant, la ceinture la retient
+  { const q=st.temoin!=='ar'; if(st._sv!==q){ st._sv=q; st.siegeC.concat(st.siegeP).forEach(m=>{ m.visible=q; }); } } // vue d'observation du ralenti : sans les sièges avant, on voit toute la banquette
+  let vrz=0; if(st.temoin&&!st.dehors){ const ar=st.temoin==='ar',L=Object.keys(st.occ||{}).filter(i=>ar?+i>1:+i<2),mx=L.reduce((a,i)=>a+SIEGES[i].x,0)/Math.max(1,L.length); vx=ar?-mx*.25:0; vy=ar?1.24:1.16; vz=ar?-.30:-.72; vrx=ar?-.16:-.10; vry=Math.PI+Math.atan2(mx-vx,ar?1.5:1.0); } else if(!st.dehors){ const q=CORPS.tete(st,st.siege); vx+=q[0]; vy+=q[1]; vz+=q[2]; vrx+=q[3]*Math.max(0,Math.cos(vry)); vrz=q[4]; } // la tête suit son inertie, la ceinture retient le buste
   if(st._deh!==!!st.dehors){ st._deh=!!st.dehors; st.ext.visible=st._deh; st.cam2.far=st._deh?30:8; st.cam2.updateProjectionMatrix(); }
   mettre(st.cam,vx,vy,vz,vry,(st.dehors?0:pente*cy)+vrx);
   if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES,st.paused?.016:dt); }
@@ -390,7 +391,7 @@ H.rendu=function(st,dt,wpos){
   if(st._n%3===0){ instruments(st); gps(st); EQUIP.ecrans(st); if(d3){ st.tex1.needsUpdate=true; st.tex2.needsUpdate=true; } } st._n++;
   R.setViewport(0,0,st.W,st.H); R.clear(); R.render(st.scene,st.cam);
   if(d3){
-    st.cam2.position.set(vx,vy+(st.dehors?0:bob*.3),vz); st.cam2.rotation.order='YXZ'; st.cam2.rotation.set(vrx,vry,0); st.feu3.material.color.setHex(c.brake>.05?0xff3a28:0x4a0d0a);
+    st.cam2.position.set(vx,vy+(st.dehors?0:bob*.3),vz); st.cam2.rotation.order='YXZ'; st.cam2.rotation.set(vrx,vry,vrz); st.feu3.material.color.setHex(c.brake>.05?0xff3a28:0x4a0d0a);
     st.volant.rotation.z=-c.steer*2.5; if(st.commodo) st.commodo.rotation.y=0, st.commodo.rotation.x=0, st.commodo.rotation.z=Math.PI+(c.blinkState==='L'?.12:c.blinkState==='R'?-.12:0);
     st.hz.visible=c.blinkState!=='W'||Math.floor(st.t*2.6)%2===0;
     EQUIP.rendu(st,dt);

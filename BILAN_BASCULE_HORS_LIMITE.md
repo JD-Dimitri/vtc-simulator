@@ -2,7 +2,7 @@
 
 Document de passation : il doit suffire pour reprendre le projet sans les conversations précédentes.
 
-Mise à jour : 24/12/2026 (Europe/Paris)
+Mise à jour : 25/12/2026 (Europe/Paris)
 
 | Élément | Valeur |
 |---|---|
@@ -23,7 +23,9 @@ Mise à jour : 24/12/2026 (Europe/Paris)
 - Comptes : connexion par mot de passe et code (e-mail ou SMS), réinitialisation, administration limitée au prénom et à l'e-mail.
 - Cinq voitures au choix et mode fantaisiste sur circuit fermé.
 - Un à quatre passagers visibles à leur place et dans le rétroviseur intérieur ; ils montent côté trottoir, bouclent leur ceinture et descendent à l'arrivée (`simulateur/src/montee.js`).
+- Conséquences des chocs : écrasement selon la vitesse, poteaux qui cèdent, carambolage, occupants projetés et retenus, personne heurtée articulée, ralenti à quatre vues (`degats.js`, `corps.js`, `ralenti.js`).
 - Collisions physiques (`chocs.js`), police pour arrêt interdit ou accident (`police.js`), ville et région réelles depuis la planète (7 342 villes, Natural Earth).
+- Infractions : catalogue sourcé et surveillance dans toutes les conduites (`infractions.js`), interception et refus d'obtempérer (`police.js`).
 - Passagers difficiles : premier scénario, au volant ou en texte, trois réactions, bilan.
 - Carte professionnelle : cas réel ou cas fictif, puis lancement du parcours.
 - Environnements : arbres, herbe, vent, ciel, mer, sept paysages ; planète zoomable en relief (`docs/BLOCS.md`).
@@ -89,5 +91,5 @@ Mettre en ligne sur o2switch (`bash deploiement/preparer.sh`, puis `deploiement/
 
 ## Progression
 
-- JP (monde 3D) : montée, ceintures, collisions, police, villes et régions ajoutées ; environ 48 %.
-- JPGLOB : environ 53 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).
+- JP (monde 3D) : montée, ceintures, collisions, police, villes et régions, chocs détaillés et infractions ajoutés ; environ 52 %.
+- JPGLOB : environ 55 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).

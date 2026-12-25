@@ -1,0 +1,22 @@
+/* RALENTI : le choc dure moins d'un dixième de seconde. Le temps est donc ralenti sur le moment, puis on peut le revoir de trois endroits.
+   Seul le temps change : positions, tôles et corps sont ceux que la simulation a calculés. */
+(function(){
+'use strict';
+const T3=THREE,R={};
+R.tempo=st=>{ const r=st.ral,b=st.root.querySelector('.p-ral'); if(!r||r.reste<=0){ if(b) b.remove(); return 1; } if(!b){ const d=document.createElement('p'); d.className='p-ral'; d.setAttribute('role','status'); d.textContent='Ralenti'; st.root.appendChild(d); } return r.k; };
+R.ralentir=(st,reste,k)=>{ if(!st.ral||st.ral.reste<reste) st.ral={reste,k}; };
+const vec=P=>{ const a=new Float32Array(P.length*3); P.forEach((p,i)=>p.toArray(a,i*3)); return a; };
+const photo=st=>({t:st.t,c:[st.car.s,st.car.d,st.car.psi],ai:st.ai.filter(o=>Math.abs(o.s-st.car.s)<45).map(o=>[o.mesh,o.mesh.position.x,o.mesh.position.y,o.mesh.position.z,o.mesh.rotation.y]),k:JSON.stringify(st.corps||{}),p:st.peds.filter(p=>p.poupee).map(p=>[p,vec(p.poupee.P)]),g:(st.tiges||[]).map(p=>[p,p.a]),b:st.airbag?st.airbag.t:-1});
+R.noter=(st,dt)=>{ const H=st.hist||(st.hist=[]),A=st.accident; if(A&&st.t-A.t>4) return; H.push(photo(st)); if(!A) while(H.length&&st.t-H[0].t>1) H.shift(); };
+const entre=(a,b,u)=>a+(b-a)*u;
+function placer(st,t){ const H=st.hist; let i=1; while(i<H.length-1&&H[i].t<t) i++; const a=H[i-1],b=H[i],u=Math.max(0,Math.min(1,(t-a.t)/Math.max(1e-6,b.t-a.t))),c=st.car; c.s=entre(a.c[0],b.c[0],u); c.d=entre(a.c[1],b.c[1],u); c.psi=entre(a.c[2],b.c[2],u); b.ai.forEach(x=>{ const y=a.ai.find(z=>z[0]===x[0])||x; x[0].position.set(entre(y[1],x[1],u),entre(y[2],x[2],u),entre(y[3],x[3],u)); x[0].rotation.y=entre(y[4],x[4],u); });
+  st.corps=JSON.parse(u<.5?a.k:b.k); const prem=new Map(); H.forEach(h=>h.p.forEach(x=>{ if(!prem.has(x[0])) prem.set(x[0],x[1]); })); prem.forEach((P0,p)=>{ const y=b.p.find(z=>z[0]===p),x=a.p.find(z=>z[0]===p)||y,A0=x?x[1]:P0,B0=y?y[1]:P0; p.poupee.P.forEach((v,k)=>v.set(entre(A0[k*3],B0[k*3],u),entre(A0[k*3+1],B0[k*3+1],u),entre(A0[k*3+2],B0[k*3+2],u))); });
+  (st.tiges||[]).forEach(p=>{ const y=b.g.find(z=>z[0]===p); p.g.quaternion.setFromAxisAngle(p.ax,y?y[1]:0); }); DEGATS.instant(st,t); if(st.airbag) st.airbag.t=b.b; const A=st.accident; if(st.eclats&&st.eclats.im) st.eclats.im.visible=t>=A.t+.3; if(st.feleM) st.feleM.visible=t>=A.t+.02; (st.marques||[]).forEach(m=>{ m.visible=t>=m.userData.t0; }); }
+const VUES=[['dehors','Dehors'],['ar','Passagers'],['av','Avant'],['cond','Conducteur']];
+R.revoir=function(st){ if(!st.hist||st.hist.length<4||st.rejeu) return; const H=st.hist,A=st.accident,car=st.car,arr=Object.keys(st.occ||{}).some(i=>+i>1),V=VUES.filter(v=>v[0]!=='ar'||arr),d=document.createElement('section'); d.className='p-rejeu'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Choc au ralenti');
+  d.innerHTML='<div class="rjv">'+V.map(v=>`<button type="button" data-v="${v[0]}">${v[1]}</button>`).join('')+'<button type="button" class="rjx" aria-label="Fermer le ralenti">×</button></div>'; st.root.appendChild(d); st.root.classList.add('rejeu'); st.rejeu={t:H[0].t,avant:{siege:st.siege,dehors:st.dehors,vy:st.vue.y,vp:st.vue.p,paused:st.paused,mode:st.vue.mode},d,fin:H[H.length-1].t,A}; st.paused=true; if(st.dialog&&0) return;
+  const vue=k=>{ st.rejeu.t=H[0].t; st.temoin=k==='ar'||k==='av'?k:null; st.dehors=k==='dehors'; st.siege=0; st.vue.mode='3d'; st.vue.but=null; st.vue.y=k==='dehors'?(A.face==='arrière'?-2.2:A.face==='côté'?(A.lat<0?.9+3.14:.9):-3.35):0; st.vue.p=0; HABITACLE.taille(st); d.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k)); }; d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>vue(b.dataset.v)); d.querySelector('.rjx').onclick=()=>R.fermer(st); vue(arr&&A.dv>3&&!A.pieton?'ar':'dehors'); };
+R.fermer=function(st){ const j=st.rejeu; if(!j) return; placer(st,j.fin); (st.ecras||[]).forEach(()=>{}); DEGATS.instant(st,1e9); j.d.remove(); st.root.classList.remove('rejeu'); st.temoin=null; Object.assign(st,{siege:j.avant.siege,dehors:j.avant.dehors,paused:j.avant.paused}); st.vue.y=j.avant.vy; st.vue.p=j.avant.vp; st.vue.mode=j.avant.mode; st.rejeu=null; HABITACLE.taille(st); };
+R.jouer=function(st,dt){ const j=st.rejeu,u=j.t-j.A.t,k=j.A.pieton?(u>-.1&&u<1.2?.3:.8):(u>-.06&&u<.5?.12:u>=.5?.9:.6); j.t+=dt*k; if(j.t>j.fin+.4) j.t=st.hist[0].t; placer(st,Math.min(j.fin,j.t)); };
+window.RALENTI=R;
+})();

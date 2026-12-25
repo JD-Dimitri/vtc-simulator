@@ -17,7 +17,9 @@ Mesuré le 24/12/2026 : corps enfoncés de 4,5 cm au plus dans la mousse des si�
 
 L'aperçu d'un téléphone interdit `eval` et `blob:` : les modèles 3D ne doivent jamais en dépendre (contrôle « aperçu strict »).
 
-Écarts connus, à corriger : les autres voitures suivent leur voie sans dérapage ; le relief ne fait pas décoller ni basculer la voiture ; une porte ouverte ne heurte rien ; un piéton renversé reste rigide ; les vêtements, les cheveux et les bagages ne pèsent rien ; les voitures du décor ne se heurtent pas entre elles.
+Chocs (`chocs.js`, `degats.js`, `corps.js`, `ralenti.js`) : longueur écrasée = √(2E/k), avec k = 1 000 kN/m sur 90 cm puis 4 000 kN/m ; durée = un quart d'oscillation ; buste = pendule de 45 cm retenu par la ceinture ; personne heurtée = quinze points reliés, pesanteur et frottement de 0,7 au sol. Résistances retenues, ordres de grandeur à affiner : panneau 15 kN, feu 110 kN, lampadaire 180 kN, poteau électrique 300 kN.
+
+Écarts connus, à corriger : les autres voitures suivent leur voie sans dérapage tant qu'elles n'ont pas été heurtées ; le relief ne fait pas décoller ni basculer la voiture (pas de tonneau) ; une porte ouverte ne heurte rien ; l'habitacle ne se déforme pas ; les vêtements, les cheveux et les bagages ne pèsent rien ; les objets posés dans la voiture n'existent pas encore ; maisons isolées et rochers ne sont pas solides.
 
 Situations réelles à ajouter : panne et dépannage, crevaison, animal sur la route, véhicule de secours prioritaire, travaux, manifestation, malaise d'un autre usager, contrôle routier, objet oublié, fourrière.
 
@@ -108,7 +110,12 @@ Scénario « Excès de vitesse sur autoroute : poursuite policière », dans ce 
 Nature et planète, 24/12/2026 : fait. Voir `docs/BLOCS.md`. Reste : bâtiments, routes et panneaux propres à chaque pays, circulation à
 gauche (Japon, Royaume-Uni, Pakistan), animaux, saisons, mesure de la fluidité sur un vrai téléphone.
 
-## Lot 5 : police et conséquences (à faire)
+## Lot 5 : police et conséquences (commencé)
+
+Fait : arrêt interdit et accident ; catalogue `simulateur/src/infractions.js`, surveillé dans tous les modes ; police qui suit, arrête et
+verbalise ; refus d'obtempérer ; circuit fermé sans Code au choix en mode fantaisiste.
+Reste : infractions marquées « Pas encore », règles du métier de VTC, procédures par pays. Une sanction ajoutée doit citer son article et
+avoir été vérifiée sur une source officielle.
 
 Détection, demande d'arrêt, contrôle, suites ; véhicules et agents selon le pays ; procédures et sanctions
 documentées et datées. Alcool : effets annoncés comme approximation pédagogique. Montrer les risques et les
