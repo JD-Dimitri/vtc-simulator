@@ -591,7 +591,7 @@ function updateChunks(st){
 /* ---------------- Véhicules et piétons ---------------- */
 const CAR_COLS=[0xf2f2f2,0x1d1d1f,0x8e9399,0x5a6470,0xa11d1d,0x1d3f7a,0x2f5e3a,0xc9b48a,0x444a52,0xd8d8d8];
 function makeCar(st,type){
-  if(type==='police'){ const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:c}); HABITACLE.berline(g,M(0xf4f5f6),M(0x15171a),M(0x2b3540),new THREE.MeshBasicMaterial({color:0xfff6dd}),new THREE.MeshBasicMaterial({color:0xcc1010})); g.userData.len=4.4; POLICE.voiture(st,g); st.scene.add(g); return g; }
+  if(type==='police'||type==='gendarmerie'){ const g=new THREE.Group(),bleu=type==='gendarmerie',M=c=>new THREE.MeshLambertMaterial({color:c}); HABITACLE.berline(g,M(bleu?0x16305f:0xf4f5f6),M(0x15171a),M(0x2b3540),new THREE.MeshBasicMaterial({color:0xfff6dd}),new THREE.MeshBasicMaterial({color:0xcc1010})); g.userData.len=4.4; POLICE.voiture(st,g,type); st.scene.add(g); return g; }
   const g=new THREE.Group();
   const col=CAR_COLS[(Math.random()*CAR_COLS.length)|0];
   const body=new THREE.MeshLambertMaterial({color:type==='truck'?[0xe8e8e8,0x2a4f8a,0xb23a2a][(Math.random()*3)|0]:col});
@@ -916,7 +916,7 @@ function dialogs(st){
 }
 function renderDialog(st){
   const el=st.ctl.dialog, d=st.dialog; if(!d){ el.style.display='none'; return; }
-  el.style.display='block'; el.classList.toggle('bas',d.id==='police'); // le visage de l'agent reste visible
+  el.style.display='block'; el.classList.toggle('bas',d.id==='police'); el.setAttribute('aria-label',d.id==='police'?'Échange avec l’agent':'Échange avec le client'); // le visage de l'agent reste visible
   el.innerHTML=`<div class="dq"><b>${d.who||'Client'} :</b> ${d.text}</div>`+d.choices.map((ch,i)=>`<button data-i="${i}">${ch.t}</button>`).join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>answer(st,+b.dataset.i)); if(st.croix) st.croix(el,()=>answer(st,-1),'Fermer sans répondre');
 }

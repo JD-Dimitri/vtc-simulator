@@ -53,6 +53,10 @@ jobs:
     needs: socle
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        ecran: [ordinateur, téléphone]
     defaults:
       run:
         working-directory: simulateur
@@ -67,6 +71,8 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:navigateur
+        env:
+          ECRAN: ${{ matrix.ecran }}
 
   comptes:
     needs: socle

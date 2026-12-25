@@ -26,6 +26,8 @@ Mise à jour : 25/12/2026 (Europe/Paris)
 - Conséquences des chocs : écrasement selon la vitesse, poteaux qui cèdent, carambolage, occupants projetés et retenus, personne heurtée articulée, ralenti à quatre vues (`degats.js`, `corps.js`, `ralenti.js`).
 - Collisions physiques (`chocs.js`), police pour arrêt interdit ou accident (`police.js`), ville et région réelles depuis la planète (7 342 villes, Natural Earth).
 - Infractions : catalogue sourcé et surveillance dans toutes les conduites (`infractions.js`), interception et refus d'obtempérer (`police.js`).
+- Contrôle routier dans l'ordre réel : présentation (force, grade, service, matricule), motif, documents dont ceux du VTC, vérification au fichier, éthylotest, procès-verbal électronique, contestation, rétention du permis. Police en ville, gendarmerie ailleurs.
+- Contrôles navigateur : deux tâches en parallèle sur GitHub (variable `ECRAN` : ordinateur ou téléphone).
 - Passagers difficiles : premier scénario, au volant ou en texte, trois réactions, bilan.
 - Carte professionnelle : cas réel ou cas fictif, puis lancement du parcours.
 - Environnements : arbres, herbe, vent, ciel, mer, sept paysages ; planète zoomable en relief (`docs/BLOCS.md`).
