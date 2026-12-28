@@ -101,11 +101,9 @@
 Trois tâches sur sept ont échoué, pour deux raisons différentes.
 
 - Distance restante de l'itinéraire trop courte, 649 m au lieu de 902 m.
-  - Cause : quand la rue où l'on roule était reprise plus loin dans le trajet, le calcul sautait la boucle intermédiaire.
+  - Première explication, réelle mais pas la bonne ici (voir `0ec562f` plus bas) : quand la rue où l'on roule était reprise plus loin dans le trajet, le calcul sautait la boucle intermédiaire.
   - Correction : le trajet est lu à partir de son premier morceau (`it.dep`, `itineraire.js`). Contrôle ajouté ; il échoue avec l'ancien code.
-- Piéton heurté trouvé à 12,85 m, pour une limite de 12,14 m. **Non corrigé.**
-  - Le même écart apparaît une fois sur 38 essais locaux, jusqu'à 14,2 m : le corps roule environ 2,5 s avec peu de frottement.
-  - Ce défaut existait avant la zone de 300 km. Le contrôle n'a pas été assoupli : il peut encore échouer de temps en temps.
+- Piéton heurté trouvé à 12,85 m, pour une limite de 12,14 m : voir plus bas, corrigé dans l'envoi suivant.
 
 ## Numéro perdu dans une longue rue (28/12/2026)
 
@@ -117,3 +115,19 @@ Trois tâches sur sept ont échoué, pour deux raisons différentes.
 
 - Voiture d'essai arrêtée au bout de la route après 2 700 m : le pilote d'essai roule bien plus vite que l'horloge, qui prolonge la route toutes les 0,7 s. L'essai déclenche maintenant cette mise à jour toutes les 0,7 s de conduite. 245 trajets de suite sans arrêt.
 - Distance d'un grand trajet qui remonte : la voiture d'essai, partie au hasard à plus de 8 km, rencontrait le bord de la carte fabriquée. Cette carte couvre maintenant 35 km. Les conditions vérifiées n'ont pas changé.
+
+## Piéton heurté : rebond impossible (28/12/2026)
+
+- Constat : sur 40 essais à 32 km/h, le corps s'arrêtait le plus souvent vers 8,7 m, mais parfois à 14,7 m.
+- Cause : la correction des longueurs et des articulations, à chaque pas de calcul, créait de la vitesse. Le corps touchait le sol puis remontait à 1,7 m, et avançait plus vite qu'avant.
+- Correction dans `corps.js` : sans contact avec la voiture, le sol ralentit l'ensemble du corps et ne peut pas l'accélérer ; le rebond est limité à 0,15 et un corps qui roule est retenu [ESTIMÉ].
+- Résultat : 330 essais entre 8,2 et 10,3 m. La limite du contrôle n'a pas changé.
+
+## Contrôles GitHub en échec sur `0ec562f` (28/12/2026)
+
+- Distance restante, encore 649 m au lieu de 902 m : la première correction ne visait pas la bonne cause.
+  - Cause : le trajet partait de la place de la voiture connue à l'image précédente. Dans l'essai, la voiture est déplacée de 440 m d'un coup ; sur un ordinateur lent, aucune image ne passait avant le calcul, et le trajet commençait dans une rue déjà quittée. En conduite normale, l'écart ne dépasse pas la distance parcourue pendant une image.
+  - Correction : la place de la voiture est relue au début de chaque calcul, et celle de l'arrivée juste après (`lancer` et `appliquer`, `itineraire.js`).
+- En cherchant cette cause, un défaut plus grave est apparu : pour une adresse derrière soi, dans la même rue, le trajet calculé faisait le tour du quartier, mais la route tracée ne le suivait pas. Le trajet est maintenant suivi morceau après morceau.
+- Deux contrôles ajoutés ; ils échouent avec l'ancien code.
+- Hayon du Proace : erreur dans l'essai, pas dans l'application. L'essai précédent roulait et verrouillait la voiture ; un hayon verrouillé refuse à juste titre de s'ouvrir.

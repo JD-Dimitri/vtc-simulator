@@ -67,13 +67,13 @@ ${ref.slice(lien).map((x) => `| ${x[1]} | ${etat(x[3])} | ${etat(tel.find((z) =>
 
 ## Flotte des ${brut.length} modèles
 
-Aucun résultat n'est étendu d'un modèle à l'autre. Le premier lot (BMW, Mercedes-Benz, Toyota, Lexus) a été contrôlé modèle par modèle, commande par commande. Les autres gardent le même habitacle et le même code, sans contrôle propre.
+Aucun résultat n'est étendu d'un modèle à l'autre. Les deux premiers lots (BMW, Mercedes-Benz, Toyota, Lexus, puis Tesla, Volkswagen, Hyundai) ont été contrôlés modèle par modèle, commande par commande. Les autres gardent le même habitacle et le même code, sans contrôle propre.
 
 | Modèle | Énergie | Contrôles propres au modèle | État |
 |---|---|---|---|
 ${brut.map((m) => `| ${m[1]} ${m[2]} | ${EN[m[5]]} | ${bilanDe(m)} | partiellement implémenté |`).join('\n')}
 
-## Commandes propres aux modèles du premier lot
+## Commandes propres aux modèles contrôlés
 
 Aucun de ces modèles n'est « entièrement interactif » : la planche de bord est celle du simulateur, pas celle de la voiture, et la liste complète des commandes de chaque notice n'a pas été relevée.
 

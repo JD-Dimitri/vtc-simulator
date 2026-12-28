@@ -60,7 +60,8 @@ const L = [
   ['Poignée intérieure, porte arrière droite', 4, 'q.porteBut[2]=0;q.porteBut[3]=0', 'porte ouverte', 'q.porte[3]>.5'],
   ['Poignée extérieure, porte', 5, 'q.porteBut=[0,0,0,0];q.verrou=false', 'porte ouverte de l’extérieur', 'q.porteBut.some(x=>x)'],
   ['Capot', 5, 'q.porteBut=[0,0,0,0];q.capotBut=0', 'capot levé', 'q.capot>.5'],
-  ['Coffre', 5, 'q.capotBut=0;q.coffreBut=0', 'coffre levé', 'q.coffre>.5'],
+  /* Voiture à l'arrêt et déverrouillée : les essais des palettes roulent, ce qui verrouille les portes, et un coffre verrouillé refuse à juste titre de s'ouvrir (Proace, GitHub, 28/12/2026) */
+  ['Coffre', 5, 'c.v=0;q.verrou=false;q.capotBut=0;q.coffreBut=0', 'coffre levé', 'q.coffre>.5'],
   ['Trappe d’énergie', 5, 'q.coffreBut=0;q.trappeBut=0;q.verrou=false', 'trappe ouverte', 'q.trappe>.9'],
   ['Faire le plein', 5, 'q.contact=0;c.gear="P";c.fuelL=20;c.plein=0', 'le niveau remonte, contact coupé', 'c.plein>.5&&q.remplit'],
 ];
@@ -75,13 +76,14 @@ const ECRAN = [
   ...[['carte', 'Carte'], ['climat', 'Climat'], ['vehicule', 'Véhicule'], ['feux', 'Feux'], ['camera', 'Caméra'], ['reglages', 'Réglages']].map(([k, x], i, T) => [T[(i + 1) % 6][0], `Écran : ${x}`, '', `COMMANDES.page(s)==="${k}"`]),
 ];
 
-/* Ce que chaque modèle du premier lot doit proposer, écrit ici une seconde fois à partir des sources : le contrôle ne relit pas les données de l'application.
+/* Ce que chaque modèle contrôlé doit proposer, écrit ici une seconde fois à partir des sources : le contrôle ne relit pas les données de l'application.
    [nom, positions, commande au lever de pied, réservoir (L), batterie (kWh), côté de la trappe, prise [côté, place]] ; côté : -1 gauche, 1 droite ; place : -1 avant, 1 arrière */
 const MODELES = {
   i4: ['BMW i4 eDrive40', 'PRNDB', 'B', 0, 81.3, 0, [1, 1]], i5: ['BMW i5 eDrive40', 'PRNDB', 'B', 0, 81.2, 0, [1, 1]], '320d': ['BMW 320d', 'PRND', 'rapports', 59, 0, 1], '330e': ['BMW 330e', 'PRND', 'rapports', 40, 19.5, 1, [-1, -1]], '520d': ['BMW 520d', 'PRND', '', 60, 0, 1], '530e': ['BMW 530e', 'PRND', '', 60, 18.7, 1, [-1, -1]],
   cla: ['Mercedes-Benz CLA 250+', 'PRND', 'unique', 0, 85, 0, [1, 1]], eqe: ['Mercedes-Benz EQE 350+', 'PRND', 'recup', 0, 96, 0, [1, 1]], c220d: ['Mercedes-Benz C 220 d', 'PRND', '', 40, 0, 1], e220d: ['Mercedes-Benz E 220 d', 'PRND', '', 66, 0, 1], v220d: ['Mercedes-Benz Classe V 220 d', 'PRND', '', 70, 0, -1], c300e: ['Mercedes-Benz C 300 e', 'PRND', '', 50, 19.53, 1, [-1, 1]], e300e: ['Mercedes-Benz E 300 e', 'PRND', '', 50, 19.5, 1, [-1, 1]],
   bz4x: ['Toyota bZ4X', 'PRND', 'boost', 0, 73, 0, [-1, -1]], proace: ['Toyota Proace Verso', 'PRNDM', 'rapports', 69, 0, -1], corolla: ['Toyota Corolla hybride', 'PRNDB', 'B', 43, 0, -1], prius: ['Toyota Prius hybride', 'PRNDB', 'B', 40, 13.6, -1, [1, 1]], camry: ['Toyota Camry hybride', 'PRNDS', 'levier', 50, 0, -1], rav4: ['Toyota RAV4 hybride', 'PRNDS', 'levier', 55, 0, -1],
   rz: ['Lexus RZ 450e', 'PRND', 'niveaux', 0, 71.4, 0, [-1, -1]], es300h: ['Lexus ES 300h', 'PRNDS', 'plages', 50, 0, -1], nx350h: ['Lexus NX 350h', 'PRNDS', 'plages', 55, 0, -1],
+  model3: ['Tesla Model 3', 'PRND', 'arret', 0, 79, 0, [-1, 1]], modely: ['Tesla Model Y', 'PRND', 'arret', 0, 79, 0, [-1, 1]], id7: ['Volkswagen ID.7 Pro', 'PRNDB', 'B', 0, 77, 0, [1, 1]], ioniq6: ['Hyundai IONIQ 6', 'PRND', 'ipedal', 0, 77.4, 0, [1, 1]], passat: ['Volkswagen Passat 2.0 TDI', 'PRND', 'rapports', 66, 0, 1],
 };
 const RECHARGE = ['Brancher la recharge', 5, 'q.contact=0;c.gear="P";c.soc=.3', 'la batterie se charge, contact coupé', 'c.soc>.32'];
 const PROPRES = {
@@ -91,10 +93,10 @@ const PROPRES = {
   plages: [['Palette gauche : plage inférieure', 0, 'c.v=0;c.gear="S";c._gp=null', 'en S, de S4 à S3', 'c.plage===3&&PALETTES.lettre(s,"S")==="S3"'], ['Palette droite : plage supérieure', 0, 'c.v=0;c.gear="S";c._gp=null', 'en S, de S4 à S5', 'c.plage===5']],
   levier: [['Levier : plage inférieure', 0, 'c.v=0;c.gear="S";c._gp=null', 'en S, de S4 à S3', 'c.plage===3&&PALETTES.lettre(s,"S")==="S3"'], ['Levier : plage supérieure', 0, 'c.v=0;c.gear="S";c._gp=null', 'en S, de S4 à S5', 'c.plage===5']],
   rapports: [['Palette gauche : rapport inférieur', 0, 'c.gear="D";c.park=false;c.s=60;c.v=15;c.throttle=0;c.plage=null', 'tient un rapport plus court', 'c.plage>1&&c.plage<=a&&c.rapport===c.plage', 'VOITURES.boite(s.voiture,c.v,0).rapport'], ['Palette droite : rapport supérieur', 0, 'c.gear="D";c.park=false;c.s=60;c.v=15;c.plage=4;c.plageT=s.t', 'tient un rapport plus long', 'c.plage===5']],
-  boost: [['Récupération renforcée', 0, 'c.boost=false', 'commande active, rappelée au compteur', 'c.boost===true']], B: [], '': [],
+  boost: [['Récupération renforcée', 0, 'c.boost=false', 'commande active, rappelée au compteur', 'c.boost===true']], arret: [], ipedal: [['Palette gauche : plus de récupération', 0, 'c.gear="D";c.niv=3', 'du niveau 3 à i-Pedal', 'PALETTES.niveau(s)===4&&PALETTES.lettre(s,"D")==="i-Pedal"'], ['Palette droite : moins de récupération', 0, 'c.gear="D";c.niv=1', 'du niveau 1 au niveau 0', 'PALETTES.niveau(s)===0&&PALETTES.lettre(s,"D")==="D0"']], B: [], '': [],
 };
 const POSITIONS = { R: L[5], N: L[6], D: L[7], B: L[8], P: L[9], S: ['Sélecteur : S', 0, 'c.gear="D"', 'plages S1 à S6', 'c.gear==="S"&&c.plage>=4'], M: ['Sélecteur : M', 0, 'c.gear="D"', 'mode manuel : un rapport est tenu', 'c.gear==="M"&&c.plage>=1'] };
-const HAYON = ['i4', 'bz4x', 'rz', 'prius', 'rav4', 'nx350h', 'v220d', 'proace']; // cinq portes dans la fiche du modèle
+const HAYON = ['i4', 'bz4x', 'rz', 'prius', 'rav4', 'nx350h', 'v220d', 'proace', 'modely', 'id7', 'passat']; // cinq portes dans la fiche du modèle
 const PRISE = ['Prise de recharge', 5, 'q.trappeBut=0;q.priseBut=0;q.verrou=false', 'prise ouverte, à part de la trappe à carburant', 'q.prise>.9&&!q.trappeBut'];
 /* Commandes attendues sur un modèle : la liste commune, avec ses positions, sa commande au lever de pied et son énergie. */
 const listeDe = (id) => { const [, pos, pal, res, bat] = MODELES[id], reste = L.slice(10, -1).map((x) => (x[0] === 'Coffre' && HAYON.includes(id) ? ['Hayon', ...x.slice(1)] : x)); return [...L.slice(0, 5), ...pos.replace('P', '').split('').concat('P').map((x) => POSITIONS[x]), ...PROPRES[pal], ...reste, res ? L[L.length - 1] : RECHARGE, ...(res && bat ? [PRISE, RECHARGE] : [])]; };
@@ -166,6 +168,10 @@ export async function commandes({ p, e, t, v, n, jusqua, tactile }) {
       if (k === 'B') { const B = essai('B', 20); o.eff = deux(B, D, 0.4, true); }
       if (k === 'unique' || k === 'recup') { const fort = essai('D', 20, () => { c.niv = 2; }), rien = essai('D', 20, () => { c.niv = 0; }), libre = essai('D', 20, () => { c.niv = -1; }), a = { mesh: VEHICULES.creer(s, 'car'), s: 130, d: c.d, len: 4.4, v: 8, vd: 8, dir: 1, lane: 'R' }; s.ai.push(a); const suivi = essai('D', 20, () => { c.niv = -1; }); s.ai.splice(s.ai.indexOf(a), 1); o.eff = deux(fort, rien, 2.5, true) === true && deux(D, rien, 0.8, true) === true && deux(suivi, libre, 1.5) === true && Math.abs(libre.a - rien.a) < 0.05 || [fort, D, rien, suivi, libre]; }
       if (k === 'niveaux') { const N = [0, 1, 2, 3].map((i) => essai('D', 20, () => { c.niv = i; })); o.eff = N.every((x, i) => !i || deux(x, N[i - 1], 0.3, true) === true) || N; }
+      /* Une pédale : arrêt complet sans frein, maintien dans une pente de 8 %, reprise à l'accélérateur ; ailleurs, la voiture roule encore après 20 s */
+      const vide = () => { s.peds = []; c.lib = null; s.pas(0.02); }; /* sans piéton : cette mesure roule 12 s, un passant qui traverse arrêtait parfois la voiture */ const pedale = (niv) => { const m = s.T.SL, S0 = Array.from(m); essai('D', 6, () => { c.niv = niv; }); for (let i = 0; i < 400; i += 1) vide(); const v1 = c.v; for (let i = 0; i < m.length; i += 1) m[i] = -0.08; for (let i = 0; i < 100; i += 1) vide(); const v2 = c.v; for (let i = 0; i < m.length; i += 1) m[i] = S0[i]; s.touch.gas = true; for (let i = 0; i < 100; i += 1) vide(); s.touch.gas = false; return [v1, v2, c.v]; };
+      if (k === 'arret') { const q1 = pedale(null), libre = essai('N', 20); o.eff = q1[0] === 0 && Math.abs(q1[1]) < 0.02 && q1[2] > 2 && deux(D, libre, 1.4, true) === true && !s.zones.some((z) => /Palette|Levier|Récupération/.test(z.userData.nom)) || [q1, D, libre]; }
+      if (k === 'ipedal') { const N = [0, 1, 2, 3, 4].map((i) => essai('D', 20, () => { c.niv = i; })), q1 = pedale(4), q2 = pedale(1); c.niv = 4; c.v = 0; c.gear = 'P'; vide(); const oubli2 = c.niv; o.eff = N.every((x, i) => !i || deux(x, N[i - 1], 0.3, true) === true) && q1[0] === 0 && Math.abs(q1[1]) < 0.02 && q1[2] > 2 && q2[0] > 0 && oubli2 === 1 || [N, q1, q2, oubli2]; }
       if (k === 'boost') o.eff = deux(essai('D', 20, () => { c.boost = true; }), D, 0.7, true);
       if (k === 'plages' || k === 'levier') { const N = [1, 3, 6].map((i) => essai('S', 8, () => { c.plage = i; })), vite = essai('S', 40, () => { c.plage = 2; }); const f = (i) => { essai('S', 8, () => { c.plage = i; s.touch.gas = true; c.throttle = 0; }); s.touch.gas = false; return c.throttle; }; c.gear = 'S'; c.v = 30; c.plage = 5; c._gp = 'S'; PALETTES.changer(s, -1); const permis = c.plage; PALETTES.changer(s, -1); o.eff = deux(N[0], N[1], 0.4) === true && deux(N[1], N[2], 0.4) === true && vite.plage >= 5 && f(1) >= f(6) && permis === 4 || [N, vite, permis, c.plage]; }
       if (k === 'rapports') { const court = essai('D', 15, () => { c.plage = 3; c.plageT = s.t; }), long = essai('D', 15, () => { c.plage = 6; c.plageT = s.t; }), libre = essai('D', 15); c.gear = 'D'; c._gp = 'D'; c.v = 35; c.plage = 4; c.plageT = s.t; PALETTES.changer(s, -1); const refus = c.plage; c.plageT = s.t - 9; s.pas(0.02); o.eff = deux(court, long, 0.2) === true && deux(long, libre, 0.1) === true && refus === 4 && c.plage === null || [court, long, libre, refus, c.plage]; }

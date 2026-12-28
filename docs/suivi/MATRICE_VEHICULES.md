@@ -136,7 +136,7 @@ Ces lignes mesurent le calcul de conduite, sans clic.
 
 ## Flotte des 36 modèles
 
-Aucun résultat n'est étendu d'un modèle à l'autre. Le premier lot (BMW, Mercedes-Benz, Toyota, Lexus) a été contrôlé modèle par modèle, commande par commande. Les autres gardent le même habitacle et le même code, sans contrôle propre.
+Aucun résultat n'est étendu d'un modèle à l'autre. Les deux premiers lots (BMW, Mercedes-Benz, Toyota, Lexus, puis Tesla, Volkswagen, Hyundai) ont été contrôlés modèle par modèle, commande par commande. Les autres gardent le même habitacle et le même code, sans contrôle propre.
 
 | Modèle | Énergie | Contrôles propres au modèle | État |
 |---|---|---|---|
@@ -146,10 +146,10 @@ Aucun résultat n'est étendu d'un modèle à l'autre. Le premier lot (BMW, Merc
 | Mercedes-Benz EQE 350+ | électrique | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
 | Toyota bZ4X | électrique | 93 lignes : 93 conformes sur ordinateur, 93 sur téléphone | partiellement implémenté |
 | Lexus RZ 450e | électrique | 94 lignes : 94 conformes sur ordinateur, 94 sur téléphone | partiellement implémenté |
-| Tesla Model 3 | électrique | dimensions et performances seulement | partiellement implémenté |
-| Tesla Model Y | électrique | dimensions et performances seulement | partiellement implémenté |
-| Volkswagen ID.7 Pro | électrique | dimensions et performances seulement | partiellement implémenté |
-| Hyundai IONIQ 6 | électrique | dimensions et performances seulement | partiellement implémenté |
+| Tesla Model 3 | électrique | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
+| Tesla Model Y | électrique | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
+| Volkswagen ID.7 Pro | électrique | 93 lignes : 93 conformes sur ordinateur, 93 sur téléphone | partiellement implémenté |
+| Hyundai IONIQ 6 | électrique | 94 lignes : 94 conformes sur ordinateur, 94 sur téléphone | partiellement implémenté |
 | BMW 320d | diesel | 94 lignes : 94 conformes sur ordinateur, 94 sur téléphone | partiellement implémenté |
 | BMW 520d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
 | Mercedes-Benz C 220 d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
@@ -157,7 +157,7 @@ Aucun résultat n'est étendu d'un modèle à l'autre. Le premier lot (BMW, Merc
 | Mercedes-Benz Classe V 220 d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
 | Toyota Proace Verso | diesel | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
 | Audi A6 2.0 TDI | diesel | dimensions et performances seulement | partiellement implémenté |
-| Volkswagen Passat 2.0 TDI | diesel | dimensions et performances seulement | partiellement implémenté |
+| Volkswagen Passat 2.0 TDI | diesel | 94 lignes : 94 conformes sur ordinateur, 94 sur téléphone | partiellement implémenté |
 | Skoda Superb 2.0 TDI | diesel | dimensions et performances seulement | partiellement implémenté |
 | Peugeot 508 BlueHDi 130 | diesel | dimensions et performances seulement | partiellement implémenté |
 | Toyota Corolla hybride | hybride | véhicule de référence : tableaux ci-dessus | partiellement implémenté |
@@ -177,7 +177,7 @@ Aucun résultat n'est étendu d'un modèle à l'autre. Le premier lot (BMW, Merc
 | Koenigsegg Jesko Absolut | exception | dimensions et performances seulement | partiellement implémenté |
 | Hennessey Venom F5 | exception | dimensions et performances seulement | partiellement implémenté |
 
-## Commandes propres aux modèles du premier lot
+## Commandes propres aux modèles contrôlés
 
 Aucun de ces modèles n'est « entièrement interactif » : la planche de bord est celle du simulateur, pas celle de la voiture, et la liste complète des commandes de chaque notice n'a pas été relevée.
 
@@ -288,6 +288,73 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 - Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
 - Sources : https://assets.sia.toyota.com/publications/en/om-s/OM46110U/pdf/OM46110U.pdf ; https://www.auto-data.net/en/lexus-rz-450e-71.4-kwh-313hp-direct4-45703
 
+### Tesla Model 3 : partiellement implémenté
+
+92 lignes, 92 conformes sur ordinateur, 92 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : force de récupération, arrêt complet au lever de pied.
+- Cherché sans source suffisante, ou pas encore fait : sélecteur sur l’écran tactile : ici, celui du simulateur, clignotants par touches au volant.
+- Sources : https://www.tesla.com/ownersmanual/model3/en_nl/GUID-E9B387D7-AFEF-4AAF-8685-4FE71E09287D.html ; https://www.tesla.com/ownersmanual/model3/en_nl/GUID-BEE08D47-0CE0-4BDD-83F2-9854FB3D578F.html ; https://www.tesla.com/ownersmanual/model3/en_hk/GUID-4F680094-175E-44C3-8801-4965887055BE.html ; https://www.auto-data.net/en/tesla-model-3-highland-facelift-2023-long-range-79-kwh-320hp-52933
+
+### Tesla Model Y : partiellement implémenté
+
+92 lignes, 92 conformes sur ordinateur, 92 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : force de récupération, arrêt complet au lever de pied.
+- Cherché sans source suffisante, ou pas encore fait : sélecteur sur l’écran tactile : ici, celui du simulateur.
+- Sources : https://www.tesla.com/ownersmanual/modely/en_ca/GUID-E9B387D7-AFEF-4AAF-8685-4FE71E09287D.html ; https://www.tesla.com/ownersmanual/modely/en_nz/GUID-BEE08D47-0CE0-4BDD-83F2-9854FB3D578F.html ; https://www.auto-data.net/en/tesla-model-y-juniper-facelift-2025-long-range-79-kwh-299hp-53838
+
+### Volkswagen ID.7 Pro : partiellement implémenté
+
+93 lignes, 93 conformes sur ordinateur, 93 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : B | frein moteur renforcé | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : force de récupération, positions du sélecteur, d’après la notice de l’ID.4.
+- Cherché sans source suffisante, ou pas encore fait : sélecteur à la colonne de direction : ici, celui du simulateur, récupération automatique en D.
+- Sources : https://www.vw.com/en/owners-and-services/about-my-vehicle/quick-start-guides.html/__app/2026/id-4/gear-selection.app ; https://www.volkswagen-newsroom.com/en/the-volkswagen-id7-17897/id7-drive-efficiency-and-dynamics-17900 ; https://evkx.net/models/volkswagen/id.7/id.7_pro_my2024/
+
+### Hyundai IONIQ 6 : partiellement implémenté
+
+94 lignes, 94 conformes sur ordinateur, 94 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Palette gauche : plus de récupération | du niveau 3 à i-Pedal | conforme | conforme |
+| Palette droite : moins de récupération | du niveau 1 au niveau 0 | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : force de récupération, batterie : capacité brute.
+- Cherché sans source suffisante, ou pas encore fait : sélecteur à la colonne de direction : ici, celui du simulateur, récupération automatique.
+- Sources : https://www.carexpert.com.au/car-reviews/2023-hyundai-ioniq-6-review ; https://www.cars.com/articles/6-quirks-of-the-2024-hyundai-ioniq-6-478426 ; https://electrek.co/2023/04/02/hyundai-ioniq-6-first-drive-affordable-high-tech-ev/ ; https://www.hyundai.com/content/dam/hyundai/au/en/documents/IONIQ6-CE-Emergency-Response-Guide-AUS0223.pdf ; https://www.auto-data.net/en/hyundai-ioniq-6-longrange-77.4-kwh-229hp-bev-46599
+
 ### BMW 320d : partiellement implémenté
 
 94 lignes, 94 conformes sur ordinateur, 94 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
@@ -388,6 +455,24 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 - Estimé : côté de la trappe.
 - Cherché sans source suffisante, ou pas encore fait : portes latérales coulissantes, troisième rangée.
 - Sources : https://s3.amazonaws.com/cd-content.cd-1.prod.tweddle.com/ad4da4a2-1a3b-4cd1-82f5-3b8e5fc512dc/pdf/en_gb/6d605cc0_4353_4a72_9899_197197efb4e4.pdf ; https://www.auto-data.net/en/toyota-proace-verso-ii-lwb-2.0-d-4d-144hp-automatic-47307
+
+### Volkswagen Passat 2.0 TDI : partiellement implémenté
+
+94 lignes, 94 conformes sur ordinateur, 94 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Palette gauche : rapport inférieur | tient un rapport plus court | conforme | conforme |
+| Palette droite : rapport supérieur | tient un rapport plus long | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : position S, sélecteur à la colonne de direction : ici, celui du simulateur.
+- Sources : https://www.topgear.com/car-reviews/volkswagen/passat/driving ; https://volkswagen-newsroom.com/en/publications/more/the-all-new-passat-2665/download ; https://www.auto-data.net/en/volkswagen-passat-variant-b9-2.0-tdi-150hp-dsg-50499
 
 ### Toyota Prius hybride : partiellement implémenté
 

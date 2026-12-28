@@ -106,12 +106,13 @@ Un grand trajet a été conduit jusqu'au bout par un pilote d'essai : Épernay v
 
 Non vérifié : fluidité sur un vrai téléphone et avec une carte graphique ; mémoire d'un téléphone pour Paris sur 20 km ; pays autres que la France ; essai à la main par le propriétaire.
 
-### Commandes propres aux modèles, premier lot (28/12/2026)
+### Commandes propres aux modèles, deux lots (28/12/2026)
 
 | Contrôle | Ordinateur | Téléphone |
 |---|---|---|
 | 22 modèles, inventaire complet, 92 à 105 contrôles chacun | 22 sans échec | 22 sans échec |
+| Deuxième lot : Tesla Model 3 et Model Y, Volkswagen ID.7 et Passat, Hyundai IONIQ 6, 95 à 97 contrôles chacun | 5 sans échec | 5 sans échec |
 
-Chaque commande est cliquée ou touchée dans la scène, sur chaque modèle. Les valeurs attendues sont écrites à part du code, dans `tests/commandes.mjs`. À chaque envoi, GitHub Actions rejoue l'inventaire complet de la Corolla et les contrôles propres aux 22 modèles.
+Chaque commande est cliquée ou touchée dans la scène, sur chaque modèle. Les valeurs attendues sont écrites à part du code, dans `tests/commandes.mjs`. À chaque envoi, GitHub Actions rejoue l'inventaire complet de la Corolla et les contrôles propres aux 27 modèles.
 
 Non validé : essai à la main par le propriétaire ; vrai téléphone ; séquence filmée par véhicule ; fidélité des planches de bord ; valeurs signalées comme estimées.
