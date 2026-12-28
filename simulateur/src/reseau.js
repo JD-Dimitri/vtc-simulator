@@ -28,10 +28,14 @@ function besoins(R){ const p=R.pos,L=[],a=(k,r,z)=>U.autour(p.lat,p.lon,r,z).for
 /* Lecture des tuiles par petites étapes, entre deux images. M.avancer(R,ms) y consacre au plus ms millisecondes. */
 const decoder=(R,g)=>new Promise((ok,non)=>{ (R.lot=R.lot||[]).push({g,ok,non}); });
 M.avancer=function(R,ms){ const t0=performance.now(),L=R.lot; while(L&&L.length&&!R.fini){ const j=L[0]; let r; try{ r=j.g.next(); } catch(x){ L.shift(); j.non(x); continue; } if(r.done){ L.shift(); j.ok(); } if(performance.now()-t0>=ms) return; } };
-async function charger(R,t){ const c={...t,etat:'attente'},id=cle(t.k,t); R.tu.set(id,c); R.file++;
-  try{ if(t.k==='a') await altitude(R,c); else { const b=await (t.k==='r'?R.ar.r:t.k==='b'?R.ar.b:R.ar.s).tuile(t.z,t.x,t.y); if(R.fini) return; if(b){ await decoder(R,(t.k==='r'?routes:t.k==='b'?batiments:sols)(R,c,b)); } } c.etat='pret'; R.neuf=(R.neuf||0)+1; }
-  catch(x){ R.erreurs++; R.derniere=String(x&&x.message||x); R.tu.delete(id); R.pause=performance.now()+2500; }
-  finally{ R.file--; } }
+async function charger(R,t){ const gen=R.gen||0,mort=()=>R.fini||gen!==(R.gen||0),c={...t,etat:'attente'},id=cle(t.k,t); R.tu.set(id,c); R.file++;
+  try{ if(t.k==='a') await altitude(R,c); else { const b=await (t.k==='r'?R.ar.r:t.k==='b'?R.ar.b:R.ar.s).tuile(t.z,t.x,t.y); if(mort()) return; if(b){ await decoder(R,(t.k==='r'?routes:t.k==='b'?batiments:sols)(R,c,b)); } } if(mort()) return; c.etat='pret'; R.neuf=(R.neuf||0)+1; }
+  catch(x){ if(mort()) return; R.erreurs++; R.derniere=String(x&&x.message||x); R.tu.delete(id); R.pause=performance.now()+2500; }
+  finally{ if(gen===(R.gen||0)) R.file--; } }
+/* La même carte sert à la conduite suivante : les carreaux complets sont gardés, les lectures interrompues sont refaites. */
+M.reprendre=function(R){ R.gen=(R.gen||0)+1; R.file=0; R.lot=[]; R.fil=null; [...R.tu].forEach(([id,c])=>{ if(c.etat!=='pret') liberer(R,c,id); }); Object.assign(R,{fini:false,C:[],guide:null,force:null,cb:null,rv:0,tm:0,erreurs:0}); return R; };
+/* Endroit exact de la voiture sur la carte : rue, distance depuis son début, sens */
+M.ici=function(st){ const R=st.T.reseau,r=R.src[Math.floor(st.car.s)],x=R.L.find(q=>r<=q.r1+1e-6)||R.L[R.L.length-1],d=cl(r-x.r0,0,x.e.L); return {e:x.e,s:x.s,u:x.s>0?d:x.e.L-d}; };
 /* Une passe : demande ce qui manque, rend ce qui est trop loin. */
 M.suivre=function(R,la,lo){ R.pos={lat:la,lon:lo}; const L=besoins(R),veut=new Set(L.map(t=>cle(t.k,t))); let manque=0,loin=1e9; for(const t of L){ const q=R.tu.get(cle(t.k,t)); if(q&&q.etat==='pret') continue; manque++; if(t.k==='r') loin=Math.min(loin,t.d); if(!q&&R.file<10&&!(R.pause>performance.now())) charger(R,t); }
   R.total=L.length; R.manque=manque; R.charge=Math.min(M.RAYON,loin); // rayon où toutes les routes sont présentes

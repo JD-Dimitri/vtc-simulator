@@ -79,4 +79,10 @@ Contrôles automatiques sur carte fabriquée, ordinateur et téléphone : adress
 
 Essais sur les vraies cartes, conduits par un pilote d'essai : Épernay vers 12 rue Pasteur, Avize, 14,1 km jusqu'à l'arrivée ; Louvre vers 10 rue de la Paix, Paris, 2,1 km jusqu'à l'arrivée. Calcul de l'itinéraire : moins de 0,4 s sur l'ordinateur de test.
 
+### Courses entre deux vraies adresses (28/12/2026)
+
+Contrôles automatiques sur carte fabriquée : tracé, distances et prix de chaque demande, voiture au même endroit après l'acceptation, client rejoint et dépose à moins de 32 m des adresses, kilomètres à vide et en charge, reprise au point de dépose.
+
+Essai sur la vraie carte : Reims, 21 rue David vers 22 rue Pierre Corneille, 1,4 km d'approche et 2 km de course, conduits par un pilote d'essai jusqu'à la dépose. Demandes également produites à Paris et à Épernay, en 3 s environ.
+
 Non vérifié : fluidité sur un vrai téléphone et avec une carte graphique ; mémoire d'un téléphone pour Paris sur 20 km ; pays autres que la France ; essai à la main par le propriétaire.

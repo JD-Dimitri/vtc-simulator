@@ -36,7 +36,7 @@ I.calcul=function*(R,dep,but){ const T=new Tas(),V=new Map(),c=N.point(but.e,but
 const dire=(st,t,k)=>(st.api.toast(st,t,k||'info'),true);
 I.annuler=st=>{ st.iti=null; const R=st.T.reseau; if(R) R.guide=null; };
 /* but : résultat de I.chercher. o.arrive : à appeler à l'arrivée, sinon le guidage se termine. */
-I.vers=function(st,but,o){ const g=GEO.versGeo(st.T.reseau.o,...N.point(but.e,but.u)); st.iti={but,geo:g,o:o||{},etat:'calcul',t:0,s:null,reste:null}; lancer(st); return st.iti; };
+I.vers=function(st,but,o){ const g=but.geo||GEO.versGeo(st.T.reseau.o,...N.point(but.e,but.u)); st.iti={but,geo:g,o:o||{},etat:'calcul',t:0,s:null,reste:null}; lancer(st); return st.iti; };
 /* Premier morceau du parcours assez loin pour être encore changé, sans défaire un choix de la personne */
 function amorce(st){ const R=st.T.reseau,v=Math.abs(st.car.v),L=R.L; let k=L.findIndex(x=>x.r1-R.rv>N.GARDE+6+v*3); if(k<0) k=L.length-1; const f=L.indexOf(R.force); return Math.max(k,f); }
 const lieuSurFil=(R,but,mini)=>{ for(const x of R.L){ if(x.e!==but.e) continue; const p=x.r0+(x.s>0?but.u:but.e.L-but.u); if(p>R.rv-45&&!(p<mini)) return p; } return null; };
@@ -56,12 +56,33 @@ I.minutes=function(st){ const it=st.iti,d=I.reste(st); if(d==null) return null; 
 /* Prochaine manœuvre annoncée par le GPS : { d, t } en mètres et en toutes lettres */
 I.suivante=function(st){ const R=st.T.reseau,it=st.iti; if(!it) return null; if(it.etat!=='pret') return {d:null,t:it.etat==='aucun'?'Demi-tour conseillé':it.etat==='attente'?'La carte se charge jusqu’à l’adresse':'Calcul de l’itinéraire'}; const s=st.car.s,rond=x=>x&&N.anneau(x.e,x.s),A=R.J.filter(j=>j.s!=null&&j.s>s+2&&(it.s==null||j.s<it.s)),nom=RESEAU.nomDe;
   for(let i=0;i<A.length;i++){ const j=A[i],q=R.L[j.i],d=j.s-s; if(rond(j.pris)){ if(rond(q)) continue; let n=0; for(const k of A.slice(i+1)){ if(k.L.some(o=>!rond(o)&&o.e.rg>0)) n++; if(!rond(k.pris)) return {d,t:'Rond-point, '+(n===1?'1re':n+'e')+' sortie : '+nom(k.pris.e)}; } return {d,t:'Rond-point'}; } if(rond(q)) return {d,t:'Sortez : '+nom(j.pris.e)}; const k=RESEAU.sens(j.pris); if(j.L.length>1&&k!=='S') return {d,t:(k==='L'?'À gauche : ':'À droite : ')+nom(j.pris.e)}; }
-  const r=I.reste(st); return {d:r,t:it.s!=null?'Arrivée : '+it.but.nom:'Continuez tout droit'}; };
-I.maj=function(st){ const it=st.iti; if(!it) return; const R=st.T.reseau,c=st.car,b=it.but,t=st.t; if(R.rv<it.mini) it.mini=0; const p=lieuSurFil(R,b,it.mini),av=it.s; it.s=p==null?null:N.indice(R,p);
-  if(av!=null&&(it.s==null||c.s>it.s+35)&&c.s>av+30){ it.s=null; it.mini=R.rv; it.etat='refaire'; dire(st,'Adresse dépassée : nouveau calcul','warn'); }
+  const r=I.reste(st); return {d:r,t:it.s!=null?(it.o.engin==='prise'?'Client : ':'Arrivée : ')+it.but.nom:'Continuez tout droit'}; };
+/* ---------- Courses entre deux vraies adresses ---------- */
+const calculer=(R,dep,but)=>new Promise((ok,non)=>{ let r=null; (R.lot=R.lot||[]).unshift({g:(function*(){ r=yield* I.calcul(R,dep,but); })(),ok:()=>ok(r),non}); });
+const hasard=L=>L[Math.floor(Math.random()*L.length)];
+/* Une adresse au hasard, à une distance comprise entre a et b mètres d'un point ; sans numéro connu, le milieu d'une rue */
+async function adresseAuHasard(R,x,z,a,b){ const t=Math.random()*2*Math.PI,d=a+Math.random()*(b-a),X=x+Math.sin(t)*d,Z=z+Math.cos(t)*d,c=N.carreau(R,'r',X,Z,14); if(!c||c.etat!=='pret') return null; const bon=e=>e.nom&&e.rg>=1&&e.rg<=5&&!e.lien&&!e.pont&&!e.tun&&e.L>25; let L=[]; try{ L=(await adresses(R,X,Z)).filter(q=>/^[1-9]/.test(q.n)); } catch(e){ L=[]; }
+  if(L.length){ const q=hasard(L),s=GEO.versScene(R.o,q.la,q.lo),E=[]; (rues(R).get(q.r)||[]).forEach(g=>E.push(...g.E.filter(bon))); const m=accrocher(E,s.x,s.z); if(!m||m.d>45) return null; return {e:m.e,u:m.u,nomRue:m.e.nom,nom:q.n+' '+m.e.nom,ville:q.v,exact:true,geo:{lat:q.la,lon:q.lo}}; }
+  const E=(c.aretes||[]).filter(bon); if(!E.length) return null; const e=hasard(E); return {e,u:e.L/2,nomRue:e.nom,nom:e.nom,ville:'',exact:false,geo:GEO.versGeo(R.o,...N.point(e,e.L/2))}; }
+/* Trajet complet, un point par mètre : de la voiture au client, puis du client à la dépose */
+function trace(M){ const X=[],Z=[]; for(const [e,s,a,l] of M) for(let k=0;k<l;k++){ const p=N.point(e,s>0?a+k:a-k); X.push(p[0]); Z.push(p[1]); } return {X:Float32Array.from(X),Z:Float32Array.from(Z),length:X.length+9}; }
+const part=q=>[q.e,q.s,q.s>0?0:q.e.L,q.l];
+I.course=async function(st){ const R=st.T.reseau; for(let k=0;k<40&&!R.fini&&!st.ended;k++){ const p=GEO.position(st),x=R.L[amorce(st)],av=Math.max(0,x.r1-(R.src[Math.floor(st.car.s)]||0)),pr=await adresseAuHasard(R,p.x,p.z,300,2200); if(!pr||pr.e===x.e) continue; const q=N.point(pr.e,pr.u),de=await adresseAuHasard(R,q[0],q[1],1800,8000); if(!de||de.e===pr.e||R.fini) continue;
+    const a=await calculer(R,x,pr); if(!a||a.dist+av>6000) continue; const f=a.L[a.L.length-1],r=f.s>0?pr.e.L-pr.u:pr.u,b=await calculer(R,{e:pr.e,s:f.s},de); if(!b||b.dist+r>hyp(...N.point(de.e,de.u).map((v,i)=>v-q[i]))*2+1500) continue;
+    const i=R.L.indexOf(x); if(i<0) continue; const avant=R.L.slice(0,i+1).filter(y=>y.r1>R.rv).map(y=>{ const d=Math.max(0,R.rv-y.r0); return [y.e,y.s,y.s>0?d:y.e.L-d,y.e.L-d]; }); const m1=[...avant,...a.L.slice(1).map(part)],t=trace([...m1,[pr.e,f.s,pr.u,r],...b.L.slice(1).map(part)]);
+    return {pr,de,prise:m1.reduce((n,y)=>n+y[3],0),dist:r+b.dist,temps:b.temps+r/9,trace:t}; } return null; };
+/* Course acceptée : guidage jusqu'au client, puis, dès qu'il est rejoint, jusqu'à la dépose */
+I.service=function(st,C){ if(st.prise==null) st.prise=1e9; I.vers(st,C.pr,{engin:'prise',suite:C.de}); };
+/* Part de la course déjà faite, de 0 à 1 */
+I.part=function(st){ const it=st.iti; if(!it||it.o.engin!=='depose') return 0; const r=I.reste(st); if(r==null) return 0; it.total=Math.max(it.total||0,r); return it.total?1-r/it.total:0; };
+function tenir(st,it){ if(it.o.engin==='prise'){ if(st.prise==null){ st.distPrise=st.car.dist; I.vers(st,it.o.suite,{engin:'depose'}); return; } st.prise=it.s==null?1e9:it.s; } else { st.endS=it.s==null?1e9:it.s; if(it.s==null) st.arrivalZone=false; } }
+
+I.maj=function(st){ const it=st.iti; if(!it) return; suivreIti(st,it); if(st.iti===it&&it.o.engin) tenir(st,it); };
+function suivreIti(st,it){ const R=st.T.reseau,c=st.car,b=it.but,t=st.t; if(R.rv<it.mini) it.mini=0; const p=lieuSurFil(R,b,it.mini),av=it.s; it.s=p==null?null:N.indice(R,p);
+  if(av!=null&&(it.s==null||c.s>it.s+35)&&c.s>av+30){ it.s=null; it.mini=R.rv; it.etat='refaire'; if(it.o.engin==='depose') st.fauter('Point de dépose dépassé',1,'overshoot'); dire(st,'Adresse dépassée : nouveau calcul','warn'); }
   if(it.etat==='pret'){ if(it.s!=null&&Math.abs(c.v)<.3&&Math.abs(c.s-it.s)<25&&!it.o.engin){ const f=it.o.arrive; I.annuler(st); dire(st,'Vous êtes arrivé : '+b.nom,'ok'); f&&f(); return; }
     if(it.s==null){ const x=R.L[R.L.length-1],a=it.idx.get(x.e); if(!(a&&a[x.s>0?0:1]!=null)&&!it.plan.L.some(q=>q.e===x.e&&q.s===x.s)){ it.etat='refaire'; dire(st,'Autre rue prise : nouveau calcul de l’itinéraire'); } } }
-  if(it.etat==='refaire') lancer(st); else if((it.etat==='attente'||it.etat==='aucun')&&t-(it.t||0)>4){ if(it.t) lancer(st); it.t=t; } };
+  if(it.etat==='refaire') lancer(st); else if((it.etat==='attente'||it.etat==='aucun')&&t-(it.t||0)>4){ if(it.t) lancer(st); it.t=t; } }
 /* Adresse donnée avant le départ : cherchée à mesure que la carte arrive, du plus proche au plus loin */
 I.viser=async function(st,texte,o){ const R=st.T.reseau,q=I.lire(texte); for(;;){ if(R.fini||st.ended) return null; const p=GEO.position(st),tout=!R.manque,L=await I.chercher(R,texte,p.x,p.z).catch(()=>[]); if(R.fini||st.ended||st.iti) return null; const x=L.ailleurs?null:q.ville?L.find(r=>net(r.ville).includes(q.ville))||(tout?L[0]:null):L.find(r=>tout||r.d<R.charge); if(x) return I.vers(st,x,o); if(tout){ dire(st,'Adresse introuvable à moins de 20 km : '+texte+'. Cherchez-la dans le téléphone.','warn'); return null; } await new Promise(r=>setTimeout(r,2500)); } };
 window.ITI=I;

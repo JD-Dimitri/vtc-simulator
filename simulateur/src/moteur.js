@@ -946,7 +946,7 @@ function physics(st,dt){
 function dialogs(st){
   if(st.dialog){ if(st.t-st.dialog.t0>(st.dialog.timeout||18)){ answer(st,-1); } return; }
   if(st.prise!=null) return; // personne à bord pendant l'approche
-  const frac=st.car.s/st.endS;
+  const frac=st.T.reseau?ITI.part(st):st.car.s/st.endS;
   const nx=st.dialogQ.find(d=>!d.done && frac>=d.at);
   if(nx){ nx.done=true; st.dialog=Object.assign({t0:st.t},nx); renderDialog(st); if(st.audio) st.audio.ding(); }
 }
@@ -982,15 +982,15 @@ function pas1(st,dt){
   const c=st.car;
   if(st.T.fin&&c.s>st.T.fin&&!st.horsZone){ st.horsZone=true; toast(st,'Fin de la zone documentée. La route continue dans un décor inventé, moins détaillé.','warn'); } else if(st.horsZone&&c.s<st.T.fin-20) st.horsZone=false;
   if(c.s>=st.endS-60 && !st.arrivalZone){ st.arrivalZone=true; toast(st,st.mode==='free'?'Fin du parcours : arrêtez-vous à droite':'📍 Point de dépose : arrêtez-vous sur la droite','info'); }
-  if(st.arrivalZone && Math.abs(c.v)<0.3 && c.s>st.endS-70){ st.arrT=(st.arrT||0)+dt; if(st.arrT>1.2&&!MONTEE.descendre(st,()=>endRun(st,'arrive'))) endRun(st,'arrive'); } else st.arrT=0;
-  if(c.s>=st.endS+40){ fault(st,'Point de dépose dépassé',1,'overshoot'); endRun(st,'arrive'); }
+  if(st.arrivalZone && Math.abs(c.v)<0.3 && (st.T.reseau?Math.abs(c.s-st.endS)<25:c.s>st.endS-70)){ st.arrT=(st.arrT||0)+dt; if(st.arrT>1.2&&!MONTEE.descendre(st,()=>endRun(st,'arrive'))) endRun(st,'arrive'); } else st.arrT=0;
+  if(!st.T.reseau&&c.s>=st.endS+40){ fault(st,'Point de dépose dépassé',1,'overshoot'); endRun(st,'arrive'); }
   if(st.opts.maxTime && st.t>st.opts.maxTime) endRun(st,'time');
 }
 function endRun(st,reason){
   if(st.ended) return; st.ended=true;
   const c=st.car;
   const res={reason,elim:st.elim,faults:st.faults.slice(),ded:st.ded,conduite:Math.max(0,10-st.ded),harsh:st.harsh,dist:c.dist,time:st.t,fuelL:c.fuelL,kWh:c.kWh||0,voiture:st.voiture.id,evPct:c.dist>0?c.evDist/c.dist:0,
-    l100:c.dist>200?c.fuelL/(c.dist/100000):0,fines:st.fines,points:st.points,infr:st.infr||[],dialogs:st.dialogLog,signsSeen:[...st.signsSeen],arrived:reason==='arrive',soc:c.soc,odo:c.odo};
+    l100:c.dist>200?c.fuelL/(c.dist/100000):0,fines:st.fines,points:st.points,infr:st.infr||[],dialogs:st.dialogLog,signsSeen:[...st.signsSeen],arrived:reason==='arrive',soc:c.soc,odo:c.odo}; if(st.T.reseau){ res.point=RESEAU.ici(st); res.distPrise=st.distPrise; }
   Drive.mes=st.mes; Drive.choc=st.choc||null; setTimeout(()=>{ const cb=st.opts.onEnd; Drive.stop(true); cb && cb(res); },reason==='elim'?0:600);
 }
 Drive.getState=()=>R;
