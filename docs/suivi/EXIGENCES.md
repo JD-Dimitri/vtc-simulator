@@ -6,7 +6,7 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 
 | N° | Exigence | État | Précision |
 |---|---|---|---|
-| 1, 2 | Rotation des personnages « en roue de vélo » | fait | Reproduite, cause mesurée, corrigée, contrôlée : `DIAGNOSTICS.md`. Le contrôle couvre la marche, la course et les pauses des passants. Pentes, demi-tours et reprises : voir `COUVERTURE.md` |
+| 1, 2 | Rotation des personnages « en roue de vélo » | fait | Reproduite, cause mesurée, corrigée, contrôlée : `DIAGNOSTICS.md`. Le contrôle couvre la marche, la course et les pauses des passants. Pentes et demi-tours mesurés : `COUVERTURE.md` |
 | 3 | Téléphone interactif du chauffeur | fait | Demandes, accepter ou refuser, course en sept étapes, activité, compte, vue agrandie. Connexion réelle avec le serveur local |
 | 4 | Téléphones des passagers tenus en main | fait | Main droite, données fictives. L'écran se regarde ; il ne se manipule pas encore |
 | 5 | Voir depuis un personnage, revenir au chauffeur | fait | Occupants et passants proches. Pas encore les occupants des autres voitures |
@@ -18,7 +18,7 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 
 | Section | État | Ce qui existe | Ce qui manque |
 |---|---|---|---|
-| 02 Personnages | partiel | Rotations sans accumulation, os propres à chaque personnage | Passants sur un trottoir en pente, livreurs, éboueurs ; variété des visages |
+| 02 Personnages | partiel | Rotations sans accumulation, os propres à chaque personnage, marche en pente, demi-tours, apparences variées | Livreurs, éboueurs ; variété des visages |
 | 03 Téléphone du chauffeur | partiel | Voir lot 1 | Téléphone tenu en main ; saisie directement dans la scène (elle passe par la vue agrandie) |
 | 04 Téléphones des passagers | partiel | Réservation, destination et trajet | Notifications liées au scénario, gestes variés |
 | 05 Vues | partiel | Cinq places, regard libre, passagers, passants, vue extérieure | Occupants des autres véhicules |

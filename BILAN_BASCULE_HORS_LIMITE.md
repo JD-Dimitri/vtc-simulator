@@ -23,6 +23,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 - Téléphones des passagers tenus en main ; vue depuis un passager ou un passant.
 - Approche du client conduite avant la prise en charge ; même position sur tous les écrans.
 - Première route réelle : D 10 de Cuis à Avize, 6,6 km (`simulateur/scripts/lieu-reel.py`).
+- Passants : marche en pente, demi-tours, apparences variées ; passagers tous différents.
 - Chargement de la voiture pris en compte (passagers et valises).
 
 ## Fonctionnalités réunies dans une seule application
@@ -109,7 +110,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 
 ## Prochaine action concrète
 
-Marche sur trottoir en pente et variété des passants, puis réseau routier à la place de la route unique (voir l'architecture dans `docs/suivi/EXIGENCES.md`).
+Réseau routier à la place de la route unique (voir l'architecture dans `docs/suivi/EXIGENCES.md`).
 
 ## Progression
 

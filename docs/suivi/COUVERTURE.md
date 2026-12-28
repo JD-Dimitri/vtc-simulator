@@ -35,8 +35,9 @@ Mise à jour : 28/12/2026. **C** : contrôle automatique. **V** : regardé sur u
 | Personnage | Animation | Objet porté | Terrain | Caméra | État |
 |---|---|---|---|---|---|
 | Passant | marche, pauses | sac ou aucun | trottoir plat | conducteur, extérieur | C |
-| Passant | marche | – | trottoir en pente | – | non vérifié |
-| Passant | arrêt, reprise | – | plat | – | C pour les rotations, non mesuré pour les pieds |
+| Passant | marche | aucun | pente de 8 %, montée et descente | mesure sans caméra | C : hauteur du pied à 1 cm près de celle du plat, buste droit |
+| Passant | demi-tour | – | plat | mesure sans caméra | C : pivot puis départ, sans marche à reculons |
+| Passant | arrêt, reprise | – | plat | – | C pour les rotations |
 | Coureur | course | aucun | plat | – | C pour les rotations |
 | Chauffeur | assis, mains au volant | téléphone sur support | voiture | conducteur | V |
 | Passager | assis | téléphone en main droite | voiture | ses yeux, conducteur | C |

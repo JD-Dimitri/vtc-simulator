@@ -9,6 +9,8 @@ Mise à jour : 28/12/2026. Formats : ordinateur 1366 × 768 et téléphone 390 �
 | Compte sur le téléphone du chauffeur, avec le vrai serveur PHP local | 15 sur 15 | version `87a2b97` |
 | Route réelle et berline de référence | 10 sur 10 sur ordinateur, 10 sur 10 sur téléphone | version de ce lot |
 | Navigation, toutes les pages, langues | 140 sur 140 sur ordinateur, 141 sur 141 sur téléphone | version de ce lot |
+| Marche à 8 % de pente, demi-tour, variété | 4 sur 4 sur ordinateur et sur téléphone | version de ce lot |
+| Suite complète, format téléphone, version `4bc415c` | 406 réussis, 2 échecs corrigés depuis (détail dans `DIAGNOSTICS.md`) | GitHub Actions |
 | Suite complète | exécutée par GitHub Actions à chaque envoi : lire le résultat du dernier envoi | https://github.com/JD-Dimitri/vtc-simulator/actions |
 
 ## Mesures sur la D 10
@@ -29,5 +31,4 @@ Mise à jour : 28/12/2026. Formats : ordinateur 1366 × 768 et téléphone 390 �
 
 - Fluidité sur un vrai téléphone et sur un ordinateur avec carte graphique.
 - Essai à la main du parcours complet par le propriétaire.
-- Marche des passants en pente, contact des pieds pendant les demi-tours.
 - Comparaison de la physique avec un logiciel ou des mesures de référence. Ces contrôles prouvent la cohérence du calcul, pas l'exactitude d'une voiture réelle.

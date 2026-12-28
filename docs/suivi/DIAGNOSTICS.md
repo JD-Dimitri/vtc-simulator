@@ -24,3 +24,13 @@
 
 - **Cause** : l'interpolation du tracé manquait d'un point après l'arrivée.
 - **Correction** : prolongement en ligne droite du dernier segment. Écart de pas : 0,32 m avant, 0,006 m après.
+
+## Suite complète du 28/12/2026, format téléphone : deux échecs
+
+- **Vue depuis un passant** : le contrôle attendait 400 ms. Sur la machine de GitHub, aucune image n'avait encore été calculée. Il attend maintenant trois images ; les seuils n'ont pas changé.
+- **Place 5, « on ne voit pas son propre corps »** : la directive demande de voir ses mains et son téléphone depuis la place d'un passager. Le corps reste donc visible, sauf la tête. Le contrôle vérifie cette règle, ainsi que les autres occupants.
+
+## Passants sur une rue en pente et demi-tours (28/12/2026)
+
+- **Observé** : l'animation est faite pour un sol plat ; à 8 % de pente, un pied entrait dans le sol de 2 à 3 cm et l'autre flottait. Au demi-tour, la personne glissait de côté en pivotant.
+- **Correction** : cheville, genou et pied suivent la pente (`vie.js`, `V.incliner`) ; la personne pivote sur place, puis repart.
