@@ -85,4 +85,23 @@ Contrôles automatiques sur carte fabriquée : tracé, distances et prix de chaq
 
 Essai sur la vraie carte : Reims, 21 rue David vers 22 rue Pierre Corneille, 1,4 km d'approche et 2 km de course, conduits par un pilote d'essai jusqu'à la dépose. Demandes également produites à Paris et à Épernay, en 3 s environ.
 
+### Zone légère de 300 km (28/12/2026)
+
+| Lieu | Carreaux | Données ajoutées | Durée de chargement |
+|---|---|---|---|
+| Épernay | 53 | 20,9 Mo | 18 s |
+| Chamonix | 42 | 15,5 Mo | 15 s |
+| Lausanne | 53 | 28,7 Mo | 18 s |
+
+Ces mesures comprennent la fin du chargement de la zone détaillée pendant la même période.
+
+| Grand trajet | À vol d'oiseau | Distance estimée au départ | Durée estimée |
+|---|---|---|---|
+| Épernay, 10 rue de la Paix à Paris | 120 km | 147 km | 1 h 57 |
+| Épernay, Lille | 190 km | 231 km | 2 h 31 |
+| Épernay, Strasbourg | 281 km | 357 km | 3 h 44 |
+| Chamonix, Lyon | 159 km | 223 km | 2 h 13 |
+
+Un grand trajet a été conduit jusqu'au bout par un pilote d'essai : Épernay vers la rue de Vesle à Reims, 27,0 km pour 26,1 km annoncés. Les quatre autres sont calculés, pas conduits.
+
 Non vérifié : fluidité sur un vrai téléphone et avec une carte graphique ; mémoire d'un téléphone pour Paris sur 20 km ; pays autres que la France ; essai à la main par le propriétaire.

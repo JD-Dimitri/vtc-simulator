@@ -35,10 +35,11 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 
 - Courses entre deux vraies adresses : `coursesMonde` et `courseMonde` dans `app.js`, `ITI.course` et `ITI.service` dans `itineraire.js`. La carte reste en mémoire d'une conduite à l'autre (`RESEAU.reprendre`).
 
+- Zone légère de 300 km : `simulateur/src/lointain.js`. Tuiles de niveau 8 réduites à des cases de 1,6 km pour choisir la direction, altitudes de niveau 7, relief dessiné jusqu'à 120 km. Un grand trajet est précis sur 14 km et se prolonge en roulant (`lancerLoin` dans `itineraire.js`).
+
 ## Prochaine action
 
-1. Palier vers 300 km (idéal du propriétaire) : grandes routes des tuiles de niveau 8 ou 9, 11 à 24 Mo mesurés pour 300 km, et relief simplifié.
-2. Extension des commandes aux 35 autres modèles.
+1. Extension des commandes aux 35 autres modèles.
 
 ## Fonctionnalités réunies dans une seule application
 

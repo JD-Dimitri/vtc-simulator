@@ -89,3 +89,9 @@
 - Cause : il s'éteignait seul après 12 s. À 30 km/h, ou au feu rouge, le virage n'était pas encore atteint.
 - Correction : dans le monde réel, il s'éteint après le virage ou à la main. Les autres parcours ne changent pas. Contrôle ajouté.
 - Dans la même séquence, le message était caché par le choix de la rue : il s'affiche maintenant dessous.
+
+## Monde réel : vue coupée à 690 m (28/12/2026)
+
+- Constat : dans la première version du monde réel, le relief et les bâtiments au-delà de 690 m étaient construits mais pas affichés, et le ciel nuageux manquait.
+- Cause : le réglage de la fenêtre (`H.taille` dans `habitacle.js`) remettait la distance d'affichage des parcours fictifs après la préparation du décor.
+- Correction : le monde réel garde sa propre distance, 26 km, ou 125 km avec la zone de 300 km. Contrôle ajouté dans `tests/monde.mjs`.

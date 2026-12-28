@@ -27,13 +27,14 @@ const cle=(k,t)=>k+t.z+'/'+t.x+'/'+t.y;
 function besoins(R){ const p=R.pos,L=[],a=(k,r,z)=>U.autour(p.lat,p.lon,r,z).forEach(t=>L.push({k,...t})); a('a',M.RAYON+2000,12); a('r',M.RAYON,14); a('b',R.opts.bat,14); a('s',5500,13); a('g',M.RAYON,10); const poids={a:-6000,r:0,b:900,s:-500,g:3000}; return L.sort((x,y)=>x.d+poids[x.k]-y.d-poids[y.k]); }
 /* Lecture des tuiles par petites étapes, entre deux images. M.avancer(R,ms) y consacre au plus ms millisecondes. */
 const decoder=(R,g)=>new Promise((ok,non)=>{ (R.lot=R.lot||[]).push({g,ok,non}); });
+M.decoder=decoder;
 M.avancer=function(R,ms){ const t0=performance.now(),L=R.lot; while(L&&L.length&&!R.fini){ const j=L[0]; let r; try{ r=j.g.next(); } catch(x){ L.shift(); j.non(x); continue; } if(r.done){ L.shift(); j.ok(); } if(performance.now()-t0>=ms) return; } };
 async function charger(R,t){ const gen=R.gen||0,mort=()=>R.fini||gen!==(R.gen||0),c={...t,etat:'attente'},id=cle(t.k,t); R.tu.set(id,c); R.file++;
   try{ if(t.k==='a') await altitude(R,c); else { const b=await (t.k==='r'?R.ar.r:t.k==='b'?R.ar.b:R.ar.s).tuile(t.z,t.x,t.y); if(mort()) return; if(b){ await decoder(R,(t.k==='r'?routes:t.k==='b'?batiments:sols)(R,c,b)); } } if(mort()) return; c.etat='pret'; R.neuf=(R.neuf||0)+1; }
   catch(x){ if(mort()) return; R.erreurs++; R.derniere=String(x&&x.message||x); R.tu.delete(id); R.pause=performance.now()+2500; }
   finally{ if(gen===(R.gen||0)) R.file--; } }
 /* La même carte sert à la conduite suivante : les carreaux complets sont gardés, les lectures interrompues sont refaites. */
-M.reprendre=function(R){ R.gen=(R.gen||0)+1; R.file=0; R.lot=[]; R.fil=null; [...R.tu].forEach(([id,c])=>{ if(c.etat!=='pret') liberer(R,c,id); }); Object.assign(R,{fini:false,C:[],guide:null,force:null,cb:null,rv:0,tm:0,erreurs:0}); return R; };
+M.reprendre=function(R){ R.gen=(R.gen||0)+1; R.file=0; R.lot=[]; R.fil=null; [...R.tu].forEach(([id,c])=>{ if(c.etat!=='pret') liberer(R,c,id); }); LOIN.reprendre(R); Object.assign(R,{fini:false,C:[],guide:null,force:null,cb:null,rv:0,tm:0,erreurs:0}); return R; };
 /* Endroit exact de la voiture sur la carte : rue, distance depuis son début, sens */
 M.ici=function(st){ const R=st.T.reseau,r=R.src[Math.floor(st.car.s)],x=R.L.find(q=>r<=q.r1+1e-6)||R.L[R.L.length-1],d=cl(r-x.r0,0,x.e.L); return {e:x.e,s:x.s,u:x.s>0?d:x.e.L-d}; };
 /* Une passe : demande ce qui manque, rend ce qui est trop loin. */
@@ -154,7 +155,7 @@ function recentrer(st){ const R=st.T.reseau,T=st.T; M.avancer(R,1e9); const p=GE
 
 /* À chaque image : charge, libère, prolonge le fil et tient le décor à jour. */
 M.maj=function(st,dt){ const R=st.T.reseau; if(!R) return; const T=st.T,c=st.car; R.rv=R.src[Math.floor(c.s)]||0; const now=performance.now();
-  if(!(now-R.tm<700)){ R.tm=now; const p=GEO.position(st); M.suivre(R,p.geo.lat,p.geo.lon); if(hyp(p.x,p.z)>M.SEUIL) recentrer(st);
+  if(!(now-R.tm<700)){ R.tm=now; const p=GEO.position(st); M.suivre(R,p.geo.lat,p.geo.lon); LOIN.suivre(R); if(hyp(p.x,p.z)>M.SEUIL) recentrer(st);
     const x=R.L[R.L.length-1]; if(x.r1-R.rv<1700||(x.fin&&sorties(x.e,x.s).length)){ const r=x.r1,n=R.L.length; allonger(R,2600); if(R.L.length>n){ const i0=lisser(R,r); evenements(R,r); if(i0<c.s+800) refaire(st,i0); } }
     if(R.L.length>400){ const k=R.L.findIndex(q=>q.r1>R.rv-1500); if(k>0){ R.L.splice(0,k); R.J=R.J.filter(j=>(j.i-=k)>=0); R.fil=new Set(R.L.map(q=>q.e)); } }
     const reste=R.ns-c.s; if(x.fin&&reste<60&&!st._impasse){ st._impasse=true; st.api.toast(st,R.charge<900?'La carte de la suite n’est pas encore chargée : arrêtez-vous':'Fin de la rue sur la carte. Arrêtez-vous, puis faites demi-tour','warn'); } if(reste>80) st._impasse=false; }
