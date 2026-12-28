@@ -76,3 +76,9 @@
 
 - Constat : rayon de 1,8 m quand deux carrefours sont à moins de 15 m ; la voiture sortait de la chaussée.
 - Correction : le lissage s'élargit jusqu'à un rayon de 5 m environ ; une rue qui demande plus de 135° d'un coup n'est pas proposée.
+
+## Décor recalculé sans fin (28/12/2026)
+
+- Constat : pendant l'enregistrement d'une séquence à Paris, l'image s'est bloquée. L'horloge de l'enregistrement est arrêtée pendant une image : une boucle sans fin y devient visible. En conduite normale, elle prenait 8 ms par image sans rien produire.
+- Cause : entre 90 et 250 m de déplacement, la liste des bâtiments était redemandée à chaque passage, même terminée.
+- Correction : la position de la dernière vérification complète est retenue. Contrôle ajouté dans `tests/monde.mjs` : tous les 110 m, le calcul doit s'arrêter.
