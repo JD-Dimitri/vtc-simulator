@@ -84,15 +84,16 @@ function renderGauge(){
 /* ---------------- Routeur ---------------- */
 const VIEWS={};
 function go(v){ if(location.hash==='#'+v) route(); else location.hash=v; }
-const ESPACE={fiche:'formation',parcours:'formation',cartes:'formation',revisions:'formation',panneaux:'formation',infractions:'formation',calculs:'formation',theorique:'examens',pratique:'examens',carte:'outils',chauffeur:'outils',gestion:'outils',conduite:'outils',passagers:'outils',planete:'outils',limites:'accueil',admin:'connexion'};
-const SOUS={examens:[['theorique','Théorique'],['pratique','Pratique d’admission']],outils:[['carte','Carte pro'],['chauffeur','Courses'],['gestion','Gestion'],['conduite','Conduite']]};
+/* Page vers onglet. Les anciennes adresses (outils, histoire, conduite…) restent valables. */
+const ESPACE={fiche:'formation',parcours:'formation',cartes:'formation',revisions:'formation',panneaux:'formation',infractions:'formation',histoire:'formation',conduite:'simulateur',chauffeur:'simulateur',passagers:'simulateur',planete:'simulateur',theorique:'examens',pratique:'examens',outils:'metier',carte:'metier',gestion:'metier',calculs:'metier',limites:'accueil',admin:'connexion'};
+const SOUS={formation:[['formation','Formation'],['panneaux','Code de la route'],['histoire','Histoire de l’automobile']],simulateur:[['conduite','Conduite'],['chauffeur','Courses'],['passagers','Passagers'],['planete','Planète']],examens:[['theorique','Théorique'],['pratique','Pratique d’admission']],metier:[['carte','Carte pro'],['gestion','Gestion'],['calculs','Calculs']]};
 function sousMenu(tv,v){ const n=$('#sous'), L=SOUS[tv]; n.hidden=!L; n.innerHTML=L?L.map(([k,t])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${t}</a>`).join(''):''; }
 function route(){
   if(window.Drive && Drive.isRunning()) return;
   stopExamTimer();
   const h=(location.hash||'#accueil').slice(1); const [v,arg]=h.split('-');
   const tv=ESPACE[v]||v; if(typeof arreterP==='function') arreterP();
-  $$('#tabs a').forEach(a=>a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); $('#tabs').classList.remove('open'); $('.back').hidden=v==='accueil'; document.title=($('#tabs a[aria-current]')||{textContent:'VTC'}).textContent+' · VTC SIMULATOR';
+  $$('#tabs a').forEach(a=>a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); $('#tabs').classList.remove('open'); $('.back').hidden=v==='accueil'; document.body.dataset.page=v; document.title=($('#tabs a[aria-current]')||{textContent:'VTC'}).textContent+' · VTC SIMULATOR';
   const fn=VIEWS[v]||VIEWS.accueil; $('#app').innerHTML=''; fn(arg); langPage(v); sousMenu(tv,v); window.scrollTo(0,0); renderGauge();
 }
 window.addEventListener('hashchange',route);
@@ -565,4 +566,4 @@ const themeUi=c=>{ document.documentElement.dataset.ui=c?'clair':'sombre'; $$('.
 $$('.ui').forEach(b=>b.onclick=e=>{ e.stopPropagation(); themeUi(document.documentElement.dataset.ui!=='clair'); }); let u0='';try{u0=localStorage.getItem('vtc-ui')}catch(e){} themeUi(u0==='clair');
 $('#tabs .croix').onclick=()=>$('.burger').click();
 $('.burger').onclick=e=>{ e.currentTarget.setAttribute('aria-expanded',$('#tabs').classList.toggle('open')); };
-$('.back').onclick=()=>{ const [v,a]=location.hash.slice(1).split('-'); go(v==='fiche'?'parcours-'+(fiche(a)||{group:'A'}).group:['parcours','cartes','revisions'].includes(v)?'formation':['panneaux'].includes(v)&&!a?'fiche-C1':v==='calculs'?'formation-B':a?v:ESPACE[v]&&ESPACE[v]!==v?ESPACE[v]:'accueil'); };
+$('.back').onclick=()=>{ const [v,a]=location.hash.slice(1).split('-'); go(v==='fiche'?'parcours-'+(fiche(a)||{group:'A'}).group:['parcours','cartes','revisions'].includes(v)?'formation':['panneaux'].includes(v)&&!a?'fiche-C1':a?v:ESPACE[v]&&ESPACE[v]!==v?ESPACE[v]:'accueil'); };

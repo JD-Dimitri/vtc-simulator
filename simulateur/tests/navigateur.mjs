@@ -21,30 +21,34 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   await p.goto(U); await t(400);
 
   // Toutes les pages : pas de débordement, un titre, pas de « undefined »
-  const pages = ['accueil', 'formation', 'examens', 'outils', 'passagers', 'planete', 'histoire', 'contact', 'connexion', 'admin', 'theorique-bilan', 'cartes', 'revisions', 'limites', 'panneaux', 'panneaux-entrainement', 'panneaux-situations', 'panneaux-examen', 'panneaux-revision', 'theorique', 'pratique', 'carte', 'chauffeur', 'gestion', 'conduite', ...'ABCD'.split('').map((g) => `parcours-${g}`), ...(await e(() => FICHES.map((l) => `fiche-${l.id}`))), ...(await e(() => FORM_MODULES.map((m) => `formation-${m}`))), ...(await e(() => Object.keys(ATELIERS.labs).map((k) => `calculs-${k}`)))];
+  const pages = ['accueil', 'formation', 'examens', 'simulateur', 'metier', 'outils', 'passagers', 'planete', 'histoire', 'contact', 'connexion', 'admin', 'theorique-bilan', 'cartes', 'revisions', 'limites', 'panneaux', 'panneaux-entrainement', 'panneaux-situations', 'panneaux-examen', 'panneaux-revision', 'theorique', 'pratique', 'carte', 'chauffeur', 'gestion', 'conduite', ...'ABCD'.split('').map((g) => `parcours-${g}`), ...(await e(() => FICHES.map((l) => `fiche-${l.id}`))), ...(await e(() => FORM_MODULES.map((m) => `formation-${m}`))), ...(await e(() => Object.keys(ATELIERS.labs).map((k) => `calculs-${k}`)))];
   for (const r of pages) {
     await aller(r); await e(() => document.querySelectorAll('#app details').forEach((d) => { d.open = true; })); await t(30);
     const z = await e(() => ({ l: document.documentElement.scrollWidth <= innerWidth, h: !!document.querySelector('#app h1'), u: /undefined|NaN|\[object/.test(document.querySelector('#app').innerText) }));
     v(`${n} ${r}`, z.l && z.h && !z.u, JSON.stringify(z));
   }
 
-  // Cinq espaces, sous-rubriques, anciens raccourcis
-  v(`${n} sept onglets, dans l'ordre demandé`, (await e(() => [...document.querySelectorAll('#tabs a')].map((a) => a.textContent).join('|'))) === 'Entrée|Histoire de l’automobile|La formation VTC et ses modules|Examens : entraînements|Outils VTC numériques interactifs|Contact|Connexion');
-  for (const [r, onglet, sous] of [['theorique', 'examens', 2], ['pratique', 'examens', 2], ['carte', 'outils', 4], ['gestion', 'outils', 4], ['conduite', 'outils', 4], ['panneaux', 'formation', 0], ['calculs', 'formation', 0], ['histoire', 'histoire', 0]]) {
+  // Sept onglets, sous-rubriques, anciennes adresses. Attentes changées le 28/12/2026 avec le design validé : onglets courts,
+  // l'histoire passe dans Cours, la conduite dans Simulateur, les calculs dans Métier. Chaque ancienne adresse reste contrôlée.
+  v(`${n} sept onglets, dans l'ordre demandé`, (await e(() => [...document.querySelectorAll('#tabs a')].map((a) => a.textContent).join('|'))) === 'Entrée|Cours|Simulateur|Examens|Métier|Contact|Connexion');
+  if (!tactile) v(`${n} onglets sur une seule ligne`, await e(() => new Set([...document.querySelectorAll('#tabs a')].map((a) => Math.round(a.getBoundingClientRect().top))).size === 1 && document.querySelector('.top').offsetHeight < 80));
+  for (const [r, onglet, sous] of [['theorique', 'examens', 2], ['pratique', 'examens', 2], ['outils', 'metier', 3], ['carte', 'metier', 3], ['gestion', 'metier', 3], ['calculs', 'metier', 3], ['conduite', 'simulateur', 4], ['chauffeur', 'simulateur', 4], ['passagers', 'simulateur', 4], ['planete', 'simulateur', 4], ['panneaux', 'formation', 3], ['histoire', 'formation', 3]]) {
     await aller(r); v(`${n} raccourci ${r}`, await e(([o, k]) => document.querySelector('#tabs a[aria-current]')?.dataset.v === o && document.querySelectorAll('#sous a').length === k, [onglet, sous]));
   }
-  await aller('outils'); v(`${n} outils ouvre une rubrique`, (await e(() => document.querySelectorAll('#sous a').length)) === 4 && await e(() => document.querySelector('#app h1').textContent.startsWith('Outils')));
+  await aller('outils'); v(`${n} ancienne adresse outils : page Métier`, await e(() => document.querySelector('#app h1').textContent === 'Métier' && document.querySelectorAll('#app .card h3 a').length === 3));
+  await aller('simulateur'); v(`${n} simulateur : course guidée et quatre rubriques`, await e(() => !!document.querySelector('#app [onclick*=courseGuidee]') && document.querySelectorAll('#app .card h3 a').length === 4));
   await aller('fiche-C1'); v(`${n} panneaux accessibles depuis Route 1`, await e(() => ['panneaux-entrainement', 'panneaux-situations', 'panneaux-examen', "'panneaux'"].every((k) => document.querySelector('#app').innerHTML.includes(k))));
   await aller('formation-B'); v(`${n} calculs accessibles depuis le module Gestion`, (await e(() => document.querySelectorAll('#app [onclick*="calculs-"]').length)) === 9);
   await aller('gestion'); v(`${n} calculs accessibles depuis la gestion pratique`, await e(() => !!document.querySelector('#app [onclick*="calculs"]')));
   await aller('formation'); v(`${n} tous les modules présents une fois`, await e(() => FORM_MODULES.every((m) => document.querySelectorAll(`#app a[href="#formation-${m}"]`).length === 1) && 'ABCD'.split('').every((g) => document.querySelectorAll(`#app a[href="#parcours-${g}"]`).length === 1)));
 
   // Accueil, langues, comptes hors connexion, croix de fermeture
-  await aller('accueil'); v(`${n} accueil : présentation puis onglets`, await e(() => { const h = [...document.querySelectorAll('#app h2')].map((x) => x.textContent.replace(/\s/g, ' ')); return h[0] === 'C’est quoi, ce site ?' && h.indexOf('Les onglets du site') < h.indexOf('Votre parcours') && document.querySelectorAll('.ong .card').length === 6; }));
+  await aller('accueil'); v(`${n} accueil : rubriques du design validé, présentation du site conservée`, await e(() => { const h = [...document.querySelectorAll('#app h2')].map((x) => x.textContent.replace(/\s/g, ' ')).join('|'); return h === 'Une course, six étapes|Choisir sa voiture|Apprendre et s’entraîner|Votre parcours|À propos du site' && document.querySelectorAll('.route li').length === 6 && document.querySelector('.intro').textContent.includes('C’est quoi, ce site'); }));
+  v(`${n} accueil : une voiture prévue ne ressemble pas à un bouton`, await e(() => document.querySelectorAll('.veh').length === 4 && [...document.querySelectorAll('.prevue')].length === 3 && [...document.querySelectorAll('.prevue')].every((x) => !x.onclick && !x.querySelector('a,button') && getComputedStyle(x).cursor === 'auto')));
   v(`${n} drapeau réduit d'un tiers`, (await e(() => document.querySelector('.drap i').getBoundingClientRect().width)) === 19);
   for (const [l, sens, mot] of [['en', 'ltr', 'Home'], ['ja', 'ltr', 'ホーム'], ['it', 'ltr', 'Inizio'], ['ar', 'rtl', 'الرئيسية'], ['ur', 'rtl', 'سرورق']]) {
     await p.selectOption('#langue', l); const reste = {};
-    for (const r of ['accueil', 'contact', 'connexion', 'examens', 'outils']) { await aller(r); reste[r] = await e(() => ({ large: document.documentElement.scrollWidth > innerWidth, fr: [...document.querySelectorAll('#app h1,#app h2,#app h3,#app label,#app button,#app dt,#app .lead,#app .card p')].flatMap((x) => [...x.childNodes]).filter((x) => x.nodeType === 3 && /\S{3}/.test(x.nodeValue) && TR[plat(x.nodeValue)]).map((x) => x.nodeValue).slice(0, 3) })); }
+    for (const r of ['accueil', 'contact', 'connexion', 'examens', 'metier', 'simulateur']) { await aller(r); reste[r] = await e(() => ({ large: document.documentElement.scrollWidth > innerWidth, fr: [...document.querySelectorAll('#app h1,#app h2,#app h3,#app label,#app button,#app dt,#app .lead,#app .card p')].flatMap((x) => [...x.childNodes]).filter((x) => x.nodeType === 3 && /\S{3}/.test(x.nodeValue) && TR[plat(x.nodeValue)]).map((x) => x.nodeValue).slice(0, 3) })); }
     v(`${n} langue ${l} : pages traduites, sens de lecture`, (await e(() => document.querySelector('#tabs a').textContent)) === mot && (await e(() => document.documentElement.dir)) === sens && Object.values(reste).every((x) => !x.large && (!x.fr.length || l === 'it' || l === 'en')), JSON.stringify(reste));
     await aller('fiche-A1'); v(`${n} langue ${l} : cours signalé en français`, await e(() => document.querySelector('#app').lang === 'fr' && document.querySelector('#app').dir === 'ltr' && !document.querySelector('#avis').hidden));
   }

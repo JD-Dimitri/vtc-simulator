@@ -1,4 +1,4 @@
-/* Entrée, contact, connexion et administration. Les comptes demandent la version en ligne (dossier serveur/). */
+/* Contact, connexion et administration. Les comptes demandent la version en ligne (dossier serveur/). */
 const API={etat:null,async f(m,r,b){ const x=await fetch('api/index.php?r='+r,{method:m,credentials:'same-origin',headers:{'X-VTC':'1','Content-Type':'application/json'},body:m==='GET'?undefined:JSON.stringify(Object.assign({lang:LANG},b))}); const j=await x.json(); if(!x.ok) throw Object.assign(new Error(j.erreur||'indisponible'),{code:j.erreur||'indisponible'}); return j; },
   async voir(){ if(!/^http/.test(location.protocol)) return API.etat=null; try{ API.etat=await API.f('GET','etat'); }catch(e){ API.etat=null; } majLien(); return API.etat; }};
 const ERR={identifiants:'Adresse ou mot de passe incorrect.',code:'Code incorrect ou expiré. Vérifiez-le ou demandez-en un autre.',expire:'Cette demande a expiré. Recommencez.',trop_essais:'Trop d’essais. Réessayez dans quelques minutes.',patientez:'Patientez 45 secondes avant de demander un autre code.',envoi:'Le code n’a pas pu être envoyé. Essayez l’autre moyen ou réessayez plus tard.',email:'Vérifiez l’adresse e-mail.',mdp:'Le mot de passe doit avoir au moins 12 caractères.',tel:'Vérifiez le numéro de téléphone.',prenom:'Écrivez votre prénom.',message:'Écrivez un message d’au moins 10 caractères.',non_connecte:'Votre session est terminée. Reconnectez-vous.',introuvable:'Cette page est réservée à l’administration.',sms_inactif:'L’envoi par SMS n’est pas activé sur ce site.',contact_inactif:'La messagerie du site n’est pas encore activée.'};
@@ -6,32 +6,6 @@ const errTxt=e=>ERR[e.code]||'Le service ne répond pas. Réessayez plus tard.';
 /* Le vrai numéro de carte professionnelle ne quitte jamais l'appareil. */
 const sansCarte=s=>{ const x=Object.assign({},s); if(x.cp&&x.cp.cas==='reel') delete x.cp; return x; };
 function majLien(){ const a=$('#tabs a[data-v="connexion"]'); if(a) a.textContent=API.etat&&API.etat.moi?'Mon compte':'Connexion'; }
-
-VIEWS.accueil=function(){
-  const st=steps(), theoOK=!!S.admiss, pratOK=S.prat.some(x=>x.admis), carteOK=!!S.cp||CARTE_STEPS.every(x=>S.carte[x.id]);
-  const O=[['histoire','Histoire de l’automobile','Des dates et des faits sourcés, reliés à votre conduite d’aujourd’hui.'],['formation','La formation VTC et ses modules','46 fiches, 124 panneaux, des calculs et la préparation des 7 épreuves.'],['examens','Examens : entraînements','Les épreuves écrites chronométrées et l’épreuve pratique, avec votre note.'],['outils','Outils VTC numériques interactifs','La conduite en 3D, les courses, la gestion et les démarches de la carte.'],['contact','Contact','Une question, une erreur à signaler, une idée.'],['connexion','Connexion','Votre compte, pour retrouver votre progression sur un autre appareil.']];
-  $('#app').innerHTML=`
-  <div class="hero"><div><p class="kick">Bienvenue sur VTC SIMULATOR</p><h1>Le métier de chauffeur VTC, du code à la course</h1><p class="lead">Apprenez, entraînez-vous et conduisez, à votre rythme.</p><p class="cta"><button onclick="courseGuidee()">Faire la course guidée</button><button class="sec" onclick="go('formation')">Ouvrir les cours</button></p></div><button class="ecran vis" onclick="courseGuidee()" aria-label="Lancer la course guidée"><img src="${IMG_HERO}" alt="Poste de conduite en 3D"></button></div>
-  <div class="grid intro"><div class="card"><h2>C’est quoi, ce site ?</h2><p>Un simulateur gratuit pour préparer l’examen de chauffeur VTC en France et découvrir le métier : des cours, des examens d’entraînement et une voiture à conduire en 3D.</p></div>
-  <div class="card"><h2>Pourquoi a-t-il été fait ?</h2><p>Un élève en formation VTC l’a créé pour réviser autrement : comprendre avant de retenir, et essayer sans danger ce qui est difficile sur la route. Il le partage avec sa promotion.</p></div>
-  <div class="card"><h2>Pour qui ?</h2><p>Pour les candidats à l’examen, les chauffeurs qui débutent et les curieux. Aucun compte n’est obligatoire.</p></div>
-  <div class="card"><h2>Ce qu’il ne fait pas</h2><p>Il ne remplace ni une formation agréée, ni les textes officiels. Les questions sont créées pour s’entraîner et les personnages sont inventés.</p></div></div>
-  <h2>Les onglets du site</h2><div class="grid ong">${O.map(([v,t,d])=>`<div class="card click" onclick="go('${v}')"><h3><a href="#${v}">${t}</a></h3><p class="muted">${d}</p></div>`).join('')}</div>
-  <h2>Votre parcours</h2>
-  <div class="card"><label for="nom">Votre prénom</label><input id="nom" value="${esc(S.nom)}" autocomplete="given-name"><p class="small muted">Suivez les étapes dans l’ordre, ou choisissez librement.</p></div>
-  <div class="grid" style="margin-top:12px">
-   ${card('1. Formation','Parcours VTC en 46 fiches, panneaux, calculs et préparation des 7 épreuves.',st[0].v,'formation','Continuer la formation')}
-   ${card('2. Examen théorique','7 épreuves écrites chronométrées (QCM et QRC), bilan d’admissibilité.',st[1].v,'theorique',theoOK?'Revoir mes résultats':'Passer l’examen')}
-   ${card('3. Examen pratique','Course VTC simulée : préparation, conduite ≥ 20 min, relation client, facturation.',st[2].v,'pratique',theoOK?'Passer l’épreuve':'Accessible après l’admissibilité',!theoOK)}
-   ${card('4. Carte professionnelle','Visite médicale, préfecture, création de l’entreprise, registre VTC.',st[3].v,'carte',pratOK?'Faire les démarches':'Accessible après l’admission',!pratOK)}
-   ${card('5. Activité de chauffeur','Courses, clients, revenus et gestion de votre activité.',st[4].v,'chauffeur',carteOK?'Prendre le volant':'Accessible après la carte pro',!carteOK)}
-   ${card('Conduite libre','Entraînez-vous sur toutes les routes, de jour, de nuit, sous la pluie, ou sur le parcours de tous les panneaux.',null,'conduite','Conduire')}
-  </div>
-  <p class="small muted" style="margin-top:14px">Contenus établis d’après l’arrêté du 6 avril 2017 modifié et le règlement d’examen de CMA France ; durées et coefficients à revérifier avant l’examen. Questions créées pour l’entraînement, non officielles. Ce simulateur est un outil d’entraînement : il ne remplace ni la formation en centre agréé ni les textes officiels.</p>
-  <p class="small"><a href="#limites">Sources et limites de la simulation</a></p>
-  <div class="row"><button class="sec sm" onclick="confirmer('Effacer toute la progression ?','Fiches, notes, scores et gestion seront perdus. Exportez une sauvegarde avant si vous voulez les garder.','Tout effacer',()=>{S=DEFAULT_STATE();save();route();})">Réinitialiser la progression</button><button class="sec sm" onclick="unlockAll()">Mode formateur : tout déverrouiller</button></div>`;
-  $('#nom').oninput=e=>{S.nom=e.target.value; save();};
-};
 
 /* ---------- Champs partagés ---------- */
 const OEIL='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="barre" d="M4 20 20 4"/></svg>';

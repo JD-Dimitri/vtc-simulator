@@ -11,14 +11,20 @@ const duree=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.floor(Math.max(0,s
 
 VIEWS.examens=function(){
   const b=S.theo.filter(x=>!x.partiel).reduce((a,x)=>Math.max(a,x.moyenne),0), pr=S.prat.reduce((a,x)=>Math.max(a,x.note||0),0);
-  $('#app').innerHTML=`<h1>Examens</h1><p class="lead">Ici, vous êtes évalué. Pour apprendre, passez par la formation ; pour pratiquer, par les outils.</p><div class="grid">
+  $('#app').innerHTML=`<h1>Examens</h1><p class="lead">Ici, vous êtes évalué. Pour apprendre, passez par les cours ; pour pratiquer, par le simulateur.</p><div class="grid">
   <div class="card"><h3>Examen théorique</h3><p class="muted">Sept épreuves écrites. Passez-en une seule, ou toutes à la suite.</p><dl class="ind"><div><dt>Meilleure moyenne</dt><dd>${S.theo.some(x=>!x.partiel)?num(b,2)+' / 20':'à faire'}</dd></div><div><dt>Admissible</dt><dd>${S.admiss?'oui':'pas encore'}</dd></div></dl><button style="margin-top:12px" onclick="go('theorique')">${exEnCours()?'Reprendre ma copie':'Ouvrir le théorique'}</button></div>
   <div class="card"><h3>Examen pratique d’admission</h3><p class="muted">Préparation, conduite, relation client et facturation, notées sur 20.</p><dl class="ind"><div><dt>Meilleure note</dt><dd>${S.prat.length?num(pr,1)+' / 20':'à faire'}</dd></div><div><dt>Admis</dt><dd>${S.prat.some(x=>x.admis)?'oui':'pas encore'}</dd></div></dl><div class="row" style="margin-top:12px"><button onclick="go('pratique')">Ouvrir la pratique</button><button class="sec" onclick="go('formation-PRAT')">Déroulement et critères</button></div></div></div>`;
 };
-VIEWS.outils=function(){
-  const k=kpi(), c=CARTE_STEPS.filter(x=>S.carte[x.id]).length, L=[['carte','Carte pro','Les démarches, de la visite médicale à la vignette.',[['Étapes faites',c+' / '+CARTE_STEPS.length]]],['chauffeur','Courses','Acceptez une demande, conduisez le client, éditez la note.',[['Courses faites',k.nb],['Points de permis',S.points+' / 12']]],['gestion','Gestion','Chiffre d’affaires, marge, résultat et trésorerie de vos courses.',[['CA HT',eur(k.caHT)],['Résultat avant impôt',eur(k.net)]]],['conduite','Conduite','Course guidée, conduite libre et exposition des panneaux.',[]]];
-  $('#app').innerHTML=`<h1>Outils VTC numériques interactifs</h1><p class="lead">Ici, vous utilisez ce que vous avez appris dans la formation.</p><div class="grid">${L.map(([r,t,d,i])=>`<div class="card click" onclick="go('${r}')"><h3><a href="#${r}">${t}</a></h3><p class="muted">${d}</p>${i.length?`<dl class="ind">${i.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:''}</div>`).join('')}</div>`;
+const cartesEspace=L=>`<div class="grid">${L.map(([r,t,d,i])=>`<div class="card click" onclick="go('${r}')"><h3><a href="#${r}">${t}</a></h3><p class="muted">${d}</p>${i&&i.length?`<dl class="ind">${i.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:''}</div>`).join('')}</div>`;
+VIEWS.simulateur=function(){
+  const k=kpi();
+  $('#app').innerHTML=`<h1>Simulateur</h1><p class="lead">Prenez le volant et essayez sans danger ce qui est difficile sur la route.</p><p class="cta"><button onclick="courseGuidee()">Faire la course guidée</button></p>${cartesEspace([['conduite','Conduite','Course guidée, conduite libre et exposition des panneaux.'],['chauffeur','Courses','Acceptez une demande, conduisez le client, éditez la note.',[['Courses faites',k.nb],['Points de permis',S.points+' / 12']]],['passagers','Passagers','Des situations difficiles avec un client, au volant ou en texte.'],['planete','Planète','Choisissez un lieu sur le globe et conduisez dans son paysage.']])}`;
 };
+VIEWS.metier=function(){
+  const k=kpi(), c=CARTE_STEPS.filter(x=>S.carte[x.id]).length;
+  $('#app').innerHTML=`<h1>Métier</h1><p class="lead">Les démarches, la gestion et les calculs de votre activité.</p>${cartesEspace([['carte','Carte pro','Les démarches, de la visite médicale à la vignette.',[['Étapes faites',c+' / '+CARTE_STEPS.length]]],['gestion','Gestion','Chiffre d’affaires, marge, résultat et trésorerie de vos courses.',[['CA HT',eur(k.caHT)],['Résultat avant impôt',eur(k.net)]]],['calculs','Calculs','Neuf ateliers et huit calculateurs : prix, marge, trésorerie.']])}`;
+};
+VIEWS.outils=VIEWS.metier; // ancienne adresse
 VIEWS.theorique=function(arg){
   if(arg==='bilan') return bilanView();
   const meill=id=>S.theo.reduce((m,x)=>x.notes&&x.notes[id]!=null?Math.max(m,x.notes[id]):m,-1);

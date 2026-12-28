@@ -3,10 +3,58 @@
 const LANGUES={fr:['Français','fr'],en:['English (US)','en-US'],ja:['日本語','ja'],it:['Italiano','it'],ar:['العربية','ar'],ur:['اردو','ur']}, CODES=['en','ja','it','ar','ur'];
 let LANG='fr'; const TR={};
 `Entrée|Home|ホーム|Inizio|الرئيسية|سرورق
+Cours|Lessons|講座|Corsi|الدروس|اسباق
+Simulateur|Simulator|シミュレーター|Simulatore|المحاكي|سمیولیٹر
+Examens|Exams|試験|Esami|الامتحانات|امتحانات
+Métier|Business|仕事|Professione|المهنة|پیشہ
+Formation|Training|講座一覧|Formazione|التكوين|تربیت
+Code de la route|Traffic rules|交通規則|Codice della strada|قانون السير|ٹریفک قوانین
+Passagers|Passengers|乗客|Passeggeri|الركاب|مسافر
+Planète|Planet|地球|Pianeta|الكوكب|سیارہ
+Calculs|Calculations|計算|Calcoli|الحسابات|حساب کتاب
+Le poste de conduite, dans votre navigateur|The driver’s seat, in your browser|ブラウザで体験する運転席|Il posto di guida, nel tuo browser|مقعد القيادة داخل متصفحك|ڈرائیور کی نشست، آپ کے براؤزر میں
+Une course, six étapes|One ride, six steps|1回の乗務、6つの段階|Una corsa, sei tappe|رحلة واحدة، ست مراحل|ایک سواری، چھ مرحلے
+Avant service|Before duty|乗務前|Prima del servizio|قبل الخدمة|ڈیوٹی سے پہلے
+Tour du véhicule, papiers, propreté.|Walk-around, papers, cleanliness.|車両点検、書類、清掃。|Giro del veicolo, documenti, pulizia.|جولة حول السيارة، الأوراق، النظافة.|گاڑی کا جائزہ، کاغذات، صفائی۔
+Course reçue|Ride received|依頼を受信|Corsa ricevuta|استلام الرحلة|سواری موصول
+Lire, vérifier la réservation, accepter.|Read, check the booking, accept.|読む、予約を確認、引き受ける。|Leggere, verificare la prenotazione, accettare.|القراءة، التحقق من الحجز، القبول.|پڑھیں، بکنگ جانچیں، قبول کریں۔
+Prise en charge|Pickup|お迎え|Presa in carico|استقبال الراكب|مسافر کو بٹھانا
+Accueil, bagages, ceintures.|Welcome, luggage, seat belts.|挨拶、荷物、シートベルト。|Accoglienza, bagagli, cinture.|الترحيب، الأمتعة، الأحزمة.|استقبال، سامان، سیٹ بیلٹ۔
+Trajet|Drive|走行|Tragitto|المسار|سفر
+Anticiper, respecter, rassurer.|Anticipate, follow the rules, reassure.|先を読む、守る、安心させる。|Anticipare, rispettare, rassicurare.|التوقّع، الاحترام، الطمأنة.|پیش بینی، پابندی، اطمینان۔
+Dépose|Drop-off|降車|Arrivo|إنزال الراكب|مسافر کو اتارنا
+S’arrêter au bon endroit, vérifier les oublis.|Stop in the right place, check for forgotten items.|正しい場所に停車、忘れ物を確認。|Fermarsi nel posto giusto, controllare gli oggetti dimenticati.|التوقف في المكان المناسب، التحقق من المنسيات.|درست جگہ رکیں، بھولی چیزیں دیکھیں۔
+Bilan|Review|振り返り|Bilancio|الحصيلة|جائزہ
+Ce qui va, ce qui se corrige.|What went well, what to improve.|良かった点、直す点。|Cosa va bene, cosa migliorare.|ما هو جيد وما يجب تصحيحه.|کیا ٹھیک ہے، کیا بہتر کرنا ہے۔
+Choisir sa voiture|Choose your car|車を選ぶ|Scegliere l’auto|اختر سيارتك|اپنی گاڑی چنیں
+Berline électrique|Electric sedan|電気セダン|Berlina elettrica|سيارة سيدان كهربائية|الیکٹرک سیڈان
+Van 7 places|7-seat van|7人乗りバン|Van 7 posti|فان بسبعة مقاعد|7 نشستوں والی وین
+Véhicule adapté PMR|Wheelchair-accessible vehicle|車いす対応車|Veicolo per disabili|مركبة مجهّزة لذوي الإعاقة|معذور افراد کے لیے گاڑی
+Autonomie, recharge et récupération au freinage.|Range, charging and regenerative braking.|航続距離、充電、回生ブレーキ。|Autonomia, ricarica e recupero in frenata.|المدى والشحن واستعادة الطاقة عند الكبح.|رینج، چارجنگ اور بریک سے توانائی کی بحالی۔
+Groupes et bagages : chargement et gabarit.|Groups and luggage: loading and vehicle size.|団体と荷物：積載と車体サイズ。|Gruppi e bagagli: carico e ingombro.|المجموعات والأمتعة: التحميل والأبعاد.|گروپ اور سامان: لوڈنگ اور گاڑی کا سائز۔
+Rampe, ancrage du fauteuil, accompagnement.|Ramp, wheelchair anchoring, assistance.|スロープ、車いす固定、介助。|Rampa, ancoraggio della sedia, accompagnamento.|المنحدر، تثبيت الكرسي، المرافقة.|ریمپ، وہیل چیئر باندھنا، مدد۔
+Disponible|Available|利用可能|Disponibile|متاح|دستیاب
+Prévu|Planned|予定|Previsto|مُخطّط|منصوبے میں
+La citadine électrique et les voitures du mode fantaisiste se choisissent dans le simulateur.|The electric city car and the fantasy-mode cars are chosen in the simulator.|電気シティカーとファンタジーモードの車はシミュレーターで選べます。|L’utilitaria elettrica e le auto della modalità fantasia si scelgono nel simulatore.|تُختار سيارة المدينة الكهربائية وسيارات الوضع الخيالي داخل المحاكي.|الیکٹرک سٹی کار اور تصوراتی موڈ کی گاڑیاں سمیولیٹر میں چنی جاتی ہیں۔
+Apprendre et s’entraîner|Learn and practice|学ぶ・練習する|Imparare ed esercitarsi|التعلّم والتدرّب|سیکھیں اور مشق کریں
+La formation, fiche par fiche|Training, one sheet at a time|1枚ずつ進める講座|La formazione, scheda per scheda|التكوين، بطاقة ببطاقة|تربیت، ایک ایک سبق
+46 fiches en trois étapes : comprendre, voir, essayer.|46 sheets in three steps: understand, see, try.|46枚、3段階：理解する、見る、試す。|46 schede in tre tappe: capire, vedere, provare.|46 بطاقة في ثلاث مراحل: الفهم، المشاهدة، التجربة.|46 اسباق، تین مرحلے: سمجھیں، دیکھیں، آزمائیں۔
+Panneaux et situations|Signs and situations|標識と場面|Segnali e situazioni|الإشارات والمواقف|اشارے اور حالات
+124 panneaux dessinés et 14 situations au volant.|124 drawn signs and 14 driving situations.|標識124枚と運転場面14件。|124 segnali disegnati e 14 situazioni al volante.|124 إشارة مرسومة و14 موقفًا أثناء القيادة.|124 اشارے اور ڈرائیونگ کے 14 حالات۔
+Les sept épreuves théoriques|The seven written tests|7つの学科試験|Le sette prove teoriche|الاختبارات النظرية السبعة|سات تحریری امتحان
+Une épreuve à la fois ou l’examen blanc entier, copie corrigée.|One test at a time or the full mock exam, with corrections.|1科目ずつ、または模擬試験全体。採点付き。|Una prova alla volta o l’esame completo, con correzione.|اختبار واحد في كل مرة أو الامتحان التجريبي كاملًا، مع التصحيح.|ایک وقت میں ایک پرچہ یا پورا فرضی امتحان، تصحیح کے ساتھ۔
+Gérer son activité|Running your business|事業を管理する|Gestire la propria attività|إدارة نشاطك|اپنا کاروبار چلانا
+Neuf ateliers de calcul : prix, marge, trésorerie.|Nine calculation workshops: price, margin, cash.|9つの計算演習：料金、利益、資金繰り。|Nove laboratori di calcolo: prezzo, margine, liquidità.|تسع ورشات حساب: السعر، الهامش، السيولة.|حساب کی نو مشقیں: قیمت، منافع، نقدی۔
+À propos du site|About this site|このサイトについて|Informazioni sul sito|حول الموقع|سائٹ کے بارے میں
+Simulateur pédagogique : il ne remplace ni une auto-école, ni une formation agréée, ni l’examen officiel.|Training simulator: it does not replace a driving school, approved training or the official exam.|教育用シミュレーターです。教習所、認定講座、公式試験に代わるものではありません。|Simulatore didattico: non sostituisce l’autoscuola, la formazione riconosciuta né l’esame ufficiale.|محاكٍ تعليمي: لا يغني عن مدرسة القيادة ولا عن التكوين المعتمد ولا عن الامتحان الرسمي.|تعلیمی سمیولیٹر: یہ ڈرائیونگ اسکول، منظور شدہ تربیت یا سرکاری امتحان کا متبادل نہیں۔
+Prenez le volant et essayez sans danger ce qui est difficile sur la route.|Take the wheel and safely try what is difficult on the road.|ハンドルを握り、路上で難しいことを安全に試しましょう。|Mettiti al volante e prova senza pericolo ciò che è difficile su strada.|تولَّ القيادة وجرّب بأمان ما هو صعب على الطريق.|اسٹیئرنگ سنبھالیں اور سڑک کی مشکل باتیں محفوظ طریقے سے آزمائیں۔
+Des situations difficiles avec un client, au volant ou en texte.|Difficult situations with a customer, at the wheel or as text.|運転中またはテキストで体験する、難しい接客場面。|Situazioni difficili con un cliente, al volante o in testo.|مواقف صعبة مع زبون، أثناء القيادة أو نصيًا.|گاہک کے ساتھ مشکل حالات، ڈرائیونگ میں یا تحریر میں۔
+Choisissez un lieu sur le globe et conduisez dans son paysage.|Pick a place on the globe and drive in its landscape.|地球儀で場所を選び、その風景の中を運転します。|Scegli un luogo sul globo e guida nel suo paesaggio.|اختر مكانًا على الكرة الأرضية وقُد في طبيعته.|گلوب پر جگہ چنیں اور اس کے منظر میں گاڑی چلائیں۔
+Les démarches, la gestion et les calculs de votre activité.|The paperwork, management and calculations of your business.|事業の手続き、経営、計算。|Le pratiche, la gestione e i calcoli della tua attività.|إجراءات نشاطك وإدارته وحساباته.|آپ کے کاروبار کی کارروائیاں، انتظام اور حساب۔
+Neuf ateliers et huit calculateurs : prix, marge, trésorerie.|Nine workshops and eight calculators: price, margin, cash.|9つの演習と8つの計算機：料金、利益、資金繰り。|Nove laboratori e otto calcolatori: prezzo, margine, liquidità.|تسع ورشات وثماني حاسبات: السعر، الهامش، السيولة.|نو مشقیں اور آٹھ کیلکولیٹر: قیمت، منافع، نقدی۔
+Ici, vous êtes évalué. Pour apprendre, passez par les cours ; pour pratiquer, par le simulateur.|Here you are assessed. To learn, use the lessons; to practice, use the simulator.|ここは評価の場です。学ぶには講座へ、練習にはシミュレーターへ。|Qui vieni valutato. Per imparare, usa i corsi; per esercitarti, il simulatore.|هنا يتم تقييمك. للتعلّم اذهب إلى الدروس، وللتدرّب إلى المحاكي.|یہاں آپ کا جائزہ لیا جاتا ہے۔ سیکھنے کے لیے اسباق، مشق کے لیے سمیولیٹر۔
 Histoire de l’automobile|History of the automobile|自動車の歴史|Storia dell’automobile|تاريخ السيارات|گاڑیوں کی تاریخ
 La formation VTC et ses modules|VTC training and modules|VTC講座とモジュール|La formazione VTC e i moduli|تكوين VTC ووحداته|وی ٹی سی تربیت اور ماڈیولز
-Examens : entraînements|Exams: practice|試験：練習|Esami: esercitazioni|الامتحانات: تدريبات|امتحانات: مشق
-Outils VTC numériques interactifs|Interactive digital VTC tools|VTCデジタルツール|Strumenti VTC digitali interattivi|أدوات VTC رقمية تفاعلية|وی ٹی سی کے ڈیجیٹل ٹولز
 Contact|Contact|お問い合わせ|Contatti|اتصل بنا|رابطہ
 Connexion|Sign in|ログイン|Accedi|تسجيل الدخول|لاگ ان
 Mon compte|My account|マイアカウント|Il mio account|حسابي|میرا اکاؤنٹ
@@ -40,13 +88,6 @@ Pour qui ?|Who is it for?|誰のためのものですか？|Per chi?|لمن هو
 Pour les candidats à l’examen, les chauffeurs qui débutent et les curieux. Aucun compte n’est obligatoire.|For exam candidates, new drivers and curious people. No account is required.|受験者、新人ドライバー、興味のある方のためです。アカウントは必須ではありません。|Per i candidati all’esame, gli autisti alle prime armi e i curiosi. Nessun account è obbligatorio.|للمترشحين للامتحان والسائقين المبتدئين والفضوليين. لا يلزم أي حساب.|امتحان کے امیدواروں، نئے ڈرائیوروں اور دلچسپی رکھنے والوں کے لیے۔ اکاؤنٹ لازمی نہیں۔
 Ce qu’il ne fait pas|What it does not do|できないこと|Che cosa non fa|ما لا يفعله|یہ کیا نہیں کرتی
 Il ne remplace ni une formation agréée, ni les textes officiels. Les questions sont créées pour s’entraîner et les personnages sont inventés.|It does not replace approved training or the official texts. The questions were written for practice and the characters are invented.|認定講座や公式文書に代わるものではありません。問題は練習用に作成され、登場人物は架空です。|Non sostituisce una formazione riconosciuta né i testi ufficiali. Le domande sono create per esercitarsi e i personaggi sono inventati.|لا يغني عن التكوين المعتمد ولا عن النصوص الرسمية. الأسئلة أُعدّت للتدريب والشخصيات خيالية.|یہ منظور شدہ تربیت یا سرکاری متن کا متبادل نہیں۔ سوالات مشق کے لیے بنائے گئے ہیں اور کردار فرضی ہیں۔
-Les onglets du site|The tabs of the site|サイトのタブ|Le sezioni del sito|أقسام الموقع|سائٹ کے حصے
-Des dates et des faits sourcés, reliés à votre conduite d’aujourd’hui.|Sourced dates and facts, linked to how you drive today.|出典付きの年表と事実を、今の運転と結びつけます。|Date e fatti documentati, collegati alla guida di oggi.|تواريخ ووقائع موثّقة مرتبطة بقيادتك اليوم.|مستند تاریخیں اور حقائق، آج کی ڈرائیونگ سے جڑے ہوئے۔
-46 fiches, 124 panneaux, des calculs et la préparation des 7 épreuves.|46 lesson sheets, 124 road signs, calculations and preparation for the 7 tests.|46の講座シート、124の標識、計算、7科目の準備。|46 schede, 124 segnali, calcoli e la preparazione delle 7 prove.|46 بطاقة و124 إشارة وحسابات وتحضير للاختبارات السبعة.|46 سبق، 124 نشانیاں، حساب اور 7 پرچوں کی تیاری۔
-Les épreuves écrites chronométrées et l’épreuve pratique, avec votre note.|Timed written tests and the driving test, with your grade.|時間制限付きの筆記試験と実技試験、採点付き。|Le prove scritte a tempo e la prova pratica, con il tuo voto.|الاختبارات الكتابية الموقوتة والاختبار العملي مع علامتك.|وقت کے ساتھ تحریری پرچے اور عملی امتحان، آپ کے نمبروں کے ساتھ۔
-La conduite en 3D, les courses, la gestion et les démarches de la carte.|3D driving, rides, business management and license paperwork.|3D運転、乗務、経営、許可証の手続き。|La guida in 3D, le corse, la gestione e le pratiche per la tessera.|القيادة ثلاثية الأبعاد والرحلات والإدارة وإجراءات البطاقة.|تھری ڈی ڈرائیونگ، سواریاں، کاروبار اور کارڈ کی کارروائی۔
-Une question, une erreur à signaler, une idée.|A question, a mistake to report, an idea.|質問、誤りの報告、アイデア。|Una domanda, un errore da segnalare, un’idea.|سؤال أو خطأ تبلّغ عنه أو فكرة.|کوئی سوال، غلطی کی اطلاع یا خیال۔
-Votre compte, pour retrouver votre progression sur un autre appareil.|Your account, to find your progress on another device.|別の端末でも進み具合を引き継げるアカウント。|Il tuo account, per ritrovare i progressi su un altro dispositivo.|حسابك لاستعادة تقدّمك على جهاز آخر.|آپ کا اکاؤنٹ، تاکہ کسی دوسرے آلے پر اپنی پیش رفت مل سکے۔
 Votre parcours|Your path|あなたの学習ルート|Il tuo percorso|مسارك|آپ کا سفر
 Votre prénom|Your first name|名前|Il tuo nome|اسمك|آپ کا نام
 Prénom|First name|名前|Nome|الاسم|نام
@@ -153,7 +194,6 @@ La messagerie du site n’est pas encore activée.|The site’s messaging is not
 Le service ne répond pas. Réessayez plus tard.|The service is not responding. Try again later.|サービスが応答しません。後でお試しください。|Il servizio non risponde. Riprova più tardi.|الخدمة لا تستجيب. أعد المحاولة لاحقًا.|سروس جواب نہیں دے رہی۔ بعد میں کوشش کریں۔
 Examen théorique|Written exam|学科試験|Esame teorico|الامتحان النظري|تحریری امتحان
 Examen pratique d’admission|Driving test|実技試験|Esame pratico di ammissione|الامتحان العملي للقبول|عملی امتحان
-Ici, vous êtes évalué. Pour apprendre, passez par la formation ; pour pratiquer, par les outils.|Here you are graded. To learn, use the training; to practice, use the tools.|ここでは採点されます。学ぶなら講座、実践するならツールへ。|Qui vieni valutato. Per imparare vai alla formazione; per fare pratica, agli strumenti.|هنا يتم تقييمك. للتعلّم اذهب إلى التكوين، وللممارسة إلى الأدوات.|یہاں آپ کی جانچ ہوتی ہے۔ سیکھنے کے لیے تربیت، مشق کے لیے ٹولز استعمال کریں۔
 Sept épreuves écrites. Passez-en une seule, ou toutes à la suite.|Seven written tests. Take just one, or all in a row.|筆記7科目。1科目だけでも、続けて全部でも受けられます。|Sette prove scritte. Fanne una sola o tutte di seguito.|سبعة اختبارات كتابية. اجتز واحدًا فقط أو كلها تباعًا.|سات تحریری پرچے۔ ایک دیں یا سب ایک ساتھ۔
 Préparation, conduite, relation client et facturation, notées sur 20.|Preparation, driving, customer relations and billing, graded out of 20.|準備、運転、接客、請求を20点満点で採点。|Preparazione, guida, relazione con il cliente e fattura, con voto su 20.|التحضير والقيادة وعلاقة الزبون والفوترة، بعلامة من 20.|تیاری، ڈرائیونگ، گاہک سے برتاؤ اور بل، 20 میں سے نمبر۔
 Meilleure moyenne|Best average|最高平均点|Media migliore|أفضل معدل|بہترین اوسط
@@ -167,7 +207,6 @@ Ouvrir le théorique|Open the written exam|学科試験を開く|Apri il teorico
 Reprendre ma copie|Resume my paper|答案を再開|Riprendi il mio compito|تابع ورقتي|اپنا پرچہ جاری رکھیں
 Ouvrir la pratique|Open the driving test|実技を開く|Apri la prova pratica|افتح العملي|عملی امتحان کھولیں
 Déroulement et critères|How it works and criteria|流れと基準|Svolgimento e criteri|السير والمعايير|طریقہ اور معیار
-Ici, vous utilisez ce que vous avez appris dans la formation.|Here you use what you learned in training.|ここでは講座で学んだことを使います。|Qui usi ciò che hai imparato nella formazione.|هنا تستخدم ما تعلّمته في التكوين.|یہاں آپ تربیت میں سیکھی باتیں استعمال کرتے ہیں۔
 Les démarches, de la visite médicale à la vignette.|The paperwork, from the medical check to the vehicle sticker.|健康診断からステッカーまでの手続き。|Le pratiche, dalla visita medica al contrassegno.|الإجراءات من الفحص الطبي إلى الملصق.|طبی معائنے سے اسٹیکر تک کی کارروائی۔
 Acceptez une demande, conduisez le client, éditez la note.|Accept a request, drive the customer, issue the receipt.|依頼を受け、お客様を運び、領収書を発行します。|Accetta una richiesta, accompagna il cliente, emetti la ricevuta.|اقبل طلبًا وأوصل الزبون وأصدر الإيصال.|درخواست قبول کریں، گاہک کو پہنچائیں، رسید دیں۔
 Chiffre d’affaires, marge, résultat et trésorerie de vos courses.|Revenue, margin, profit and cash from your rides.|乗務の売上、粗利、損益、資金。|Fatturato, margine, risultato e liquidità delle tue corse.|رقم المعاملات والهامش والنتيجة والسيولة لرحلاتك.|آپ کی سواریوں کی آمدنی، منافع، نتیجہ اور نقدی۔
@@ -245,7 +284,7 @@ function traduire(n){
   n.childNodes.forEach(traduire);
 }
 /* Pages entièrement traduites, puis pages dont l'ossature seule l'est. */
-const PLEINES=['accueil','contact','connexion','admin','examens','outils'];
+const PLEINES=['accueil','contact','connexion','admin','examens','outils','metier','simulateur'];
 function langPage(v){ const a=$('#app'),plein=PLEINES.includes(v)||LANG==='fr'; a.lang=plein?LANGUES[LANG][1]:'fr'; a.dir=plein&&/ar|ur/.test(LANG)?'rtl':'ltr'; const b=$('#avis'); b.hidden=plein&&!(v==='accueil'&&LANG!=='fr'); b.textContent=plein?'Certains textes de cette page restent en français.':'Cette page est en français, la langue de l’examen.'; }
 function choisirLangue(l){ LANG=LANGUES[l]?l:'fr'; try{ localStorage.setItem('vtc-langue',LANG); }catch(e){} const h=document.documentElement; h.lang=LANGUES[LANG][1]; h.dir=/ar|ur/.test(LANG)?'rtl':'ltr'; h.dataset.l=LANG; $('#langue').value=LANG; traduire(document.body); if(!(window.Drive&&Drive.isRunning())){ document.title=$('#tabs a[aria-current]')?$('#tabs a[aria-current]').textContent+' · VTC SIMULATOR':document.title; langPage((location.hash||'#accueil').slice(1).split('-')[0]); } }
 new MutationObserver(L=>L.forEach(m=>{ if(m.type==='attributes') traduire(m.target); else if(LANG!=='fr') m.addedNodes.forEach(traduire); })).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:ATTR});
