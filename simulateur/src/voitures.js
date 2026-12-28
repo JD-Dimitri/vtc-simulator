@@ -23,6 +23,8 @@ MARQUES_REELLES.split('\n').forEach((ligne,i)=>{ const [id,marque,modele,gen,an,
     type,rapide:hyper?1:0,col:PEINTURE[i%PEINTURE.length],m,P:Math.round(ch*735.5),mu,mot,app:hyper?.6:0,lat:hyper?12.5:8,vmax,cad:vm<=180?180:vm<=265?270:540,cyl:hyper?(id==='chiron'?16:8):4,
     SCx:id==='cayenne'?cx*2.85:cx*.85*la*ha/1e6}; // surface frontale : 85 % du rectangle largeur × hauteur [ESTIMÉ], sauf Cayenne (2,85 m², Porsche)
   if(type==='thermique'){ v.rouge=hyper?(id==='chiron'?6700:id==='jesko'?8500:8200):en==='d'?4600:6000; v.rap=(hyper?[.25,.38,.52,.66,.82,.96,1.05]:[.17,.27,.40,.54,.70,.88,1.08]).map(k=>Math.round(k*vm)); } // étagement [ESTIMÉ]
+  /* Poste de conduite propre au modèle (donnees/postes.js). Avec un nombre de rapports publié, les vitesses maxi suivent une progression régulière [ESTIMÉ]. */
+  const p=v.poste=POSTES[id]||null; if(p&&p.rap){ v.rouge=v.rouge||6500; v.rap=Array.from({length:p.rap},(_,k)=>Math.round(vm*.15*Math.pow(1.12/.15,k/(p.rap-1)))); }
   /* Effort de démarrage : celui qui donne le 0 à 100 km/h publié, dans la limite de l'adhérence. Calculé au premier usage. */
   let F=0; Object.defineProperty(v,'F',{enumerable:true,get(){ if(F) return F; let a=1500,b=mu*m*g*1.05; for(let k=0;k<18;k++){ F=(a+b)/2; let u=0,t=0; while(u<27.78&&t<30){ const f=V.forces(v,{throttle:1,brake:0},u); u+=(f.Fd-f.drag-.011*m*g)/m*.02; t+=.02; } if(t>t100) a=F; else b=F; } return F=(a+b)/2; }});
   L.push(v); });
@@ -34,7 +36,10 @@ V.vtc=v=>{ const non=[]; if(!v.dim) return {ok:true,non}; if(v.places<4||v.place
 V.service=id=>{ const v=V.trouver(id); return v.marque&&V.vtc(v).ok?v.id:'hybride'; };
 /* Forces d'une voiture autre que l'hybride : adhérence, puissance, air, freins. Tout le reste (compteur, son, scène) lit la même vitesse. */
 V.forces=(v,c,vit,pluie)=>{ const a=Math.abs(vit),mu=v.mu*(pluie?.62:1),N=v.m*g+.6*v.app*a*a, moteur=a>=v.vmax?0:c.throttle*Math.min(v.F,mu*N*v.mot,.9*v.P/Math.max(a,3)); return {Fd:moteur,Fb:c.brake*mu*N*.95,drag:.6*v.SCx*vit*a,lat:v.lat*(pluie?.62:1)*(1+.6*v.app*a*a/(v.m*g))}; };
-V.boite=(v,vit)=>{ const k=Math.abs(vit)*3.6,i=v.rap?Math.max(0,v.rap.findIndex(x=>k<x*.97)):0,r=k>=v.rap[v.rap.length-1]*.97?v.rap.length-1:i; return {rapport:r+1,regime:Math.max(900,v.rouge*k/v.rap[r])}; };
+/* Échelle de la batterie, en kWh : la jauge va de 0,15 à 0,82. Sans donnée propre au modèle : 38 kWh pour une électrique, 1,3 kWh pour une hybride [ESTIMÉ]. */
+V.batterie=v=>v.poste&&v.poste.bat?v.poste.bat/.67:v.type==='electrique'?38:1.3;
+/* Avec un nombre de rapports publié, la boîte monte tôt à faible charge et tard pied au plancher [ESTIMÉ]. */
+V.boite=(v,vit,gaz)=>{ const k=Math.abs(vit)*3.6,q=v.poste&&v.poste.rap?.42+.55*(gaz||0):.97,i=v.rap?Math.max(0,v.rap.findIndex(x=>k<x*q)):0,r=k>=v.rap[v.rap.length-1]*q?v.rap.length-1:i; return {rapport:r+1,regime:Math.max(900,v.rouge*k/v.rap[r])}; };
 /* Mesures affichées en mode fantaisiste : temps depuis l'arrêt et distance de freinage réellement parcourue. */
 V.mesurer=(st,dt)=>{ const c=st.car,k=c.v*3.6,m=st.mes||(st.mes={t:0,max:0,p:{},fr:null}); if(k<1){ m.t=0; m.part=1; } else if(m.part){ m.t+=dt; for(const x of [100,200,300,400]) if(k>=x&&m.p[x]==null) m.p[x]=m.t; } m.max=Math.max(m.max,k);
   if(c.brake>.3&&k>60){ if(!m.f0) m.f0={v:k,s:c.dist}; } else if(m.f0&&c.brake<.1&&k>5) m.f0=null; if(m.f0&&k<1){ m.fr={v:m.f0.v,d:c.dist-m.f0.s}; m.f0=null; } };

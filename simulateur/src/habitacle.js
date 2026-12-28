@@ -205,7 +205,7 @@ function instruments(st){
   const al=A(L); if(!libre){ g.strokeStyle='#ff5a50'; g.lineWidth=7; g.beginPath(); g.moveTo(X+Math.cos(al)*(R-12),Y+Math.sin(al)*(R-12)); g.lineTo(X+Math.cos(al)*(R+15),Y+Math.sin(al)*(R+15)); g.stroke(); }
   g.fillStyle=ex?'#ff8a2a':'#f1ece2'; g.font='600 116px '+MONO; g.fillText(v,X,Y+38); g.fillStyle='#a39a8a'; g.font='600 26px '+COND; g.fillText('KM/H',X,Y+72);
   // rapport
-  COMMANDES.positions(st.voiture).forEach((q,i,P)=>{ const on=c.gear===q; g.fillStyle=on?'#ffc4bd':'#4a4e54'; g.font='700 '+(on?44:32)+'px '+COND; g.fillText(q,X+(i-(P.length-1)/2)*46,Y+142); });
+  COMMANDES.positions(st.voiture).forEach((q,i,P)=>{ const on=c.gear===q; g.fillStyle=on?'#ffc4bd':'#4a4e54'; g.font='700 '+(on?44:32)+'px '+COND; g.fillText(q,X+(i-(P.length-1)/2)*46,Y+142); }); { const l=PALETTES.lettre(st,c.gear); if(l!==c.gear){ g.fillStyle='#5fd0e6'; g.font='700 34px '+COND; g.fillText(l,X,Y+178); } }
   const ai=AIDES.etat(st); if(ai.mode){ const aa=A(ai.v),x=k=>X+Math.cos(aa)*k,y=k=>Y+Math.sin(aa)*k; g.strokeStyle='#3ddc84'; g.lineWidth=7; g.beginPath(); g.moveTo(x(R+13),y(R+13)); g.lineTo(x(R+26),y(R+26)); g.stroke(); g.fillStyle='#3ddc84'; g.font='700 25px '+COND; g.fillText((ai.mode==='lim'?'LIMITEUR ':'RÉGULATEUR ')+ai.v,X,Y-64); }
   // gauche : limite en vigueur
   if(libre){ g.fillStyle='#ffb300'; g.font='600 34px '+COND; g.fillText('CIRCUIT FERMÉ',170,168); g.fillStyle='#a39a8a'; g.font='600 25px '+COND; g.fillText('SANS LIMITATION',170,206); if(c.rapport) g.fillText('RAPPORT '+c.rapport,170,262); } else { limite(g,170,178,66,L); g.fillStyle='#a39a8a'; g.font='600 25px '+COND; g.fillText('LIMITE EN VIGUEUR',170,284); }

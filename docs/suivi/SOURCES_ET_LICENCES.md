@@ -108,3 +108,11 @@ Vitesses annoncées et vérifiées des hypercars : https://www.autocar.co.uk/nod
 | Bugatti Chiron (première génération) | https://www.auto-data.net/en/bugatti-chiron-8.0-w16-1500hp-awd-dsg-23587 | Cx, porte-à-faux, pneus |
 | Koenigsegg Jesko Absolut (première génération) | https://www.koenigsegg.com/technical-specifications-jesko-absolut | porte-à-faux, vitesse maxi, 0 à 100 km/h |
 | Hennessey Venom F5 (première génération) | https://www.hennesseyspecialvehicles.com/venom-f5/full-specifications/ | porte-à-faux, 0 à 100 km/h |
+
+## Notices et pages lues pour les commandes de chaque modèle
+
+Les adresses exactes sont dans `MATRICE_VEHICULES.md`, sous chaque modèle, et dans `simulateur/src/donnees/postes.js`.
+
+- Utilité : positions du sélecteur, palettes, rapports, réservoir, batterie, emplacement de la prise.
+- Droits : pages publiques consultées pour des faits techniques. Aucun texte, image, logo ou fichier de constructeur n'est repris.
+- Limites : une notice peut décrire une autre finition ou un autre pays ; un forum de conducteurs n'est pas une source du constructeur, il est signalé quand il est utilisé.

@@ -9,6 +9,7 @@ ctx.window = ctx;
 const executer = (code) => vm.runInContext(code, ctx);
 executer(lire('panneaux.js'));
 executer(lire('donnees/marques.js') + ';globalThis.MARQUES_REELLES=MARQUES_REELLES;');
+executer(lire('donnees/postes.js') + ';globalThis.POSTES=POSTES;');
 executer(lire('voitures.js'));
 executer(lire('donnees/cours.js'));
 executer(lire('donnees/fiches.js') + ';globalThis.FICHES=FICHES;');

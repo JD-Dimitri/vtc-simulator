@@ -15,7 +15,7 @@ for (const f of ['src', 'scripts', 'tests'].flatMap((d) => parcourir(join(racine
     // 28/12/2026 : le propriétaire a demandé les vraies marques de voitures. Leurs noms sont permis dans les fichiers du catalogue et des textes ;
     // partout ailleurs la règle reste, et les plateformes VTC réelles restent interdites dans toute l'application.
     if (!/histoire\.js$/.test(f) && /\b(uber|bolt|heetch)\b/i.test(t)) echec(`plateforme VTC réelle dans ${f}`);
-    if (!/(histoire|accueil|i18n|donnees\/marques)\.js$/.test(f) && /\b(prius|toyota)\b/i.test(t)) echec(`marque réelle dans ${f}`);
+    if (!/(histoire|accueil|i18n|donnees\/(marques|postes))\.js$/.test(f) && /\b(prius|toyota)\b/i.test(t)) echec(`marque réelle dans ${f}`);
     if (/donnees\/marques\.js$/.test(f) && /data:image|\.(svg|png|webp|glb)/i.test(t)) echec(`image de marque dans ${f}`);
     if (/sandbox:|chatgpt\.com|file:\/\//i.test(t)) echec(`lien privé dans ${f}`);
     if (/<script[^>]+src=|cdn\.|googleapis/i.test(t)) echec(`ressource réseau dans ${f}`);

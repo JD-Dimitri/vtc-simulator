@@ -105,3 +105,13 @@ Ces mesures comprennent la fin du chargement de la zone détaillée pendant la m
 Un grand trajet a été conduit jusqu'au bout par un pilote d'essai : Épernay vers la rue de Vesle à Reims, 27,0 km pour 26,1 km annoncés. Les quatre autres sont calculés, pas conduits.
 
 Non vérifié : fluidité sur un vrai téléphone et avec une carte graphique ; mémoire d'un téléphone pour Paris sur 20 km ; pays autres que la France ; essai à la main par le propriétaire.
+
+### Commandes propres aux modèles, premier lot (28/12/2026)
+
+| Contrôle | Ordinateur | Téléphone |
+|---|---|---|
+| 22 modèles, inventaire complet, 92 à 105 contrôles chacun | 22 sans échec | 22 sans échec |
+
+Chaque commande est cliquée ou touchée dans la scène, sur chaque modèle. Les valeurs attendues sont écrites à part du code, dans `tests/commandes.mjs`. À chaque envoi, GitHub Actions rejoue l'inventaire complet de la Corolla et les contrôles propres aux 22 modèles.
+
+Non validé : essai à la main par le propriétaire ; vrai téléphone ; séquence filmée par véhicule ; fidélité des planches de bord ; valeurs signalées comme estimées.

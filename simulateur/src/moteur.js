@@ -341,13 +341,14 @@ function setupInput(st){
     if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
     if(k==='a') toggleBlink(st,'L'); if(k==='e') toggleBlink(st,'R'); if(k==='w') toggleBlink(st,'W');
     if(window.HABITACLE.touche&&!e.repeat) HABITACLE.touche(st,k);
-    if(k==='l'&&!e.repeat) EQUIP.actions.feux(st); if(k==='h') horn(st,true);
+    if(k==='l'&&!e.repeat) EQUIP.actions.feux(st); if(k==='h') horn(st,true); if(!e.repeat&&(k===','||k===';')&&Vo2(st)) PALETTES.changer(st,k===','?-1:1);
     if(k==='r') setGear(st,'R'); if(k==='d'&&e.shiftKey) setGear(st,'D'); if(k==='b') setGear(st,st.car.gear==='B'?'D':'B');
     if(k==='escape') togglePause(st);
   };
   st.ku=e=>{ const k=e.key.toLowerCase(); st.keys[k]=false; if(k==='h') horn(st,false); };
   window.addEventListener('keydown',st.kd); window.addEventListener('keyup',st.ku);
 }
+const Vo2=st=>PALETTES.sorte(st.voiture);
 function setGear(st,g){ const c=st.car; if(!COMMANDES.positions(st.voiture).includes(g)){ toast(st,'Pas de position '+g+' sur le sélecteur de cette voiture','warn'); return; } if(g==='P'&&Math.abs(c.v)>1){ toast(st,'Arrêtez-vous avant de passer sur P','warn'); return; } if((g==='R'&&c.v>1)||(g!=='R'&&c.gear==='R'&&c.v<-0.5)){ toast(st,'Arrêtez-vous avant de changer de sens de marche','warn'); return; } if(g!=='P') COMMANDES.quitterP(st); c.gear=g; if(g==='R') EQUIP.etat(st).camAuto=true; updateCtl(st); }
 function toggleBlink(st,s){ const c=st.car; c.blinkState = c.blinkState===s?null:s; if(c.blinkState==='L'||c.blinkState==='R') st.track.blinkRecent[c.blinkState]=st.t; c.blinkT0=st.t; updateCtl(st); }
 function horn(st,on){ st.car.horn=on; if(on && st.T.EN[Math.floor(st.car.s)]===ENV.VILLE && st.mode!=='free'){ const near=st.ai.some(a=>a.dir>0&&a.s>st.car.s&&a.s-st.car.s<12)||st.peds.some(p=>Math.abs(p.s-st.car.s)<15); if(!near) fault(st,'Usage injustifié de l’avertisseur sonore en agglomération',0.5,'klaxon'); } if(st.audio) st.audio.horn(on); }
@@ -892,7 +893,7 @@ function physics(st,dt){
   if(c.gear!=='P'&&c.gear!=='N'){ Fd = (hyb?c.throttle*Math.min(4900, Pmax/Math.max(Math.abs(v),3)):Fo.Fd)*dirSign; if(c.gear==='R') Fd=Math.max(Fd,-3000)*(Math.abs(v)>5.5?0:1); }
   const drag=hyb?0.5*1.2*0.24*2.2*v*Math.abs(v):Fo.drag, roll=0.011*m*g*Math.sign(v);
   let Fb = (hyb?c.brake*AIDES.FREIN_HYBRIDE(st.weather==='pluie'):Fo.Fb)*Math.sign(v||1)*m/Vo.m; // freinage limité par l'adhérence : proportionnel au poids, donc même distance chargé ou à vide
-  if(c.gear==='B' && c.throttle<0.05 && v>2) Fb+=900;
+  PALETTES.temps(st); if(Fo) Fd*=PALETTES.part(st); const Fp=c.retenue=PALETTES.frein(st,m),kB=VOITURES.batterie(Vo),pB=Vo.poste&&Vo.poste.bat?150:35; Fb+=Fp; // retenue au lever de pied : position B, palettes, rapport tenu
   const Fg=m*g*sl;
   let F=Fd-drag-(Math.abs(v)>0.05?roll:0)-Fg;
   let acc=F/m;
@@ -921,19 +922,20 @@ function physics(st,dt){
   // hybride
   const Pwheel=Fd*c.v; // W
   const Pkw=Pwheel/1000;
-  const evOK = c.soc>0.22 && Math.abs(c.v)<14 && Pkw<16;
+  const evOK = c.soc>0.22 && (COMMANDES.branchable(st)?Math.abs(c.v)<36&&Pkw<80:Math.abs(c.v)<14&&Pkw<16); // hybride rechargeable : tout électrique jusqu'à 130 km/h et 80 kW [ESTIMÉ]
   let engine=false, fuelRate=0;
-  if(Vo.type==='electrique') c.soc-=(Pkw>0?Pkw/.9:-Math.min(35,c.brake*Fo.Fb*Math.abs(c.v)/1000*.4)*.7)/3600/38*dt;
+  if(Vo.type==='electrique') c.soc-=(Pkw>0?Pkw/.9:-Math.min(pB,(c.brake*Fo.Fb*.4+Fp)*Math.abs(c.v)/1000)*.7)/3600/kB*dt;
   else if(Vo.type==='thermique'){ engine=true; const q=Vo.en==='d'?215/835:Vo.en==='g'?250/540:250/745; fuelRate=Math.max(0,Pkw)*q/3600+.0004; /* g/kWh ÷ g/L [ESTIMÉ] */ }
-  else if(Pkw>0){ if(evOK){ c.soc-=Pkw/0.85/3600/1.3*dt; } else { engine=true; const pe=Pkw+(c.soc<0.45?6:0); fuelRate=pe*235/3600/745; c.soc+= (c.soc<0.45?6:0)/3600/1.3*dt*0.9; } }
-  else { const regen = c.brake>0.05||c.throttle<0.02 ? Math.min(30, (c.brake*9800*0.55+(c.gear==='B'?900:300))*Math.abs(c.v)/1000) : 0; c.soc+=regen*0.7/3600/1.3*dt; if(Math.abs(c.v)<0.2 && c.soc<0.35){ engine=true; fuelRate=0.00012; c.soc+=4/3600/1.3*dt; } }
+  else if(Pkw>0){ if(evOK){ c.soc-=Pkw/0.85/3600/kB*dt; } else { engine=true; const pe=Pkw+(c.soc<0.45?6:0); fuelRate=pe*235/3600/745; c.soc+= (c.soc<0.45?6:0)/3600/kB*dt*0.9; } }
+  else { const regen = c.brake>0.05||c.throttle<0.02 ? Math.min(30, (c.brake*9800*0.55+Math.max(300,Fp))*Math.abs(c.v)/1000) : 0; c.soc+=regen*0.7/3600/kB*dt; if(Math.abs(c.v)<0.2 && c.soc<0.35){ engine=true; fuelRate=0.00012; c.soc+=4/3600/kB*dt; } }
   c.soc=clamp(c.soc,0.15,0.82);
   if(st.eq.contact<2){ engine=false; fuelRate=0; } c.regime=engine?900+Math.abs(Pkw)*40+Math.abs(c.v)*25:0;
-  if(Vo.type==='thermique'&&engine){ const b=VOITURES.boite(Vo,c.v); c.regime=b.regime; c.rapport=b.rapport; }
+  if(Vo.type==='thermique'&&engine){ const b=VOITURES.boite(Vo,c.v,c.throttle); c.regime=b.regime; c.rapport=b.rapport; }
+  if(c.plage!=null&&Vo.poste.pal==='rapports'){ c.rapport=c.plage; if(engine) c.regime=Math.max(900,Vo.rouge*Math.abs(c.v)*3.6/Vo.rap[c.plage-1]); } else if(c.plage!=null&&engine) c.regime+=(6-c.plage)*350;
   c.engineOn=engine; c.fuelL+=fuelRate*dt; if(!engine && Math.abs(c.v)>0.5) c.evDist+=Math.abs(ds);
-  c.ePower = Pkw>0 ? Pkw : -Math.min(30,(c.brake*9800*0.55+(c.gear==='B'?900:0))*Math.abs(c.v)/1000);
-  if(Vo.type==='electrique') c.kWh=Math.max(0,(c.kWh||0)+(Pkw>0?Pkw/.9:-Math.min(35,c.brake*Fo.Fb*Math.abs(c.v)/1000*.4)*.7)/3600*dt);
-  if(!hyb) c.ePower=Pkw>0?Pkw:Vo.type!=='thermique'?-Math.min(35,c.brake*Fo.Fb*Math.abs(c.v)/1000):0; if(st.opts.fantaisie) VOITURES.mesurer(st,dt);
+  c.ePower = Pkw>0 ? Pkw : -Math.min(30,(c.brake*9800*0.55+Fp)*Math.abs(c.v)/1000);
+  if(Vo.type==='electrique') c.kWh=Math.max(0,(c.kWh||0)+(Pkw>0?Pkw/.9:-Math.min(pB,(c.brake*Fo.Fb*.4+Fp)*Math.abs(c.v)/1000)*.7)/3600*dt);
+  if(!hyb) c.ePower=Pkw>0?Pkw:Vo.type!=='thermique'?-Math.min(pB,(c.brake*Fo.Fb+Fp)*Math.abs(c.v)/1000):0; if(st.opts.fantaisie) VOITURES.mesurer(st,dt);
   c.odo+=Math.abs(ds)/1000;
   // clignotant auto-annulation
   if((c.blinkState==='L'||c.blinkState==='R') && !st.T.reseau && st.t-c.blinkT0>12){ /* réseau réel : arrêt après le virage (reseau.js), pas à la durée */ c.blinkState=null; updateCtl(st); }

@@ -29,6 +29,8 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 
 - Commandes interactives (`simulateur/src/commandes.js`) : écran central tactile à six pages, caméra de recul, boutons du volant, sélecteur P R N D B, pédales, pare-soleil, aérateurs, accoudoir, ceinture, trappe, plein et recharge. Véhicule de référence : Toyota Corolla hybride, **partiellement implémenté**. Inventaire et résultats : `docs/suivi/MATRICE_VEHICULES.md`, produit par `simulateur/scripts/matrice-vehicules.mjs`.
 
+- Commandes propres au modèle, premier lot : `simulateur/src/donnees/postes.js` (sélecteur, palettes, rapports, réservoir, batterie, prise, valeurs estimées, sources et points non trouvés de chaque voiture) et `simulateur/src/palettes.js` (palettes, levier, retenue au lever de pied). 22 modèles sur 36 contrôlés un par un, tous **partiellement implémentés**. Pour ajouter un modèle : une entrée dans `postes.js`, une ligne dans `MODELES` de `tests/commandes.mjs`, puis la matrice.
+
 - Monde réel sur 20 km (demande du propriétaire) : `simulateur/src/tuiles.js` lit les archives publiques par morceaux, `reseau.js` construit le graphe des rues et le parcours choisi à chaque carrefour, `decor.js` dessine relief, eau, forêts, rues et bâtiments. La zone suit la voiture et l'arrière est libéré. Internet est nécessaire pour ce mode seulement. Contrôle : `simulateur/tests/monde.mjs`, avec une carte fabriquée.
 
 - Itinéraire vers une adresse (`simulateur/src/itineraire.js`) : recherche de rue et de numéro dans la carte chargée, trajet le plus rapide, guidage, nouveau calcul après un écart, arrivée. Saisie sur la page de départ ou dans le téléphone, onglet Course. Le guide est lu par `allonger` dans `reseau.js`.
@@ -39,7 +41,9 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 
 ## Prochaine action
 
-1. Extension des commandes aux 35 autres modèles.
+1. Commandes propres aux 14 modèles restants, par petits lots : Tesla, Volkswagen, Hyundai, Audi, Skoda, Peugeot, Dacia (deux carburants), puis les quatre voitures d'exception.
+2. Rangées de sièges des modèles de 7 à 9 places.
+3. Défaut intermittent du piéton heurté : voir `docs/suivi/DIAGNOSTICS.md`.
 
 ## Fonctionnalités réunies dans une seule application
 

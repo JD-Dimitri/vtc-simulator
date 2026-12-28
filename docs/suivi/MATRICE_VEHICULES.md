@@ -8,7 +8,7 @@ Mise à jour : 28/12/2026. Fichier produit par `simulateur/scripts/matrice-vehic
 
 ## Toyota Corolla hybride (référence) : partiellement implémenté
 
-98 lignes, 98 conformes sur ordinateur, 98 sur téléphone.
+102 lignes, 102 conformes sur ordinateur, 102 sur téléphone.
 
 ### Commandes
 
@@ -119,6 +119,10 @@ Ces lignes mesurent le calcul de conduite, sans clic.
 | en marche avant, P et R sont refusés | conforme | conforme |
 | changer de place ou de vue garde tous les réglages | conforme | conforme |
 | les mains du conducteur touchent le volant | conforme | conforme |
+| positions du sélecteur | conforme | conforme |
+| réservoir et batterie du modèle | conforme | conforme |
+| trappe et prise du bon côté | conforme | conforme |
+| effet mesuré sur la route au lever de pied | conforme | conforme |
 
 ### Ce qui manque pour écrire « entièrement interactif »
 
@@ -132,40 +136,40 @@ Ces lignes mesurent le calcul de conduite, sans clic.
 
 ## Flotte des 36 modèles
 
-Aucun résultat de la Corolla n'est étendu aux autres modèles. Ils utilisent le même habitacle et le même code, mais leurs commandes n'ont pas été contrôlées une par une.
+Aucun résultat n'est étendu d'un modèle à l'autre. Le premier lot (BMW, Mercedes-Benz, Toyota, Lexus) a été contrôlé modèle par modèle, commande par commande. Les autres gardent le même habitacle et le même code, sans contrôle propre.
 
 | Modèle | Énergie | Contrôles propres au modèle | État |
 |---|---|---|---|
-| BMW i4 eDrive40 | électrique | motorisation, sélecteur, prise vérifiés | partiellement implémenté |
-| BMW i5 eDrive40 | électrique | dimensions et performances seulement | partiellement implémenté |
-| Mercedes-Benz CLA 250+ | électrique | dimensions et performances seulement | partiellement implémenté |
-| Mercedes-Benz EQE 350+ | électrique | dimensions et performances seulement | partiellement implémenté |
-| Toyota bZ4X | électrique | dimensions et performances seulement | partiellement implémenté |
-| Lexus RZ 450e | électrique | dimensions et performances seulement | partiellement implémenté |
+| BMW i4 eDrive40 | électrique | 93 lignes : 93 conformes sur ordinateur, 93 sur téléphone | partiellement implémenté |
+| BMW i5 eDrive40 | électrique | 93 lignes : 93 conformes sur ordinateur, 93 sur téléphone | partiellement implémenté |
+| Mercedes-Benz CLA 250+ | électrique | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
+| Mercedes-Benz EQE 350+ | électrique | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
+| Toyota bZ4X | électrique | 93 lignes : 93 conformes sur ordinateur, 93 sur téléphone | partiellement implémenté |
+| Lexus RZ 450e | électrique | 94 lignes : 94 conformes sur ordinateur, 94 sur téléphone | partiellement implémenté |
 | Tesla Model 3 | électrique | dimensions et performances seulement | partiellement implémenté |
 | Tesla Model Y | électrique | dimensions et performances seulement | partiellement implémenté |
 | Volkswagen ID.7 Pro | électrique | dimensions et performances seulement | partiellement implémenté |
 | Hyundai IONIQ 6 | électrique | dimensions et performances seulement | partiellement implémenté |
-| BMW 320d | diesel | dimensions et performances seulement | partiellement implémenté |
-| BMW 520d | diesel | dimensions et performances seulement | partiellement implémenté |
-| Mercedes-Benz C 220 d | diesel | dimensions et performances seulement | partiellement implémenté |
-| Mercedes-Benz E 220 d | diesel | motorisation, sélecteur, trappe vérifiés | partiellement implémenté |
-| Mercedes-Benz Classe V 220 d | diesel | dimensions et performances seulement | partiellement implémenté |
-| Toyota Proace Verso | diesel | dimensions et performances seulement | partiellement implémenté |
+| BMW 320d | diesel | 94 lignes : 94 conformes sur ordinateur, 94 sur téléphone | partiellement implémenté |
+| BMW 520d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
+| Mercedes-Benz C 220 d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
+| Mercedes-Benz E 220 d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
+| Mercedes-Benz Classe V 220 d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
+| Toyota Proace Verso | diesel | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
 | Audi A6 2.0 TDI | diesel | dimensions et performances seulement | partiellement implémenté |
 | Volkswagen Passat 2.0 TDI | diesel | dimensions et performances seulement | partiellement implémenté |
 | Skoda Superb 2.0 TDI | diesel | dimensions et performances seulement | partiellement implémenté |
 | Peugeot 508 BlueHDi 130 | diesel | dimensions et performances seulement | partiellement implémenté |
 | Toyota Corolla hybride | hybride | véhicule de référence : tableaux ci-dessus | partiellement implémenté |
-| Toyota Prius hybride | hybride | dimensions et performances seulement | partiellement implémenté |
-| Toyota Camry hybride | hybride | dimensions et performances seulement | partiellement implémenté |
-| Toyota RAV4 hybride | hybride | dimensions et performances seulement | partiellement implémenté |
-| Lexus ES 300h | hybride | dimensions et performances seulement | partiellement implémenté |
-| Lexus NX 350h | hybride | dimensions et performances seulement | partiellement implémenté |
-| BMW 330e | hybride | dimensions et performances seulement | partiellement implémenté |
-| BMW 530e | hybride | dimensions et performances seulement | partiellement implémenté |
-| Mercedes-Benz C 300 e | hybride | dimensions et performances seulement | partiellement implémenté |
-| Mercedes-Benz E 300 e | hybride | dimensions et performances seulement | partiellement implémenté |
+| Toyota Prius hybride | hybride | 97 lignes : 97 conformes sur ordinateur, 97 sur téléphone | partiellement implémenté |
+| Toyota Camry hybride | hybride | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
+| Toyota RAV4 hybride | hybride | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
+| Lexus ES 300h | hybride | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
+| Lexus NX 350h | hybride | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
+| BMW 330e | hybride | 98 lignes : 98 conformes sur ordinateur, 98 sur téléphone | partiellement implémenté |
+| BMW 530e | hybride | 96 lignes : 96 conformes sur ordinateur, 96 sur téléphone | partiellement implémenté |
+| Mercedes-Benz C 300 e | hybride | 96 lignes : 96 conformes sur ordinateur, 96 sur téléphone | partiellement implémenté |
+| Mercedes-Benz E 300 e | hybride | 96 lignes : 96 conformes sur ordinateur, 96 sur téléphone | partiellement implémenté |
 | Dacia Jogger Eco-G 120 | GPL | dimensions et performances seulement | partiellement implémenté |
 | Dacia Bigster Eco-G 140 | GPL | dimensions et performances seulement | partiellement implémenté |
 | Porsche Cayenne Coupé Electric | exception | dimensions et performances seulement | partiellement implémenté |
@@ -173,11 +177,399 @@ Aucun résultat de la Corolla n'est étendu aux autres modèles. Ils utilisent l
 | Koenigsegg Jesko Absolut | exception | dimensions et performances seulement | partiellement implémenté |
 | Hennessey Venom F5 | exception | dimensions et performances seulement | partiellement implémenté |
 
+## Commandes propres aux modèles du premier lot
+
+Aucun de ces modèles n'est « entièrement interactif » : la planche de bord est celle du simulateur, pas celle de la voiture, et la liste complète des commandes de chaque notice n'a pas été relevée.
+
+### BMW i4 eDrive40 : partiellement implémenté
+
+93 lignes, 93 conformes sur ordinateur, 93 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : B | frein moteur renforcé | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : emplacement de la prise, force de récupération.
+- Cherché sans source suffisante, ou pas encore fait : réglage de la récupération dans le menu.
+- Sources : https://bmwi.bimmerpost.com/forums/showthread/2081153/b-drive-mode ; https://www.autouserguide.com/bmw/2025-bmw-ix-transmission-user-guide/ ; https://www.auto-data.net/en/bmw-i4-g26-lci-facelift-2024-83.9-kwh-340hp-edrive40-51922
+
+### BMW i5 eDrive40 : partiellement implémenté
+
+93 lignes, 93 conformes sur ordinateur, 93 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : B | frein moteur renforcé | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : force de récupération.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant.
+- Sources : https://bmwi.bimmerpost.com/forums/showthread/2081153/b-drive-mode ; https://www.autouserguide.com/bmw/2025-bmw-ix-transmission-user-guide/ ; https://evguide.uk/guides/charge-port-location-guide ; https://www.encycarpedia.com/fr/bmw/23-i5-edrive40-berline
+
+### Mercedes-Benz CLA 250+ : partiellement implémenté
+
+95 lignes, 95 conformes sur ordinateur, 95 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Palette : tirer, plus de récupération | de D à D− | conforme | conforme |
+| Palette : pousser, moins de récupération | de D à D+ | conforme | conforme |
+| Palette : appuyer, D Auto | D Auto | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : emplacement de la prise.
+- Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
+- Sources : https://media.mercedes-benz.ch/download/14c5191a-9aab-4d5e-9b47-6a665a602359/250313-pi-mercedes-benz-cla-eng.pdf ; https://www.mbusa.com/en/owners/manuals/e-class-wagon-2024-01-s214-mbux/direct-select-lever/function-of-the-direct-select-lever ; https://www.auto-data.net/en/mercedes-benz-cla-sedan-c174-cla-250-85-kwh-272hp-eq-technology-53915
+
+### Mercedes-Benz EQE 350+ : partiellement implémenté
+
+95 lignes, 95 conformes sur ordinateur, 95 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Palette gauche : plus de récupération | de D à D− | conforme | conforme |
+| Palette droite : moins de récupération | de D à D+ | conforme | conforme |
+| Palettes : D Auto | D Auto | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : force de récupération.
+- Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
+- Sources : https://media.mbusa.com/releases/the-eqe-the-new-business-avant-garde ; https://www.mbusa.com/en/owners/manuals/e-class-wagon-2024-01-s214-mbux/direct-select-lever/function-of-the-direct-select-lever ; https://www.auto-data.net/en/mercedes-benz-eqe-v295-eqe-350-105-kwh-292hp-51773
+
+### Toyota bZ4X : partiellement implémenté
+
+93 lignes, 93 conformes sur ordinateur, 93 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Récupération renforcée | commande active, rappelée au compteur | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : force de récupération, batterie : capacité brute.
+- Cherché sans source suffisante, ou pas encore fait : modes ECO et neige.
+- Sources : https://assets.sia.toyota.com/publications/en/om-s/OM24V6QRG/pdf/OM24V6QRG.pdf ; https://www.toyota.com/bz4x/2023/faq/ ; https://www.auto-data.net/en/toyota-bz4x-facelift-2025-73-kwh-224hp-bev-54888
+
+### Lexus RZ 450e : partiellement implémenté
+
+94 lignes, 94 conformes sur ordinateur, 94 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Palette gauche : plus de récupération | du niveau 2 au niveau 3 | conforme | conforme |
+| Palette droite : moins de récupération | du niveau 2 au niveau 1 | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : emplacement de la prise, force de récupération, batterie : capacité brute.
+- Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
+- Sources : https://assets.sia.toyota.com/publications/en/om-s/OM46110U/pdf/OM46110U.pdf ; https://www.auto-data.net/en/lexus-rz-450e-71.4-kwh-313hp-direct4-45703
+
+### BMW 320d : partiellement implémenté
+
+94 lignes, 94 conformes sur ordinateur, 94 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Palette gauche : rapport inférieur | tient un rapport plus court | conforme | conforme |
+| Palette droite : rapport supérieur | tient un rapport plus long | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
+- Sources : https://www.press.bmwgroup.com/canada/article/attachment/T0391113EN/550340 ; https://www.auto-data.net/en/bmw-3-series-sedan-g20-lci-facelift-2022-320d-190hp-mild-hybrid-steptronic-45820
+
+### BMW 520d : partiellement implémenté
+
+92 lignes, 92 conformes sur ordinateur, 92 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| aucune palette affichée sans source | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, positions du sélecteur.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant.
+- Sources : https://www.auto-data.net/en/bmw-5-series-sedan-g60-520d-197hp-mild-hybrid-steptronic-48717
+
+### Mercedes-Benz C 220 d : partiellement implémenté
+
+92 lignes, 92 conformes sur ordinateur, 92 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| aucune palette affichée sans source | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant.
+- Sources : https://www.mbusa.com/en/owners/manuals/e-class-wagon-2024-01-s214-mbux/direct-select-lever/function-of-the-direct-select-lever ; https://www.auto-data.net/en/mercedes-benz-c-class-w206-c-220d-200hp-eq-boost-9g-tronic-42348
+
+### Mercedes-Benz E 220 d : partiellement implémenté
+
+92 lignes, 92 conformes sur ordinateur, 92 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| aucune palette affichée sans source | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant.
+- Sources : https://www.mbusa.com/en/owners/manuals/e-class-wagon-2024-01-s214-mbux/direct-select-lever/function-of-the-direct-select-lever ; https://www.auto-data.net/en/mercedes-benz-e-class-w214-e-220d-197hp-mild-hybrid-9g-tronic-48453
+
+### Mercedes-Benz Classe V 220 d : partiellement implémenté
+
+92 lignes, 92 conformes sur ordinateur, 92 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| aucune palette affichée sans source | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant, portes latérales coulissantes, troisième rangée.
+- Sources : https://www.mbusa.com/en/owners/manuals/e-class-wagon-2024-01-s214-mbux/direct-select-lever/function-of-the-direct-select-lever ; https://www.auto-data.net/en/mercedes-benz-v-class-long-v447-facelift-2024-v-220d-163hp-9g-tronic-54362
+
+### Toyota Proace Verso : partiellement implémenté
+
+95 lignes, 95 conformes sur ordinateur, 95 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : M | mode manuel : un rapport est tenu | conforme | conforme |
+| Palette gauche : rapport inférieur | tient un rapport plus court | conforme | conforme |
+| Palette droite : rapport supérieur | tient un rapport plus long | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : portes latérales coulissantes, troisième rangée.
+- Sources : https://s3.amazonaws.com/cd-content.cd-1.prod.tweddle.com/ad4da4a2-1a3b-4cd1-82f5-3b8e5fc512dc/pdf/en_gb/6d605cc0_4353_4a72_9899_197197efb4e4.pdf ; https://www.auto-data.net/en/toyota-proace-verso-ii-lwb-2.0-d-4d-144hp-automatic-47307
+
+### Toyota Prius hybride : partiellement implémenté
+
+97 lignes, 97 conformes sur ordinateur, 97 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : B | frein moteur renforcé | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| Prise de recharge | prise ouverte, à part de la trappe à carburant | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+| roule à l’électricité à 90 km/h, puis au moteur batterie vide | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, emplacement de la prise, batterie : capacité brute.
+- Cherché sans source suffisante, ou pas encore fait : choix des modes de conduite.
+- Sources : https://assets.sia.toyota.com/publications/en/om-s/OM23W3QRG/pdf/OM23W3QRG.pdf ; https://www.auto-data.net/en/toyota-prius-v-xw60-2.0-223hp-plug-in-hybrid-e-cvt-48352
+
+### Toyota Camry hybride : partiellement implémenté
+
+95 lignes, 95 conformes sur ordinateur, 95 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : S | plages S1 à S6 | conforme | conforme |
+| Levier : plage inférieure | en S, de S4 à S3 | conforme | conforme |
+| Levier : plage supérieure | en S, de S4 à S5 | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
+- Sources : https://s3.amazonaws.com/cd-content.cd-1.prod.tweddle.com/af638848-ce5b-4297-ad01-ed0635eba8d1/pdf/en_gb/c195bcf8_39f9_49af_a893_11b5ed5e4ec9.pdf ; https://www.auto-data.net/en/toyota-camry-viii-xv70-facelift-2020-2.5-218hp-hybrid-e-cvt-46721
+
+### Toyota RAV4 hybride : partiellement implémenté
+
+95 lignes, 95 conformes sur ordinateur, 95 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : S | plages S1 à S6 | conforme | conforme |
+| Levier : plage inférieure | en S, de S4 à S3 | conforme | conforme |
+| Levier : plage supérieure | en S, de S4 à S5 | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : mode électrique et mode piste.
+- Sources : https://assets.sia.toyota.com/publications/en/om-s/OM24V1QRG/pdf/OM24V1QRG.pdf ; https://www.auto-data.net/en/toyota-rav4-v-facelift-2021-2.5-218hp-full-hybrid-ecvt-51416
+
+### Lexus ES 300h : partiellement implémenté
+
+95 lignes, 95 conformes sur ordinateur, 95 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : S | plages S1 à S6 | conforme | conforme |
+| Palette gauche : plage inférieure | en S, de S4 à S3 | conforme | conforme |
+| Palette droite : plage supérieure | en S, de S4 à S5 | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
+- Sources : https://www.autouserguide.com/lexus/2023-lexus-es-300h-hybrid-transmission-user-guide/ ; https://www.auto-data.net/en/lexus-es-vii-xz10-300h-218hp-hybrid-e-cvt-33046
+
+### Lexus NX 350h : partiellement implémenté
+
+95 lignes, 95 conformes sur ordinateur, 95 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : S | plages S1 à S6 | conforme | conforme |
+| Palette gauche : plage inférieure | en S, de S4 à S3 | conforme | conforme |
+| Palette droite : plage supérieure | en S, de S4 à S5 | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
+- Sources : https://assets.sia.toyota.com/publications/en/om-s/OM78634U/pdf/OM78634U.pdf ; https://www.auto-data.net/en/lexus-nx-ii-az20-350h-244hp-hybrid-e-cvt-44648
+
+### BMW 330e : partiellement implémenté
+
+98 lignes, 98 conformes sur ordinateur, 98 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Palette gauche : rapport inférieur | tient un rapport plus court | conforme | conforme |
+| Palette droite : rapport supérieur | tient un rapport plus long | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| Prise de recharge | prise ouverte, à part de la trappe à carburant | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+| roule à l’électricité à 90 km/h, puis au moteur batterie vide | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, prise : avant ou arrière.
+- Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
+- Sources : https://www.press.bmwgroup.com/canada/article/attachment/T0391113EN/550340 ; https://www.manualslib.com/manual/3911675/Bmw-320e.html ; https://www.auto-data.net/en/bmw-3-series-sedan-g20-lci-facelift-2022-330e-292hp-plug-in-hybrid-steptronic-51864
+
+### BMW 530e : partiellement implémenté
+
+96 lignes, 96 conformes sur ordinateur, 96 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| Prise de recharge | prise ouverte, à part de la trappe à carburant | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| aucune palette affichée sans source | valeur ou effet relu dans le calcul | conforme | conforme |
+| roule à l’électricité à 90 km/h, puis au moteur batterie vide | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, emplacement de la prise, positions du sélecteur.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant.
+- Sources : https://www.bmw.co.uk/en/all-models/5-series/saloon/bmw-5-series-saloon-phev-technical-data.html/bmw-530e-m-sport-pro-saloon/steptronic-transmission-with-gearshift-paddles.bmw ; https://www.auto-data.net/en/bmw-5-series-sedan-g60-530e-299hp-plug-in-hybrid-steptronic-49722
+
+### Mercedes-Benz C 300 e : partiellement implémenté
+
+96 lignes, 96 conformes sur ordinateur, 96 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| Prise de recharge | prise ouverte, à part de la trappe à carburant | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| aucune palette affichée sans source | valeur ou effet relu dans le calcul | conforme | conforme |
+| roule à l’électricité à 90 km/h, puis au moteur batterie vide | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, emplacement de la prise.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant.
+- Sources : https://www.mbusa.com/en/owners/manuals/e-class-wagon-2024-01-s214-mbux/direct-select-lever/function-of-the-direct-select-lever ; https://www.auto-data.net/en/mercedes-benz-c-class-w206-c-300e-313hp-plug-in-hybrid-9g-tronic-44914
+
+### Mercedes-Benz E 300 e : partiellement implémenté
+
+96 lignes, 96 conformes sur ordinateur, 96 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| Prise de recharge | prise ouverte, à part de la trappe à carburant | conforme | conforme |
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| aucune palette affichée sans source | valeur ou effet relu dans le calcul | conforme | conforme |
+| roule à l’électricité à 90 km/h, puis au moteur batterie vide | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, emplacement de la prise, batterie utilisable.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant.
+- Sources : https://www.mbusa.com/en/owners/manuals/e-class-wagon-2024-01-s214-mbux/direct-select-lever/function-of-the-direct-select-lever ; https://www.auto-data.net/en/mercedes-benz-e-class-w214-e-300e-313hp-plug-in-hybrid-9g-tronic-48462
+
 ### Incohérences du catalogue
 
 - Les modèles de 7 à 9 places ne montrent que cinq places ; ceux de deux places gardent une banquette arrière à l'intérieur. À corriger pour respecter les places réelles.
 - Dacia Jogger et Bigster Eco-G roulent à l'essence ou au GPL. Le simulateur n'a qu'un réservoir : pas encore de passage d'un carburant à l'autre.
-- Les hybrides rechargeables n'ont pas encore de prise de charge distincte de la trappe à carburant.
+- Toyota Proace Verso : la notice européenne annonce un réservoir diesel de 50 L, la fiche technique du modèle 69 L. La valeur de la fiche, propre à cette version, est gardée.
+- BMW i4 et i5 : la position B est décrite par des conducteurs et par la notice de la BMW iX, pas par une notice de l'i4 ou de l'i5 consultée ici.
+- Toyota Camry : le guide américain cite des palettes selon la finition ; la notice européenne lue décrit seulement le levier. C'est elle qui est suivie.
 
 ## Sources
 

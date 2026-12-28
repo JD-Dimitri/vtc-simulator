@@ -95,3 +95,25 @@
 - Constat : dans la première version du monde réel, le relief et les bâtiments au-delà de 690 m étaient construits mais pas affichés, et le ciel nuageux manquait.
 - Cause : le réglage de la fenêtre (`H.taille` dans `habitacle.js`) remettait la distance d'affichage des parcours fictifs après la préparation du décor.
 - Correction : le monde réel garde sa propre distance, 26 km, ou 125 km avec la zone de 300 km. Contrôle ajouté dans `tests/monde.mjs`.
+
+## Contrôles GitHub en échec sur `d2f59b4` (28/12/2026)
+
+Trois tâches sur sept ont échoué, pour deux raisons différentes.
+
+- Distance restante de l'itinéraire trop courte, 649 m au lieu de 902 m.
+  - Cause : quand la rue où l'on roule était reprise plus loin dans le trajet, le calcul sautait la boucle intermédiaire.
+  - Correction : le trajet est lu à partir de son premier morceau (`it.dep`, `itineraire.js`). Contrôle ajouté ; il échoue avec l'ancien code.
+- Piéton heurté trouvé à 12,85 m, pour une limite de 12,14 m. **Non corrigé.**
+  - Le même écart apparaît une fois sur 38 essais locaux, jusqu'à 14,2 m : le corps roule environ 2,5 s avec peu de frottement.
+  - Ce défaut existait avant la zone de 300 km. Le contrôle n'a pas été assoupli : il peut encore échouer de temps en temps.
+
+## Numéro perdu dans une longue rue (28/12/2026)
+
+- Constat : « 12 Rue … » menait parfois au milieu de la rue, sans le numéro.
+- Cause : une rue de plus de 1,5 km est rangée en plusieurs groupes. Le numéro était cherché dans un seul.
+- Correction : tous les groupes de la rue sont comparés. 120 recherches justes sur 120.
+
+## Essais du monde réel qui échouaient au hasard (28/12/2026)
+
+- Voiture d'essai arrêtée au bout de la route après 2 700 m : le pilote d'essai roule bien plus vite que l'horloge, qui prolonge la route toutes les 0,7 s. L'essai déclenche maintenant cette mise à jour toutes les 0,7 s de conduite. 245 trajets de suite sans arrêt.
+- Distance d'un grand trajet qui remonte : la voiture d'essai, partie au hasard à plus de 8 km, rencontrait le bord de la carte fabriquée. Cette carte couvre maintenant 35 km. Les conditions vérifiées n'ont pas changé.

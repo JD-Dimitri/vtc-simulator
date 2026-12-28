@@ -1,19 +1,36 @@
 // Écrit docs/suivi/MATRICE_VEHICULES.md à partir des résultats réels du contrôle « commandes ».
-// Usage : MATRICE='/tmp/mat_*.json' ECRAN=ordinateur PARTIE=3 node tests/navigateur.mjs, puis de même avec ECRAN=téléphone,
-// puis node scripts/matrice-vehicules.mjs /tmp/mat_ordinateur.json /tmp/mat_telephone.json
-import { readFileSync, writeFileSync } from 'node:fs';
+// Usage, pour chaque modèle : MODELES=i4 PROPRES=i4 MATRICE='/tmp/mat/i4/*.json' ECRAN=ordinateur PARTIE=3 node tests/navigateur.mjs, puis de même avec ECRAN=téléphone,
+// puis node scripts/matrice-vehicules.mjs /tmp/mat (un dossier par modèle, avec ordinateur.json et telephone.json)
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ici = (p) => fileURLToPath(new URL(p, import.meta.url)), lire = (f) => JSON.parse(readFileSync(f, 'utf8'));
-const [pc, tel] = process.argv.slice(2).map(lire), REF = 'Toyota Corolla hybride';
+const BASE = process.argv[2], IDS = readdirSync(BASE).filter((x) => existsSync(`${BASE}/${x}/telephone.json`)), tout = (k) => IDS.flatMap((x) => lire(`${BASE}/${x}/${k}.json`)), pc = tout('ordinateur'), tel = tout('telephone'), REF = 'Toyota Corolla hybride';
 const COND = [[/^Trappe/, 'extérieur, à l’arrêt, portes déverrouillées'], [/^Faire le plein/, 'extérieur, trappe ouverte, contact coupé'], [/^(Capot|Coffre|Poignée extérieure)/, 'extérieur, à l’arrêt'], [/^Poignée intérieure/, 'place concernée, à l’arrêt, déverrouillé'], [/^Sélecteur : [RP]/, 'à l’arrêt, frein appuyé'], [/^Sélecteur/, 'frein appuyé pour quitter P'], [/^Volant : régulateur/, 'à l’arrêt : refus attendu'], [/^Écran central/, 'contact coupé : refus attendu'], [/^Démarrer/, 'à l’arrêt, sélecteur sur P'], [/éléphone/, 'à l’arrêt'], [/^Appuie-tête/, 'depuis la place arrière'], [/^(Pare-soleil droit|Boîte à gants|Rétroviseur droit)/, 'depuis la place avant droite'], [/^Écran, page/, 'contact mis, page ouverte']];
 const cond = (a) => (COND.find(([r]) => r.test(a)) || [0, 'depuis la place du conducteur'])[1];
-const CONSEQ = { 'Moins chaud': 'consigne baissée de 0,5 °C', 'Plus chaud': 'consigne montée de 0,5 °C', 'Moins d’air': 'ventilation baissée d’un cran', 'Plus d’air': 'ventilation montée d’un cran', Climatisation: 'climatisation arrêtée', 'Désembuage': 'désembuage en marche', 'Fermer toutes les vitres': 'les quatre vitres remontent', 'Verrouillage des portes': 'portes verrouillées', 'Rabattre les rétroviseurs': 'les miroirs de l’habitacle pivotent', 'Ouvrir le coffre': 'le coffre s’ouvre', 'Trappe d’énergie': 'la trappe s’ouvre', 'Bloquer les vitres arrière': 'commandes arrière bloquées', 'Frein de stationnement': 'frein desserré', 'Feux de croisement': 'feux allumés', 'Feux de route': 'feux de route allumés', 'Brouillard arrière': 'feu allumé et règle R416-7 rappelée', 'Feux de détresse': 'quatre clignotants', Plafonnier: 'lumière dans l’habitacle', 'Moins lumineux': 'luminosité baissée', 'Plus lumineux': 'luminosité montée', 'Moins fort': 'volume baissé', 'Plus fort': 'volume monté', 'Changer la page du compteur': 'le compteur change de page', 'Éteindre l’écran': 'écran noir, rallumé au toucher' };
+const CONSEQ = { 'Moins chaud': 'consigne baissée de 0,5 °C', 'Plus chaud': 'consigne montée de 0,5 °C', 'Moins d’air': 'ventilation baissée d’un cran', 'Plus d’air': 'ventilation montée d’un cran', Climatisation: 'climatisation arrêtée', 'Désembuage': 'désembuage en marche', 'Fermer toutes les vitres': 'les quatre vitres remontent', 'Verrouillage des portes': 'portes verrouillées', 'Rabattre les rétroviseurs': 'les miroirs de l’habitacle pivotent', 'Ouvrir le coffre': 'le coffre s’ouvre', 'Trappe d’énergie': 'la trappe s’ouvre', 'Bloquer les vitres arrière': 'commandes arrière bloquées', 'Frein de stationnement': 'frein desserré', 'Feux de croisement': 'feux allumés', 'Feux de route': 'feux de route allumés', 'Brouillard arrière': 'feu allumé et règle R416-7 rappelée', 'Feux de détresse': 'quatre clignotants', Plafonnier: 'lumière dans l’habitacle', 'Moins lumineux': 'luminosité baissée', 'Plus lumineux': 'luminosité montée', 'Moins fort': 'volume baissé', 'Plus fort': 'volume monté', 'Changer la page du compteur': 'le compteur change de page', 'Éteindre l’écran': 'écran noir, rallumé au toucher', 'Prise de recharge': 'la prise s’ouvre, à part de la trappe à carburant' };
 const attendu = ([, a, c]) => { if (c) return c; const m = a.match(/^Écran, page \S+ : (.+)$/); return m[1].startsWith('Écran : ') ? `la page « ${m[1].slice(8)} » s’affiche` : CONSEQ[m[1]] || (() => { throw Error(`conséquence à écrire : ${m[1]}`); })(); };
 const etat = (r) => (r === 'ok' ? 'conforme' : r || 'non exécuté');
 const lignes = (L) => L.map((x) => { const y = tel.find((z) => z[0] === x[0] && z[1] === x[1] && z[2] === x[2]); return `| ${x[1]} | ${cond(x[1])} | ${attendu(x)} | ${etat(x[3])} | ${etat(y?.[3])} | ${x[3] === 'ok' && y?.[3] === 'ok' ? 'testé' : 'en défaut'} |`; }).join('\n');
 const ref = pc.filter((x) => x[0] === REF), lien = ref.findIndex((x) => x[1].startsWith('point mort')), tete = '| Équipement et action | Conditions | Conséquence attendue | Observé, ordinateur | Observé, téléphone | État |\n|---|---|---|---|---|---|\n';
 const src = readFileSync(ici('../src/donnees/marques.js'), 'utf8'), brut = src.slice(src.indexOf('`') + 1, src.lastIndexOf('`')).trim().split('\n').map((l) => l.split('|'));
-const EN = { e: 'électrique', d: 'diesel', h: 'hybride', g: 'GPL', x: 'exception' }, PART = { corolla: 'véhicule de référence : tableaux ci-dessus', e220d: 'motorisation, sélecteur, trappe vérifiés', i4: 'motorisation, sélecteur, prise vérifiés' };
+const EN = { e: 'électrique', d: 'diesel', h: 'hybride', g: 'GPL', x: 'exception' };
+const { POSTES } = await import(`data:text/javascript,${encodeURIComponent(readFileSync(ici('../src/donnees/postes.js'), 'utf8') + ';export { POSTES };')}`);
+const nomDe = (m) => { const n = `${m[1]} ${m[2]}`; return pc.some((x) => x[0] === n) ? n : null; };
+const PROPRE = /^(Palette|Levier|Récupération renforcée|Sélecteur : [BSM]$|Prise de recharge|Brancher|Faire le plein|positions|réservoir|trappe|effet|aucune palette|roule à)/;
+const compte = (n) => { const a = pc.filter((x) => x[0] === n), b = tel.filter((x) => x[0] === n); return [a.length, a.filter((x) => x[3] === 'ok').length, b.filter((x) => x[3] === 'ok').length]; };
+const bilanDe = (m) => { if (m[0] === 'corolla') return 'véhicule de référence : tableaux ci-dessus'; const n = nomDe(m); if (!n) return 'dimensions et performances seulement'; const [k, a, b] = compte(n); return `${k} lignes : ${a} conformes sur ordinateur, ${b} sur téléphone`; };
+const fiche = (m) => { const n = nomDe(m), q = POSTES[m[0]], [k, a, b] = compte(n), L = pc.filter((x) => x[0] === n && PROPRE.test(x[1])); return `### ${n} : partiellement implémenté
+
+${k} lignes, ${a} conformes sur ordinateur, ${b} sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+${L.map((x) => `| ${x[1]} | ${x[2] || 'valeur ou effet relu dans le calcul'} | ${etat(x[3])} | ${etat(tel.find((z) => z[0] === n && z[1] === x[1])?.[3])} |`).join('\n')}
+
+- Estimé : ${q.est.length ? q.est.join(', ') : 'rien de particulier'}.
+- Cherché sans source suffisante, ou pas encore fait : ${(q.absent || []).join(', ') || 'rien de relevé, hors planche de bord'}.
+- Sources : ${q.src.join(' ; ')}
+`; };
 writeFileSync(ici('../../docs/suivi/MATRICE_VEHICULES.md'), `# Matrice des véhicules et de leurs commandes
 
 Mise à jour : 28/12/2026. Fichier produit par \`simulateur/scripts/matrice-vehicules.mjs\` à partir des résultats du contrôle \`simulateur/tests/commandes.mjs\`.
@@ -50,17 +67,24 @@ ${ref.slice(lien).map((x) => `| ${x[1]} | ${etat(x[3])} | ${etat(tel.find((z) =>
 
 ## Flotte des ${brut.length} modèles
 
-Aucun résultat de la Corolla n'est étendu aux autres modèles. Ils utilisent le même habitacle et le même code, mais leurs commandes n'ont pas été contrôlées une par une.
+Aucun résultat n'est étendu d'un modèle à l'autre. Le premier lot (BMW, Mercedes-Benz, Toyota, Lexus) a été contrôlé modèle par modèle, commande par commande. Les autres gardent le même habitacle et le même code, sans contrôle propre.
 
 | Modèle | Énergie | Contrôles propres au modèle | État |
 |---|---|---|---|
-${brut.map((m) => `| ${m[1]} ${m[2]} | ${EN[m[5]]} | ${PART[m[0]] || 'dimensions et performances seulement'} | partiellement implémenté |`).join('\n')}
+${brut.map((m) => `| ${m[1]} ${m[2]} | ${EN[m[5]]} | ${bilanDe(m)} | partiellement implémenté |`).join('\n')}
 
+## Commandes propres aux modèles du premier lot
+
+Aucun de ces modèles n'est « entièrement interactif » : la planche de bord est celle du simulateur, pas celle de la voiture, et la liste complète des commandes de chaque notice n'a pas été relevée.
+
+${brut.filter((m) => m[0] !== 'corolla' && nomDe(m)).map(fiche).join('\n')}
 ### Incohérences du catalogue
 
 - Les modèles de 7 à 9 places ne montrent que cinq places ; ceux de deux places gardent une banquette arrière à l'intérieur. À corriger pour respecter les places réelles.
 - Dacia Jogger et Bigster Eco-G roulent à l'essence ou au GPL. Le simulateur n'a qu'un réservoir : pas encore de passage d'un carburant à l'autre.
-- Les hybrides rechargeables n'ont pas encore de prise de charge distincte de la trappe à carburant.
+- Toyota Proace Verso : la notice européenne annonce un réservoir diesel de 50 L, la fiche technique du modèle 69 L. La valeur de la fiche, propre à cette version, est gardée.
+- BMW i4 et i5 : la position B est décrite par des conducteurs et par la notice de la BMW iX, pas par une notice de l'i4 ou de l'i5 consultée ici.
+- Toyota Camry : le guide américain cite des palettes selon la finition ; la notice européenne lue décrit seulement le levier. C'est elle qui est suivie.
 
 ## Sources
 
