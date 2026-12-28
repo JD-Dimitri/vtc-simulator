@@ -57,6 +57,7 @@ jobs:
       fail-fast: false
       matrix:
         ecran: [ordinateur, téléphone]
+        partie: [1, 2, 3]
     defaults:
       run:
         working-directory: simulateur
@@ -73,6 +74,7 @@ jobs:
       - run: npm run test:navigateur
         env:
           ECRAN: ${{ matrix.ecran }}
+          PARTIE: ${{ matrix.partie }}
 
   comptes:
     needs: socle

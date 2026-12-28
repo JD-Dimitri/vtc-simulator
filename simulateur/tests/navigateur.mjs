@@ -9,6 +9,7 @@ const captures = process.env.CAPTURES; if (captures) mkdirSync(captures, { recur
 let ok = 0; let ko = 0; let demande = false; // vrai pendant l'essai des images en ligne, demandées par la personne
 const v = (n, c, x = '') => { if (c) ok += 1; else { ko += 1; console.log('ÉCHEC', n, x); } };
 const nav = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, channel: process.env.CHROMIUM ? undefined : 'chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const partie = (k) => !process.env.PARTIE || +process.env.PARTIE === k;
 const erreurs = []; const reseau = [];
 for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['téléphone', 390, 844, true]].filter((x) => !process.env.ECRAN || x[0] === process.env.ECRAN)) {
   const c = await nav.newContext({ viewport: { width, height }, hasTouch: tactile, isMobile: tactile, offline: true, acceptDownloads: true });
@@ -24,6 +25,10 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   const photo = async (nom) => { if (captures) await p.screenshot({ path: `${captures}/${n}_${nom}.png` }); };
   await p.goto(U); await t(400);
 
+  // La suite se découpe en trois parties indépendantes, à lancer en parallèle (PARTIE=1, 2 ou 3). Sans ce réglage, tout s'exécute à la suite.
+  const fige = () => e(() => { Drive.getState().renderer.render = () => {}; });
+  const recommence = async (o) => { await e((x) => { Drive.stop(true); window.FINB = null; Drive.start({ root: document.querySelector('#drive'), mode: 'free', sansTrafic: true, zones: [{ env: ENV.VILLE, len: 1640, name: 'V' }], seed: 3, startS: 60, clientName: 'Mme Morel', passagers: 1, onEnd: (r) => { window.FINB = r.reason; }, ...x }); }, o || {}); await jusqua(() => Object.values(Drive.getState()?.occ || {}).filter((o2) => o2.h).length === 2); };
+  if (partie(1)) {
   // Toutes les pages : pas de débordement, un titre, pas de « undefined »
   const pages = ['accueil', 'formation', 'examens', 'simulateur', 'metier', 'outils', 'passagers', 'planete', 'histoire', 'contact', 'connexion', 'admin', 'theorique-bilan', 'cartes', 'revisions', 'limites', 'panneaux', 'panneaux-entrainement', 'panneaux-situations', 'panneaux-examen', 'panneaux-revision', 'theorique', 'pratique', 'carte', 'chauffeur', 'gestion', 'conduite', ...'ABCD'.split('').map((g) => `parcours-${g}`), ...(await e(() => FICHES.map((l) => `fiche-${l.id}`))), ...(await e(() => FORM_MODULES.map((m) => `formation-${m}`))), ...(await e(() => Object.keys(ATELIERS.labs).map((k) => `calculs-${k}`)))];
   for (const r of pages) {
@@ -140,7 +145,6 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
 
   // Conduite : cinq modes, puis course payée
   await e(() => { closeModal(); unlockAll(); });
-  const fige = () => e(() => { Drive.getState().renderer.render = () => {}; });
   for (const [nom, js] of [['guidée', 'courseGuidee()'], ['libre', 'startFree({z:"mix"})'], ['panneaux', 'startFree({signTrack:true})'], ['autoroute de nuit', 'startFree({z:"auto",n:true})'], ['montagne', 'startFree({z:"mont"})']]) {
     await e(js); await jusqua(() => Drive.isRunning() && Drive.getState().t > 0); await t(1500); await photo(nom.replaceAll(' ', '_'));
     v(`${n} conduite ${nom}`, await e(() => Drive.isRunning() && Drive.getState().t > 0));
@@ -315,6 +319,8 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   await p.route(/arcgisonline|elevation-tiles/, (r) => r.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNoaGj4DwAFhAKAYKTo1wAAAABJRU5ErkJggg==', 'base64') }));
   demande = true; await e(() => { PL.la = 46; PL.lo = 7; PL.alt = 60; PL.but = null; }); await p.locator('#plo').check(); await jusqua(() => PL.piece && PL.piece.tex); v(`${n} planète : images en ligne sur demande, sources affichées`, await e(() => !!PL.piece?.tex && !document.querySelector('#pla').hidden)); await p.unroute(/arcgisonline|elevation-tiles/);
   await e(() => { document.querySelector('#plo').click(); PL.la = 36; PL.lo = 139; }); await t(200); demande = false; await p.locator('#plg').click(); await jusqua(() => Drive.isRunning() && Drive.getState().sc2); v(`${n} planète : conduite dans le paysage choisi, globe libéré`, await e(() => Drive.getState().paysage === 'japon' && PL === null)); await fige(); await e(() => Drive.stop(true));
+  }
+  if (partie(2)) {
   // Places, regard, personnages
   await e(() => courseGuidee()); await p.waitForFunction(() => window.VIE.pret && Drive.getState().occ && Drive.getState().occ[4] && (Drive.getState().passants || []).length > 1, null, { timeout: 240000 }); await photo('personnages'); // ensuite, l'image n'est plus dessinée : seuls les calculs comptent
   await e(() => { const s = Drive.getState(); window.__dessin = s.renderer.render; s.renderer.render = () => {}; });
@@ -418,7 +424,6 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   v(`${n} chocs : quantité de mouvement conservée, énergie jamais créée`, lois.n1 > 300 && lois.q < 1e-6 && lois.en === 0, JSON.stringify(lois));
   const accident = async (cas) => { await e((k) => { const s = Drive.getState(), c = s.car; s.accident = null; s.paused = true; c.s = 60; c.d = 1.75; c.psi = 0; c.v = k === 'pieton' ? 9 : 13.9; if (k === 'voiture') { const m = VEHICULES.creer(s, 'car', 'berline'); /* 28/12/2026 : les véhicules ont maintenant chacun leur masse ; ce contrôle garde toujours la même berline, sinon la distance attendue change avec le tirage */ s.ai = [{ s: 70, dir: 1, d: 1.95, lane: 'R', v: 0, vd: 0, mesh: m, len: 4.4, wait: 0, hs: true, ang: 0 }]; } if (k === 'pieton') s.peds.push({ cw: null, s: 72, d: 1.6, from: 1, to: -5, state: 'done', t: 0, v: 0, mesh: VIE.pieton(s, null) }); if (k === 'mur') { c.d = 5.4; c.psi = -0.6; } }, cas);
     return e(() => { const s = Drive.getState(), c = s.car, r = { dans: 0, vmax: c.v }; s.paused = false; for (let i = 0; i < 500; i += 1) { s.pas(0.02); r.vmax = Math.max(r.vmax, Math.hypot(c.lib?.vx ?? c.v, c.lib?.vy ?? 0)); const o = s.ai.find((x) => x.hs); if (o) { const x = Math.abs(o.s - c.s) - 2.75 - 2.2; if (i > 60 && Math.abs(o.d - c.d) < 1 && Math.abs(c.psi) < 0.1) r.dans = Math.min(r.dans, x); } } s.paused = true; const p = s.peds.find((x) => x.chute); return { ...r, d: c.d, v: c.v, hs: !!c.hs, ac: s.accident && { v: s.accident.v, dv: s.accident.dv, kJ: s.accident.kJ, cm: s.accident.cm, nom: s.accident.nom }, bag: !!c.airbag, autre: s.ai.find((x) => x.hs)?.s, ped: p && { d: p.s - 72, h: p.chute.h, fin: p.chute.fin, y: p.mesh.position.y }, carte: !!document.querySelector('.p-choc') }; }); };
-  const recommence = async (o) => { await e((x) => { Drive.stop(true); window.FINB = null; Drive.start({ root: document.querySelector('#drive'), mode: 'free', sansTrafic: true, zones: [{ env: ENV.VILLE, len: 1640, name: 'V' }], seed: 3, startS: 60, clientName: 'Mme Morel', passagers: 1, onEnd: (r) => { window.FINB = r.reason; }, ...x }); }, o || {}); await jusqua(() => Object.values(Drive.getState()?.occ || {}).filter((o2) => o2.h).length === 2); };
   await recommence(); await fige(); const c1 = await accident('voiture'); v(`${n} choc avec une voiture : vitesses, tôle et immobilisation cohérentes`, c1.ac && c1.ac.v === 50 && c1.ac.dv > 20 && c1.ac.dv < 30 && c1.ac.cm > 15 && c1.ac.cm < 45 && c1.autre > 74 && c1.dans > -0.08 && c1.vmax < 14 && Math.abs(c1.v) < 0.05 && c1.carte, JSON.stringify(c1));
   await photo('accident'); await p.locator('.p-choc .psf').click(); for (let i = 0; i < 3; i += 1) { await p.locator('.p-choc [data-c]').first().click(); await p.locator('.p-choc .psf').click(); } v(`${n} accident : gestes à faire, puis suite annoncée`, await e(() => /Gestes justes\s:\s\d sur 3/.test(document.querySelector('.p-choc').innerText)));
   await recommence(); await fige(); const c2 = await accident('mur'); v(`${n} choc contre un immeuble ou un poteau : la voiture ne passe pas au travers`, c2.ac && c2.d < 6.7 && c2.vmax < 14, JSON.stringify(c2));
@@ -441,6 +446,9 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   const rj = await essai('mur', 50); await p.locator('.p-choc .rev').click(); const vues = await p.locator('.p-rejeu [data-v]').count(); const j1 = await e(() => { const s = Drive.getState(), z = s.car.s, a = s.accident.t; RALENTI.jouer(s, 0.001); s.rejeu.t = a - 0.3; RALENTI.jouer(s, 0.001); const d0 = s.corps[4]?.a[0] || 0; s.rejeu.t = a + 0.09; RALENTI.jouer(s, 0.001); return { d0, d1: s.corps[4].a[0], bouge: Math.abs(z - s.car.s), t: s.temoin }; });
   await photo('ralenti'); await p.locator('.rjx').click(); const j2 = await e(() => { const s = Drive.getState(); return { r: s.rejeu, d: s.dehors, t: s.temoin, c: !!document.querySelector('.p-choc'), p: s.paused }; }); v(`${n} ralenti : quatre vues, corps rejoués, retour à la fiche`, rj.ral === 1 && vues === 4 && Math.abs(j1.d0) < 0.05 && j1.d1 > 0.2 && j1.t === 'ar' && !j2.r && !j2.t && j2.c, JSON.stringify([vues, j1, j2]));
   }
+  }
+  if (partie(3)) {
+  await e(() => { S.carte = Object.fromEntries(CARTE_STEPS.map((x) => [x.id, 1])); S.cp = S.cp || { cas: 'sim' }; S.points = 12; }); // carte professionnelle obtenue : la première partie la vérifie
   // Infractions : barème officiel, interception, refus d'obtempérer, dans tous les modes
   const bar = await e(() => [[54, 50], [58, 50], [97, 80], [82, 50], [92, 50], [98, 50], [140, 130], [230, 130]].map(([a, b]) => { const x = INFRACTIONS.vitesse(a, b); return x ? [x.retenue, x.amende, x.points] : null; }));
   v(`${n} vitesse : barème officiel après marge technique`, JSON.stringify(bar) === JSON.stringify([null, [53, 135, 0], [92, 68, 1], [77, 135, 2], [87, 135, 3], [93, 135, 4], [133, 68, 0], [218, 300, 6]]), JSON.stringify(bar));
@@ -500,10 +508,11 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   await e(() => { const s = Drive.getState(); s.car.s = s.endS - 20; s.car.v = 0; }); await jusqua(() => S.recettes.length > 0 && !!document.querySelector('#modal .tbl')); await t(200);
   const fin = await e(() => ({ r: S.recettes.length, p: S.courses[0]?.prix, f: S.courses[0]?.fuelCost, c: S.charges.find((x) => x.cat === 'Carburant')?.ttc, m: document.querySelector('#modal').innerText }));
   v(`${n} course : recette, carburant et bilan concordent`, fin.r === 1 && fin.p > 0 && fin.f === fin.c && fin.m.includes('Marge de la course') && fin.m.includes('pas encore votre bénéfice'), JSON.stringify(fin).slice(0, 300)); await photo('fin_de_course');
+  }
   await c.close();
 }
 // Aperçu strict (visionneuse de fichiers d'un téléphone) : cadre isolé, sans eval, sans blob, sans réseau
-{
+if (partie(3)) {
   const { writeFileSync, readFileSync, mkdtempSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const { join } = await import('node:path'); const { pathToFileURL } = await import('node:url'); const dos = mkdtempSync(join(tmpdir(), 'vtc-strict-'));
   const regle = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:";
   writeFileSync(join(dos, 'page.html'), readFileSync(new URL('../dist/VTC_SIMULATOR.html', import.meta.url), 'utf8').replace('<meta charset="utf-8">', `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${regle}">`)); writeFileSync(join(dos, 'cadre.html'), '<iframe sandbox="allow-scripts" style="width:380px;height:700px;border:0" src="page.html"></iframe>');
