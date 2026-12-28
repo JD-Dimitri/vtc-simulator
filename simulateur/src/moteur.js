@@ -196,9 +196,9 @@ function buildReel(L,suite){
   zones.forEach((z,i)=>{ if(z.env===ENV.VILLE){ pan(z.s0+2,'EB10','',{townName:z.name}); pan(z.s1-2,'EB20','',{townName:z.name}); } }); T.signs.sort((a,b)=>a.s-b.s);
   return T;
 }
-const reelH=(T,s,off)=>{ const R=T.reel.relief,q=clamp(s/R.pas,0,R.h.length-1.001),i=q|0,f=q-i,h=j=>lerp(R.h[i][j],R.h[i+1][j],f)/10,D=R.cotes; if(Math.abs(off)<30) return h(off<0?2:3)*Math.max(0,Math.abs(off)-9)/21; for(let j=0;j<D.length-1;j++) if(off>=D[j]&&off<=D[j+1]) return lerp(h(j),h(j+1),(off-D[j])/(D[j+1]-D[j])); return h(off<0?0:D.length-1); };
+const reelH=(T,s,off)=>{ if(T.reseau){ const p=pose(T,s); return T.sol(p.x-Math.cos(p.th)*off,p.z+Math.sin(p.th)*off)-p.y; } const R=T.reel.relief,q=clamp(s/R.pas,0,R.h.length-1.001),i=q|0,f=q-i,h=j=>lerp(R.h[i][j],R.h[i+1][j],f)/10,D=R.cotes; if(Math.abs(off)<30) return h(off<0?2:3)*Math.max(0,Math.abs(off)-9)/21; for(let j=0;j<D.length-1;j++) if(off>=D[j]&&off<=D[j+1]) return lerp(h(j),h(j+1),(off-D[j])/(D[j+1]-D[j])); return h(off<0?0:D.length-1); };
 const TERRE=[.56,.51,.38];
-function profReel(T,env,s,side,e){ const h=o=>reelH(T,s,side*o),V=env===ENV.VILLE,g=V?profVille(T,s,side,e).slice(0,4):[[e,0,C.gravel],[e+1.2,0,C.gravel],[e+3,-.35,C.grass],[9,.05,C.grass]],b=V?g[3][1]:0,c=V?C.side:TERRE; return g.concat([[30,h(30)+b,V?C.grass:c],[75,h(75)+b,V?C.grass2:TERRE],[150,h(150)+b,V?TERRE:C.pine]]); }
+function profReel(T,env,s,side,e){ if(T.reseau){ const g=env===ENV.VILLE?profVille(T,s,side,e).slice(0,4):[[e,0,C.gravel],[e+1.1,-.02,C.gravel]],f=g[g.length-1]; return g.concat([[f[0]+3.2,-.8,env===ENV.VILLE?C.side:C.grass]]); } const h=o=>reelH(T,s,side*o),V=env===ENV.VILLE,g=V?profVille(T,s,side,e).slice(0,4):[[e,0,C.gravel],[e+1.2,0,C.gravel],[e+3,-.35,C.grass],[9,.05,C.grass]],b=V?g[3][1]:0,c=V?C.side:TERRE; return g.concat([[30,h(30)+b,V?C.grass:c],[75,h(75)+b,V?C.grass2:TERRE],[150,h(150)+b,V?TERRE:C.pine]]); }
 /* Bâtiments réels : emprise au sol de la carte, murs et toit simplifiés. Les façades trop proches de la chaussée du modèle ont été reculées à la préparation. */
 function batir(st,T,s0,s1,lam,basic,OB){ T.reel.bat.forEach((b,n)=>{ if(b[0]<s0||b[0]>=s1) return; const g=b[6],m=g.length/2,P=[]; for(let i=0;i<m;i++) P.push([g[i*2]/10,g[i*2+1]/10]); let air=0; for(let i=0;i<m;i++){ const p=P[i],q=P[(i+1)%m]; air+=p[0]*q[1]-q[0]*p[1]; } if(air<0) P.reverse(); air=Math.abs(air)/2;
     const u=((n*7919)%97)/97,H=b[5]>0?b[5]*.72:air<45?2.6:air>420?6:u<.45?3.1:5.8,p0=pose(T,b[0]),y0=p0.y+reelH(T,b[0],(b[3]+b[4])/2)-.6,mur=FAC[(u*FAC.length)|0],toit=hex([0x8a4a35,0x7a4636,0x5a5f66,0x94553d][(u*4)|0]);
@@ -238,7 +238,7 @@ function paysage(st){ st.paysage=NATURE.paysages[st.opts.paysage]?st.opts.paysag
 const essence=(st,env,rnd)=>{ const p=NATURE.paysages[st.paysage],L=env===ENV.VILLE?p.ville:env===ENV.MONT?p.mont:p.camp; return L[(rnd()*L.length)|0]; };
 const zoneDe=(T,s)=>T.zones.find(z=>s>=z.s0-.01&&s<=z.s1+.01)||T.zones[T.zones.length-1];
 /* Hauteur du terrain à une distance donnée de la chaussée : l'arbre a toujours le pied sur le sol. */
-function solA(T,env,s,side,off,e){ const q=T.reel?profReel(T,env,s,side,e):env===ENV.VILLE?profVille(T,s,side,e):relief(T,env,s,profile(T,env,s,side,e)); for(let i=0;i<q.length-1;i++) if(off<=q[i+1][0]) return lerp(q[i][1],q[i+1][1],clamp((off-q[i][0])/Math.max(.01,q[i+1][0]-q[i][0]),0,1)); return q[q.length-1][1]; }
+function solA(T,env,s,side,off,e){ if(T.reseau&&!(env===ENV.VILLE&&off<e+3.2)) return reelH(T,s,side*off); const q=T.reel?profReel(T,env,s,side,e):env===ENV.VILLE?profVille(T,s,side,e):relief(T,env,s,profile(T,env,s,side,e)); for(let i=0;i<q.length-1;i++) if(off<=q[i+1][0]) return lerp(q[i][1],q[i+1][1],clamp((off-q[i][0])/Math.max(.01,q[i+1][0]-q[i][0]),0,1)); return q[q.length-1][1]; }
 
 /* ---------------- Moteur ---------------- */
 const Drive={};
@@ -254,7 +254,7 @@ Drive.start=function(opts){
   R=st; st.voiture=VOITURES.trouver(opts.voiture);
   paysage(st);
   const seed=opts.seed||((Math.random()*1e9)|0);
-  st.T = opts.lieu ? buildReel(LIEUX_REELS[opts.lieu],opts.suite) : opts.signTrack ? buildSignTrack(seed) : buildTrack(opts.zones,seed,{winter:opts.winter});
+  st.T = opts.reseau ? RESEAU.construire(opts.reseau,opts.point) : opts.lieu ? buildReel(LIEUX_REELS[opts.lieu],opts.suite) : opts.signTrack ? buildSignTrack(seed) : buildTrack(opts.zones,seed,{winter:opts.winter});
   st.rnd=RNG(seed^0x5bd1e995);
   st.weather=opts.weather||'sec'; st.night=!!opts.night;
   // DOM
@@ -289,7 +289,7 @@ Drive.start=function(opts){
   st.signMats={}; st.chunks=new Map(); st.planeGeo=new THREE.PlaneGeometry(1,1);
   st.boxGeo=new THREE.BoxGeometry(1,1,1);
   // Véhicule joueur
-  st.car={s:opts.startS||20,d:laneRight(0),psi:0,v:0,steer:0,steerIn:0,gear:opts.gear||'D',throttle:0,brake:0,park:(opts.gear||'D')==='P',
+  st.car={s:opts.reseau?opts.reseau.s0:opts.startS||20,d:laneRight(0),psi:0,v:0,steer:0,steerIn:0,gear:opts.gear||'D',throttle:0,brake:0,park:(opts.gear||'D')==='P',
     soc:0.62,fuelL:0,fuelTank:43,evDist:0,dist:0,engineOn:false,blink:0,lights:st.night,horn:false,ePower:0,lastA:0,bump:0,odo:48213+((Math.random()*20000)|0)};
   st.car.d=laneRight(st.T.A[Math.floor(st.car.s)]);
   st.eq=null; EQUIP.etat(st); st.fauter=(t,p,k)=>fault(st,t,p,k); st.bord=null; if(window.VIE&&VIE.equipage) MONTEE.commencer(st);
@@ -306,7 +306,7 @@ Drive.start=function(opts){
     let d=a-t.zero; while(d>180) d-=360; while(d<-180) d+=360;
     d = IS_IOS ? d : -d; // Android : rotation horaire = angle négatif
     t.raw += (d-t.raw)*0.4; };
-  st.endS = st.T.length-10;
+  st.endS = st.T.reseau?1e9:st.T.length-10; st.jeter=ch=>disposeChunk(st,ch); if(st.T.reseau){ DECOR.poser(st); st.T.sol=st.monde.sol; }
   setupInput(st);
   setupAudio(st);
   st.resize=()=>resize(st); window.addEventListener('resize',st.resize); resize(st);
@@ -323,7 +323,7 @@ Drive.stop=function(silent){
   window.removeEventListener('devicemotion',st.onMotion); window.removeEventListener('keydown',st.kd); window.removeEventListener('keyup',st.ku);
   try{ st.audio && st.audio.ctx.close(); }catch(e){}
   try{ window.VIE&&VIE.fin(st); }catch(e){}
-  st.chunks.forEach(ch=>disposeChunk(st,ch));
+  st.chunks.forEach(ch=>disposeChunk(st,ch)); if(st.T.reseau) st.T.reseau.fini=true;
   try{ st.renderer.dispose(); }catch(e){}
   if(st.ui) st.ui.fin(); try{ st.renderer.forceContextLoss(); }catch(e){}
   st.root.classList.remove('drive-on'); st.root.innerHTML='';
@@ -427,7 +427,7 @@ function buildChunk(st,ci){
     // marquages
     const solid=T.SOLID[Math.floor(mid)];
     if(a<0.05){
-      if(solid || (mid%13)<3) ml(-0.06,0.06);
+      if((solid || (mid%13)<3)&&!(T.SENS&&T.SENS[Math.floor(mid)]&&env!==ENV.AUTO)&&!(T.reseau&&T.inters.some(it=>Math.abs(it.s-mid)<6))) ml(-0.06,0.06); // une rue à sens unique n'a pas de ligne axiale
     } else {
       // terre-plein central
       road.quad(P(pA,-med(pA.a),0.01),P(pA,med(pA.a),0.01),P(pB,med(pB.a),0.01),P(pB,-med(pB.a),0.01),C.grass);
@@ -453,9 +453,10 @@ function buildChunk(st,ci){
   }
   // arbres et herbe ; chaque obstacle est noté pour les collisions
   const OB=[],ob=(s,d,r,n)=>{ const o={s,d,r,l:r,n,k:'poteau',pieces:[]}; OB.push(o); return o; },morceau=(o,b,f)=>{ const i=b.p.length; f(); o.pieces.push([b,i,b.p.length]); }; st._ob=OB;
-  const ARB=[],TOU=[],rare=NATURE.paysages[st.paysage].rare||1, PL=(P,s,env,sd,off,e,k)=>{ const h=solA(T,env,s,sd,off,e),c=P(sd*off,h),esp=essence(st,env,rnd),D=NATURE.especes[esp]; const o=ob(s,sd*off,.2,'un arbre'); o.arb={x:c[0],y:c[1],z:c[2],esp,h:(D[1]+rnd()*(D[2]-D[1]))*(k||1),r:rnd()*6.283}; ARB.push(o.arb); };
-  const TUFFE=(P,s,env,sd,e)=>{ const off=e+1.5+Math.pow(rnd(),1.6)*14,c=P(sd*off,solA(T,env,s,sd,off,e)); TOU.push({x:c[0],y:c[1],z:c[2],s:.16+rnd()*.30,r:rnd()*6.283}); };
-  if(T.reel){ batir(st,T,s0,s1,lam,basic,OB); vignes(T,s0,s1,lam,OB); }
+  const ARB=[],TOU=[],rare=NATURE.paysages[st.paysage].rare||1, PL=(P,s,env,sd,off,e,k)=>{ if(T.reseau){ const w=P(sd*off,0); if(st.monde.rue(w[0],w[2])[0]<(env===ENV.VILLE?3.8:5)||OB.some(o=>o.k==='mur'&&Math.abs(o.s-s)<o.l+1.5&&Math.abs(o.d-sd*off)<o.w+1.5)) return; } const h=solA(T,env,s,sd,off,e),c=P(sd*off,h),esp=essence(st,env,rnd),D=NATURE.especes[esp]; const o=ob(s,sd*off,.2,'un arbre'); o.arb={x:c[0],y:c[1],z:c[2],esp,h:(D[1]+rnd()*(D[2]-D[1]))*(k||1),r:rnd()*6.283}; ARB.push(o.arb); };
+  const TUFFE=(P,s,env,sd,e)=>{ const off=e+1.5+Math.pow(rnd(),1.6)*14,c=P(sd*off,solA(T,env,s,sd,off,e)); if(T.reseau&&st.monde.rue(c[0],c[2])[0]<4.5) return; TOU.push({x:c[0],y:c[1],z:c[2],s:.16+rnd()*.30,r:rnd()*6.283}); };
+  if(T.reseau){ st.monde.obstacles(s0,s1,OB); if(!T.rase) for(let s=s0+2;s<s1;s+=3){ const p=pose(T,s),P=(d,h)=>[p.x-Math.cos(p.th)*d,p.y+(h||0),p.z+Math.sin(p.th)*d]; for(const sd of [1,-1]) for(let i=0;i<2;i++){ const off=9+Math.pow(rnd(),1.4)*70,w=P(sd*off,0); if(st.monde.est(w[0],w[2])==='foret') PL(P,s,ENV.CAMP,sd,off,4,1); } } } // bois réels de la carte, essences et places tirées au sort
+  else if(T.reel){ batir(st,T,s0,s1,lam,basic,OB); vignes(T,s0,s1,lam,OB); }
   // décor ponctuel
   for(let s=s0+rnd()*10;s<s1;s+=4){
     const env=T.EN[Math.floor(s)], p=pose(T,s), a=p.a, e=edgeR(a)+bau(a);
@@ -490,7 +491,7 @@ function buildChunk(st,ci){
     const p=pose(T,it.s); const env=it.env; const e=edgeR(p.a);
     const fx=Math.sin(p.th),fz=Math.cos(p.th),rx=-Math.cos(p.th),rz=Math.sin(p.th);
     const W=(q,d,h)=>[p.x+fx*q+rx*d, p.y+(h||0)+0.005, p.z+fz*q+rz*d];
-    it.sides.forEach(sd=>{ const Rh=x=>T.reel?reelH(T,it.s,sd*x)+(x>e+1?.03:0):0,pt=T.reel?[e,9,18,30,45,60,75,90]:[e,90]; for(let i=0;i<pt.length-1;i++) inter.quad(W(-3.6,sd*pt[i],Rh(pt[i])),W(3.6,sd*pt[i],Rh(pt[i])),W(3.6,sd*pt[i+1],Rh(pt[i+1])),W(-3.6,sd*pt[i+1],Rh(pt[i+1])),env===ENV.VILLE?C.asphV:C.asph); // rue réelle : elle suit la pente du terrain
+    if(!T.reseau) it.sides.forEach(sd=>{ const Rh=x=>T.reel?reelH(T,it.s,sd*x)+(x>e+1?.03:0):0,pt=T.reel?[e,9,18,30,45,60,75,90]:[e,90]; for(let i=0;i<pt.length-1;i++) inter.quad(W(-3.6,sd*pt[i],Rh(pt[i])),W(3.6,sd*pt[i],Rh(pt[i])),W(3.6,sd*pt[i+1],Rh(pt[i+1])),W(-3.6,sd*pt[i+1],Rh(pt[i+1])),env===ENV.VILLE?C.asphV:C.asph); // rue réelle : elle suit la pente du terrain
       for(let x=e+2;x<88;x+=8) inter.quad(W(-0.06,sd*x,Rh(x)+0.02),W(0.06,sd*x,Rh(x)+0.02),W(0.06,sd*(x+3),Rh(x+3)+0.02),W(-0.06,sd*(x+3),Rh(x+3)+0.02),C.line);
       // ligne d'arrêt sur la transversale (côté entrant)
       const q0=sd>0?0.2:-3.4, q1=sd>0?3.4:-0.2; inter.quad(W(q0,sd*(e+1.6),0.02),W(q1,sd*(e+1.6),0.02),W(q1,sd*(e+2.0),0.02),W(q0,sd*(e+2.0),0.02),C.line);
@@ -640,7 +641,7 @@ function getPed(st){ const p=st.pedPool.find(x=>!x.visible&&(!window.VIE||!VIE.p
 function meteo(st,w){
   const p=w==='pluie',col=st.night?0x10141f:p?0x8e99a3:0xc9d9e4; st.weather=st.opts.weather=w;
   st.scene.background.setHex(col); st.scene.fog.color.setHex(col); st.scene.fog.near=p?40:120; st.scene.fog.far=p?380:VIEW_AHEAD-40;
-  st.soleil.intensity=st.night?0.06:p?0.3:0.62; NATURE.ciel.changer(st); HABITACLE.meteo(st);
+  st.soleil.intensity=st.night?0.06:p?0.3:0.62; NATURE.ciel.changer(st); HABITACLE.meteo(st); if(st.monde) st.monde.brume();
   st.chunks.forEach(ch=>disposeChunk(st,ch)); st.chunks.clear();
 }
 function spawnTraffic(st,dt){
@@ -661,7 +662,7 @@ function spawnTraffic(st,dt){
     const s=c.s-120; if(s>5){ const a=T.A[idx(T,s)]; const vd=(lim/3.6)*1.05; st.ai.push(vehicule(st,'car',{s,dir:1,d:laneLeft(a),lane:'L',v:vd,vd})); }
   }
   if(opp<Math.round(4*dens) && st.rnd()<0.6){
-    const s=c.s+380+st.rnd()*200; if(s<T.N-30 && !st.ai.some(o=>o.dir<0&&Math.abs(o.s-s)<35)){ const a=T.A[idx(T,s)]; const truck=env!==ENV.VILLE&&st.rnd()<0.15; const vd=(Math.min(130,T.LIM[idx(T,s)])/3.6)*(0.85+st.rnd()*0.12); const lane=a>0.5&&st.rnd()<0.4?'L':'R';
+    const s=c.s+380+st.rnd()*200; if(s<T.N-30 && !(T.SENS&&T.SENS[idx(T,s)]) && !st.ai.some(o=>o.dir<0&&Math.abs(o.s-s)<35)){ const a=T.A[idx(T,s)]; const truck=env!==ENV.VILLE&&st.rnd()<0.15; const vd=(Math.min(130,T.LIM[idx(T,s)])/3.6)*(0.85+st.rnd()*0.12); const lane=a>0.5&&st.rnd()<0.4?'L':'R';
       st.ai.push(vehicule(st,lane==='L'?'car':typeTrafic(env,s,truck),{s,dir:-1,d:-(lane==='L'?laneLeft(a):laneRight(a)),lane,v:vd,vd})); }
   }
 }
@@ -708,7 +709,7 @@ function updateAI(st,dt){
     a.mesh.position.set(w[0],w[1],w[2]); a.mesh.rotation.set(0,p.th+(a.dir<0?Math.PI:0),0);
   }
   // nettoyage
-  st.ai=st.ai.filter(a=>{ const keep=(a.s>c.s-200 && a.s<c.s+800 && a.s>1 && a.s<T.N-3); if(!keep) a.mesh.visible=false; return keep; });
+  st.ai=st.ai.filter(a=>{ const keep=(a.s>c.s-200 && a.s<c.s+800 && a.s>1 && a.s<T.N-3)&&!(T.reseau&&((a.dir<0&&T.SENS[idx(T,a.s)])||a.s>T.reseau.ns-6)); if(!keep) a.mesh.visible=false; return keep; });
 }
 function laneBusy(st,a,lane,ahead){ ahead=ahead||30; return st.ai.some(b=>b!==a&&b.dir===a.dir&&b.lane===lane&&b.s>a.s-25&&b.s<a.s+ahead) || (st.car.s>a.s-20&&st.car.s<a.s+ahead && ((lane==='L')===(st.car.d<laneRight(st.T.A[idx(st.T,a.s)])-1.75))); }
 function crossBusy(st,it){ return it.crossers.some(x=>x.prio && Math.abs(x.p)<30 && x.v>0.5); }
@@ -720,7 +721,7 @@ function updateCrossers(st,dt){
     const active = dist>-40 && dist<200;
     if(!active){ if(it.crossers.length){ it.crossers.forEach(x=>x.mesh.visible=false); it.crossers=[]; } continue; }
     const e=edgeR(T.A[idx(T,it.s)]);
-    for(const sd of it.sides){
+    for(const sd of T.reseau?[]:it.sides){ // monde réel : pas encore de voiture sur les rues transversales
       // sd=+1 : la route transversale part à droite ; les véhicules venant de la droite y circulent
       it.spawnT[sd]=(it.spawnT[sd]||st.rnd()*3)-dt;
       const rate = it.kind==='ab2'?0.12 : it.env===ENV.VILLE?0.22:0.12;
@@ -810,7 +811,7 @@ function rules(st,dt){
   // marquage, trajectoire
   const half=0.88;
   if(a<0.05){
-    if(c.d-half<0){ const sol=T.SOLID[i]; const overtaking=st.ai.some(o=>o.dir>0&&Math.abs(o.s-c.s)<25&&o.d>0);
+    if(c.d-half<0&&!(T.SENS&&T.SENS[i])){ const sol=T.SOLID[i]; const overtaking=st.ai.some(o=>o.dir>0&&Math.abs(o.s-c.s)<25&&o.d>0);
       if(sol){ tr.solidT+=dt; if(tr.solidT>0.4) fault(st,'Chevauchement ou franchissement d’une ligne continue',2,'solid'); }
       else if(!overtaking){ tr.solidT=0; tr.leftT=(tr.leftT||0)+dt; if(tr.leftT>2.5) fault(st,'Mauvais placement : circulation à gauche de l’axe',1,'pos'); }
       if(c.d<-0.5 && !(c.blinkState==='L') && !tr.passWarn){ tr.passWarn=true; if(!st.track.blinkRecent || st.t-st.track.blinkRecent.L>4) fault(st,'Dépassement sans clignotant',0.5,'blinkpass'); }
@@ -969,12 +970,13 @@ function step(st,dt){
   // près d'un obstacle ou pendant un choc, le temps avance par centièmes de seconde : même résultat sur un téléphone lent
   if(dt>.012&&CHOCS.proche(st,dt)){ const n=Math.ceil(dt/.01); for(let i=0;i<n&&!st.ended;i++) pas1(st,dt/n); } else pas1(st,dt);
 }
+const T_=st=>st.T.reseau;
 function pas1(st,dt){
   st.t+=dt; st.vAvant=Math.abs(st.car.v);
   physics(st,dt);
   spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) VIE.passants(st,dt,st.api); MONTEE.maj(st,dt); ACCESSOIRES.maj(st,dt); CHOCS.maj(st,dt); INFRACTIONS.maj(st,dt); POLICE.maj(st,dt);
   if(st.mode!=='free' || st.opts.rulesInFree!==false) rules(st,dt);
-  dialogs(st);
+  dialogs(st); if(T_(st)) RESEAU.maj(st,dt);
   if(st.audio) st.audio.update(st.car);
   // arrivée
   const c=st.car;
@@ -995,6 +997,7 @@ Drive.getState=()=>R;
 
 /* ---------------- Rendu ---------------- */
 function render(st,dt){
+  if(st.monde) st.monde.maj(dt);
   updateChunks(st);
   if(st.lightRefs) st.lightRefs.forEach(l=>{ const L=lightState(l.it,st.t); l.lens.forEach(x=>{ x.m.material = x.col===L ? (L==='Rd'?st.mats.red:L==='Y'?st.mats.yel:st.mats.grn) : st.mats.lensOff; }); });
   if(st.eauMer){ const z=st.T.zones.find(z=>z.cote); st.eauMer.position.set(st.cam.position.x,st.T.Y[Math.floor(z.s0)+5]-3.75,st.cam.position.z); }

@@ -54,3 +54,23 @@ La suite complète se lance d'un bloc (`npm run test:navigateur`) ou en trois pa
 Le contrôle des touches de l'écran attend maintenant six images au lieu de 170 ms : sur une machine lente, l'écran n'était pas encore redessiné. La vérification elle-même n'a pas changé.
 
 Non validé : essai à la main par le propriétaire ; les 35 autres modèles ; fidélité à la planche de bord de la Corolla.
+
+## Monde réel, 20 km autour de la voiture (28/12/2026)
+
+Contrôle automatique `simulateur/tests/monde.mjs` : 16 réussis, 0 échec sur ordinateur, 16 réussis, 0 échec sur téléphone. La carte est fabriquée par le contrôle : il ne dépend pas d'internet et chaque résultat est connu d'avance.
+
+Mesures sur les vraies cartes, version 2026-12-16.0, sur une machine sans carte graphique [OBSERVÉ] :
+
+| Lieu | Bâtiments chargés | Tronçons de rue sur 20 km | Bâtiments | Données reçues |
+|---|---|---|---|---|
+| Paris | 20 km | 441 580 | 1 421 786 | 328 Mo |
+| Paris | 5 km | 441 580 | 140 349 | 215 Mo |
+| Cuis, près d'Épernay | 20 km | 21 995 (20 carreaux manquaient encore) | 91 442 | 22 Mo |
+| Cuis, près d'Épernay | 5 km | 20 651 (55 carreaux manquaient encore) | 17 029 | 15 Mo |
+
+- Départ possible après 4 à 13 s ; 20 km complets à Paris en moins de deux minutes.
+- Plus long arrêt de l'image dû au décor en roulant dans Paris : 0,13 s, contre 4 s avant le découpage du travail.
+- Conduites sans erreur : 15 km en campagne, 5 km avec 33 choix de rue, 3 km dans Paris avec 15 choix, rond-point de l'Étoile, Reims, 6 km sur l'A 4.
+- Virages : rayon de 5,5 m au moins sur ces parcours. Écart maximal avec l'axe de la carte : 4,2 m, dans les virages serrés.
+
+Non vérifié : fluidité sur un vrai téléphone et avec une carte graphique ; mémoire d'un téléphone pour Paris sur 20 km ; pays autres que la France ; essai à la main par le propriétaire.

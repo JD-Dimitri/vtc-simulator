@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import { existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { commandes } from './commandes.mjs';
+import { monde } from './monde.mjs';
 
 const page0 = new URL('../dist/VTC_SIMULATOR.html', import.meta.url);
 if (!existsSync(page0)) throw new Error('Lancer d’abord : npm run build');
@@ -320,6 +321,7 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
   await p.route(/arcgisonline|elevation-tiles/, (r) => r.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNoaGj4DwAFhAKAYKTo1wAAAABJRU5ErkJggg==', 'base64') }));
   demande = true; await e(() => { PL.la = 46; PL.lo = 7; PL.alt = 60; PL.but = null; }); await p.locator('#plo').check(); await jusqua(() => PL.piece && PL.piece.tex); v(`${n} planète : images en ligne sur demande, sources affichées`, await e(() => !!PL.piece?.tex && !document.querySelector('#pla').hidden)); await p.unroute(/arcgisonline|elevation-tiles/);
   await e(() => { document.querySelector('#plo').click(); PL.la = 36; PL.lo = 139; }); await t(200); demande = false; await p.locator('#plg').click(); await jusqua(() => Drive.isRunning() && Drive.getState().sc2); v(`${n} planète : conduite dans le paysage choisi, globe libéré`, await e(() => Drive.getState().paysage === 'japon' && PL === null)); await fige(); await e(() => Drive.stop(true));
+  demande = true; await monde({ p, e, t, v, n, jusqua, aller, photo }); demande = false; // lecture demandée par la personne, servie ici par une carte fabriquée
   }
   if (partie(2)) {
   // Places, regard, personnages

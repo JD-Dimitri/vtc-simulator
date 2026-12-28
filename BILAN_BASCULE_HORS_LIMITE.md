@@ -29,9 +29,13 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 
 - Commandes interactives (`simulateur/src/commandes.js`) : écran central tactile à six pages, caméra de recul, boutons du volant, sélecteur P R N D B, pédales, pare-soleil, aérateurs, accoudoir, ceinture, trappe, plein et recharge. Véhicule de référence : Toyota Corolla hybride, **partiellement implémenté**. Inventaire et résultats : `docs/suivi/MATRICE_VEHICULES.md`, produit par `simulateur/scripts/matrice-vehicules.mjs`.
 
+- Monde réel sur 20 km (demande du propriétaire) : `simulateur/src/tuiles.js` lit les archives publiques par morceaux, `reseau.js` construit le graphe des rues et le parcours choisi à chaque carrefour, `decor.js` dessine relief, eau, forêts, rues et bâtiments. La zone suit la voiture et l'arrière est libéré. Internet est nécessaire pour ce mode seulement. Contrôle : `simulateur/tests/monde.mjs`, avec une carte fabriquée.
+
 ## Prochaine action
 
-Zone praticable de 20 km autour de la voiture, chargée selon le déplacement, puis paliers vers 300 km (demandes du propriétaire du 28/12/2026). Données repérées, lisibles directement par un navigateur : tuiles Overture Maps (`overturemaps-extras-us-west-2`, deux dernières versions seulement) et altitudes Terrain Tiles (`elevation-tiles-prod`). Ensuite : extension des commandes aux 35 autres modèles.
+1. Itinéraire calculé sur le graphe jusqu'à une adresse, pour relier les courses au monde réel.
+2. Palier vers 300 km (idéal du propriétaire) : grandes routes des tuiles de niveau 8 ou 9, 11 à 24 Mo mesurés pour 300 km, et relief simplifié.
+3. Extension des commandes aux 35 autres modèles.
 
 ## Fonctionnalités réunies dans une seule application
 
@@ -106,7 +110,7 @@ Zone praticable de 20 km autour de la voiture, chargée selon le déplacement, p
 - Navigation : cinq rubriques en place, avec libellés courts dans le menu ; à confirmer.
 - Fusion de `feature/design-habitacle` dans `develop`.
 - Images de panneaux : droits, ou abandon des images d'origine.
-- Liste des 36 modèles de marque à confirmer ou à modifier ; modèles fidèles : ressources 3D sous licence à fournir.
+- Modèles de marque fidèles : ressources 3D sous licence à fournir.
 - Architecture : garder l'application autonome ou la porter en React.
 - Licence du projet ; hébergement.
 
@@ -117,7 +121,7 @@ Zone praticable de 20 km autour de la voiture, chargée selon le déplacement, p
 
 ## Prochaine action concrète
 
-Réseau routier à la place de la route unique (voir l'architecture dans `docs/suivi/EXIGENCES.md`).
+Voir « Prochaine action » plus haut.
 
 ## Progression
 

@@ -32,8 +32,8 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 | 13 Monde habité | partiel | Passants, coureurs, sacs, passagers | Chariots, livreurs, éboueurs, oiseaux, chiens, chats, occupants des autres voitures |
 | 14 Météo et son | partiel | Pluie, neige, vent sur la végétation, essuie-glaces, adhérence | Effet du vent sur la trajectoire, réglage séparé des volumes |
 | 15 Physique et chocs | partiel | Voir § 28 D | Moteur 3D complet, tonneaux, contacts avec une porte ouverte |
-| 16 Routes et reliefs réels | partiel | Une route réelle avec terrain | Réseau, échangeurs, ponts, tunnels, autoroutes et Autobahn |
-| 17 GPS commun | partiel | Position commune, sortie de route signalée, carte réelle ou inventée annoncée | Détour et nouveau calcul d'itinéraire : le moteur suit une seule route |
+| 16 Routes et reliefs réels | partiel | Réseau réel sur 20 km autour de la voiture, avec relief | Plusieurs voies, structure des ponts, tunnels et échangeurs |
+| 17 GPS commun | partiel | Position commune, sortie de route signalée, carte réelle ou inventée annoncée | Itinéraire vers une adresse et nouveau calcul ; la rue se choisit à chaque carrefour |
 | 18 Situations professionnelles | partiel | Passagers difficiles, dialogues, bilan | Nausées avec nettoyage, avances, guet-apens fictif |
 | 19 Mode fantaisiste | partiel | Titre demandé, cinq voitures, circuit fermé, contrôle et refus d'obtempérer | Poursuite sur autoroute |
 | 20 Car History | partiel | 12 faits sourcés | Marques, modèles, liens avec les voitures |
@@ -57,12 +57,15 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 
 | Point | État | Précision |
 |---|---|---|
-| Circuler sans limite de ville, de région ou de pays | à faire | Une route réelle existe. Le monde entier n'est **pas** couvert |
+| Zone complète de 20 km qui suit la voiture | fait | Toutes les routes, le relief et les bâtiments de la carte. Contrôlé avec une carte fabriquée, mesuré sur de vraies cartes à Paris et près d'Épernay |
+| Zone de 300 km (idéal du propriétaire) | à faire | Mesuré : 11 à 14 Mo pour les grandes routes de niveau 8, 19 à 24 Mo au niveau 9 |
+| Circuler sans limite de ville, de région ou de pays | partiel | La zone avance avec la voiture. Essayé en Champagne et à Paris seulement : la couverture détaillée du monde entier n'est **pas** vérifiée |
 | Pas de mur invisible au bout de la zone | partiel | En conduite libre, la route continue 5 km après Avize dans un décor inventé, puis la conduite se termine. Message et GPS en orange |
 | A. Référence géographique commune | fait sur la zone | Latitude et longitude WGS84, plan tangent local |
-| A. Courbure de la Terre, précision sur de longues distances | à faire | Le plan tangent convient sur quelques dizaines de kilomètres ; au-delà, l'origine doit se déplacer |
-| A. Chargement et déchargement progressifs | fait sur la zone | Dix tronçons de 120 m au plus en mémoire |
-| A. Niveaux de détail, tuiles, frontières, règles par pays | à faire | |
+| A. Courbure de la Terre, précision sur de longues distances | partiel | L'origine se déplace avec la voiture tous les 12 km. L'horizon reste plat |
+| A. Chargement et déchargement progressifs | fait | Carreaux du plus proche au plus lointain ; libérés au-delà de 24 km environ |
+| A. Niveaux de détail, tuiles | fait | Trois anneaux de relief ; bâtiments détaillés, simples, puis peints |
+| A. Frontières, règles par pays | à faire | |
 | B. Données réelles, reconstituées et inventées distinguées | fait sur la zone | Page « Sources et limites » |
 | C. Projets et données ouverts | fait | `SOURCES_ET_LICENCES.md`, avec adresses, licences et limites |
 | D. Physique : masse, inertie, transfert de charge, adhérence, air, roulement, pente | partiel | Voir ci-dessous |

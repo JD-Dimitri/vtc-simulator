@@ -52,3 +52,27 @@
 - **Pédales** : cachées par le moyeu du volant ; elles ont été abaissées.
 - **Touche « Carte » de l'écran central** : cachée par la jante sur ordinateur ; l'écran a été déplacé vers la droite.
 - **Trouvé par** : les clics réels envoyés à l'endroit où la commande apparaît. Un appel direct de la fonction n'aurait rien montré.
+
+## Appui perdu sur un téléphone lent (28/12/2026)
+
+- **Observé** : sur GitHub, le premier appui sur « Démarrer » restait sans effet dans le format téléphone.
+- **Cause** : un appui de plus de 0,6 seconde était ignoré, et cette durée était mesurée au moment du traitement. Pendant le chargement, un appui bref dépassait la limite.
+- **Correction** : la durée vient de l'heure de l'événement et la limite passe à 3 secondes. Un glissement reste un mouvement du regard. Le contrôle n'a pas changé.
+
+## Contrôle des commandes sur une machine lente (28/12/2026)
+
+- Constat : sur GitHub, cinq commandes de l'ordinateur « introuvables » ou « sans effet », réussies ailleurs.
+- Cause retenue : le contrôle attendait 90 ou 140 ms après avoir tourné le regard. Quand aucune image n'est dessinée pendant ce temps, il vise l'ancien regard.
+- Correction : attendre deux ou trois images dessinées. Les vérifications n'ont pas changé.
+
+## Image figée dans Paris (28/12/2026)
+
+- Constat : jusqu'à 4 s d'arrêt en roulant, 0,7 s en moyenne par reconstruction du décor.
+- Cause : relief, peinture du sol, rues et bâtiments étaient refaits d'un bloc, à chaque nouveau carreau reçu, même lointain.
+- Correction : travail découpé en étapes de quelques millisecondes ; un anneau n'est refait que si ses propres carreaux ont changé ; au changement d'origine, l'ancien décor est déplacé puis remplacé pièce par pièce.
+- Mesure : 0,13 s au pire, 17 ms pour 95 % des images.
+
+## Virages impossibles en ville (28/12/2026)
+
+- Constat : rayon de 1,8 m quand deux carrefours sont à moins de 15 m ; la voiture sortait de la chaussée.
+- Correction : le lissage s'élargit jusqu'à un rayon de 5 m environ ; une rue qui demande plus de 135° d'un coup n'est pas proposée.
