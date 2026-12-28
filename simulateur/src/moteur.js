@@ -936,7 +936,7 @@ function physics(st,dt){
   if(!hyb) c.ePower=Pkw>0?Pkw:Vo.type!=='thermique'?-Math.min(35,c.brake*Fo.Fb*Math.abs(c.v)/1000):0; if(st.opts.fantaisie) VOITURES.mesurer(st,dt);
   c.odo+=Math.abs(ds)/1000;
   // clignotant auto-annulation
-  if((c.blinkState==='L'||c.blinkState==='R') && st.t-c.blinkT0>12){ c.blinkState=null; updateCtl(st); }
+  if((c.blinkState==='L'||c.blinkState==='R') && !st.T.reseau && st.t-c.blinkT0>12){ /* réseau réel : arrêt après le virage (reseau.js), pas à la durée */ c.blinkState=null; updateCtl(st); }
   const bl=Math.floor(st.t*2.6)%2; if(c.blinkState && bl!==st._bl && st.audio) st.audio.tick(); st._bl=bl;
   if(c.blinkState==='L'||c.blinkState==='R') st.track.blinkRecent[c.blinkState]=st.t;
   if(c.bump>0) c.bump=Math.max(0,c.bump-dt*2.5);

@@ -57,7 +57,7 @@ Non validé : essai à la main par le propriétaire ; les 35 autres modèles ; f
 
 ## Monde réel, 20 km autour de la voiture (28/12/2026)
 
-Contrôle automatique `simulateur/tests/monde.mjs` : 17 réussis, 0 échec sur ordinateur, 17 réussis, 0 échec sur téléphone. La carte est fabriquée par le contrôle : il ne dépend pas d'internet et chaque résultat est connu d'avance.
+Contrôle automatique `simulateur/tests/monde.mjs` : 18 réussis, 0 échec sur ordinateur, 18 réussis, 0 échec sur téléphone. La carte est fabriquée par le contrôle : il ne dépend pas d'internet et chaque résultat est connu d'avance.
 
 Mesures sur les vraies cartes, version 2026-12-16.0, sur une machine sans carte graphique [OBSERVÉ] :
 

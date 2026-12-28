@@ -82,3 +82,10 @@
 - Constat : pendant l'enregistrement d'une séquence à Paris, l'image s'est bloquée. L'horloge de l'enregistrement est arrêtée pendant une image : une boucle sans fin y devient visible. En conduite normale, elle prenait 8 ms par image sans rien produire.
 - Cause : entre 90 et 250 m de déplacement, la liste des bâtiments était redemandée à chaque passage, même terminée.
 - Correction : la position de la dernière vérification complète est retenue. Contrôle ajouté dans `tests/monde.mjs` : tous les 110 m, le calcul doit s'arrêter.
+
+## Clignotant éteint avant le virage (28/12/2026)
+
+- Constat : deux fautes « Changement de direction sans clignotant » dans une séquence filmée, alors que le clignotant avait été mis.
+- Cause : il s'éteignait seul après 12 s. À 30 km/h, ou au feu rouge, le virage n'était pas encore atteint.
+- Correction : dans le monde réel, il s'éteint après le virage ou à la main. Les autres parcours ne changent pas. Contrôle ajouté.
+- Dans la même séquence, le message était caché par le choix de la rue : il s'affiche maintenant dessous.
