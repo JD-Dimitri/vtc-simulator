@@ -16,7 +16,7 @@ const src = readFileSync(ici('../src/donnees/marques.js'), 'utf8'), brut = src.s
 const EN = { e: 'électrique', d: 'diesel', h: 'hybride', g: 'GPL', x: 'exception' };
 const { POSTES } = await import(`data:text/javascript,${encodeURIComponent(readFileSync(ici('../src/donnees/postes.js'), 'utf8') + ';export { POSTES };')}`);
 const nomDe = (m) => { const n = `${m[1]} ${m[2]}`; return pc.some((x) => x[0] === n) ? n : null; };
-const PROPRE = /^(Palette|Levier|Récupération renforcée|Sélecteur : [BSM1-6]$|Pédale d’embrayage|Choix du carburant|Prise de recharge|Écran, page vehicule : Récupération|places réellement|Siège arrière droit : accès|Troisième rang|voiture pleine|Brancher|Faire le plein|positions|réservoir|trappe|effet|aucune palette|roule à)/;
+const PROPRE = /^(Palette|Levier|Récupération renforcée|Sélecteur : [BSM1-6]$|Pédale d’embrayage|Choix du carburant|Prise de recharge|Écran, page vehicule : Récupération|places réellement|Siège arrière droit : accès|Troisième rang|voiture pleine|portes latérales|Brancher|Faire le plein|positions|réservoir|trappe|effet|aucune palette|roule à)/;
 const compte = (n) => { const a = pc.filter((x) => x[0] === n), b = tel.filter((x) => x[0] === n); return [a.length, a.filter((x) => x[3] === 'ok').length, b.filter((x) => x[3] === 'ok').length]; };
 const bilanDe = (m) => { if (m[0] === 'corolla') return 'véhicule de référence : tableaux ci-dessus'; const n = nomDe(m); if (!n) return 'dimensions et performances seulement'; const [k, a, b] = compte(n); return `${k} lignes : ${a} conformes sur ordinateur, ${b} sur téléphone`; };
 const fiche = (m) => { const n = nomDe(m), q = POSTES[m[0]], [k, a, b] = compte(n), L = pc.filter((x) => x[0] === n && PROPRE.test(x[1])); return `### ${n} : partiellement implémenté
@@ -80,7 +80,7 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 ${brut.filter((m) => m[0] !== 'corolla' && nomDe(m)).map(fiche).join('\n')}
 ### Incohérences du catalogue
 
-- Mercedes-Benz Classe V, Toyota Proace Verso, Dacia Jogger : 8, 9 et 7 places montrées. Cotes des rangs et côté du siège relevable estimés. Portes latérales coulissantes, banquettes démontables et repli du troisième rang du Proace non simulés.
+- Mercedes-Benz Classe V, Toyota Proace Verso, Dacia Jogger : 8, 9 et 7 places montrées. Cotes des rangs et côté du siège relevable estimés. Portes latérales coulissantes simulées, avec une course et une durée estimées ; leur motorisation et leurs vitres descendantes dépendent de l'équipement réel. Banquettes démontables et repli du troisième rang du Proace non simulés.
 - Hennessey Venom F5 : aucune source trouvée ne donne la contenance du réservoir. Les 80 L sont estimés et signalés dans la fiche.
 - Bugatti Chiron, Koenigsegg Jesko Absolut, Hennessey Venom F5 : positions du sélecteur et côté de la trappe non trouvés, donc estimés. Leurs modes de conduite, cités par les sources, ne sont pas simulés.
 - Koenigsegg Jesko Absolut : le vrai levier a deux crans, repris ici par trois touches. Le second cran des palettes n'est pas simulé.

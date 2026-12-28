@@ -10,6 +10,8 @@ const av1=i=>PLACES.avant(i),fond=i=>PLACES.fond(i),porteDe=i=>av1(i)?1:3,limite
   entree=i=>fond(i)?Math.min(HABITACLE.SIEGES[4].dos-.02,1.20):bassin(i)[1]-(av1(i)?.10:.14),
   /* Trajet assis : vers le troisième rang, la personne rentre les jambes, recule, puis se décale derrière le deuxième */
   chemin=(i,u)=>fond(i)?[lisse((u-.5)/.5),lisse((u-.15)/.55)]:[lisse(u),lisse(u)],duree=i=>fond(i)?2.6:1.1+Math.abs(HABITACLE.SIEGES[i].x-.40)*(av1(i)?0:1.3), sol=(st,x)=>x>st.api.edgeR(st.T.A[Math.floor(st.car.s)])-st.car.d+.05?.15:0;
+/* Porte coulissante : elle est ouverte vers l'arrière, on entre et on sort donc tout droit */
+const droit=(st,d)=>!!PLACES.glisse(st.voiture,d);
 M.actif=st=>!!(st.bord&&st.bord.etat!=='assis');
 M.enMontee=st=>!!(st.bord&&(st.bord.etat==='attend'||st.bord.etat==='monte'));
 /* Course acceptée au volant : on roule d'abord jusqu'au client (st.prise, en mètres le long de la route). La montée commence quand la voiture s'arrête à sa hauteur. */
@@ -46,8 +48,8 @@ function regarder(st,q){ const b=st.bord,V=st.vue; if(!V||b.libre||b.vise===q) r
 function preparer(st){ const b=st.bord,ord=[6,7,8,2,3,4,9,1].filter(i=>st.occ[i]); b.L=ord.map((i,n)=>({i,n,k:'attend',t:0})); b.L.forEach(p=>{ const o=st.occ[p.i]; o.bouge=true; p.x0=2.35+.12*(p.n%2); p.z0=1.25+.68*p.n; o.g.position.set(p.x0,sol(st,p.x0),p.z0); o.g.rotation.y=Math.atan2(-p.x0,-p.z0); clip(o,'Idle_Loop',0); }); st.eq.verrou=false; b.etat='monte'; b.t=0; regarder(st,'trottoir'); }
 function monter(st,p,dt){ const o=st.occ[p.i],b=st.bord,d=porteDe(p.i),zE=entree(p.i),xE=.62,e=st.eq,va=k=>{ p.k=k; p.t=0; }; p.t+=dt;
   if(p.k==='attend'){ const av=b.L[p.n-1]; o.geste=p.n===0&&p.t<2.2?['signe',p.t*9,Math.min(lisse(p.t/.5),lisse((2.2-p.t)/.5))]:null; clip(o,'Idle_Loop'); if(p.t>(p.n?0:2.2)&&(!av||['tourne','boucle','assis'].includes(av.k)||(porteDe(av.i)!==d&&av.k!=='attend'))&&(!av1(p.i)||(b.L.every(x=>x===p||av1(x.i)||['boucle','assis'].includes(x.k))&&e.porte[3]<.02))){ o.geste=null; va('approche'); regarder(st,av1(p.i)?'avant':'trottoir'); } }
-  else if(p.k==='approche'){ if(vers(o,1.62,zE+.62,dt,st)){ if(e.porteBut[d]) va('seuil'); else { va('ouvre'); e.porteBut[d]=1; } } }
-  else if(p.k==='ouvre'){ clip(o,'Interact',.2); tourner(o,-Math.PI/2-.4,dt); if(p.t>.9&&e.porte[d]>.95) va('seuil'); }
+  else if(p.k==='approche'){ if(vers(o,1.62,zE+(droit(st,d)?0:.62),dt,st)){ if(e.porteBut[d]) va('seuil'); else { va('ouvre'); e.porteBut[d]=1; } } }
+  else if(p.k==='ouvre'){ if(!e.porteBut[d]) e.porteBut[d]=1; clip(o,'Interact',.2); tourner(o,-Math.PI/2-.4,dt); if(p.t>.9&&e.porte[d]>.95) va('seuil'); }
   else if(p.k==='seuil'&&d===3&&st.rang&&(e.accesBut=fond(p.i)||b.L.some(x=>fond(x.i)&&x.k==='tourne')?1:0,Math.abs((e.acces||0)-(fond(p.i)?1:0))>.02)) clip(o,'Interact',.2); // le siège se relève ou se remet en place
   else if(p.k==='seuil'){ const s=assis(o,xE,zE,Math.PI/2); if(vers(o,s[0],s[1],dt,st)&&tourner(o,Math.PI/2,dt)){ o.g.rotation.y=Math.PI/2; va('baisse'); regarder(st,av1(p.i)?'avant':'porte'); } else if(Math.hypot(s[0]-o.g.position.x,s[1]-o.g.position.z)<.03) clip(o,'Idle_Loop'); }
   else if(p.k==='baisse'){ clip(o,'Sitting_Enter',.12,1.25); const u=lisse(p.t/1.35); o.g.position.y=o.siege.pos.y*u; if(p.t>1.4){ clip(o,'Sitting_Idle_Loop',.15); va('tourne'); if(!av1(p.i)) regarder(st,'ar'); } }
@@ -60,7 +62,7 @@ function sortir(st,p,dt){ const o=st.occ[p.i],b=st.bord,d=porteDe(p.i),e=st.eq,f
   else if(p.k==='ouvre'){ clip(o,'Sitting_Idle_Loop'); if(!e.porteBut[d]) e.porteBut[d]=1; if(d===3&&st.rang&&e.porte[d]>.95) e.accesBut=fond(p.i)?1:0; if(p.t>.7&&e.porte[d]>.95&&(!st.rang||d!==3||Math.abs((e.acces||0)-e.accesBut)<.02)) va('tourne'); }
   else if(p.k==='tourne'){ const D=duree(p.i),[ux,uz]=chemin(p.i,1-p.t/D),cap=Math.PI-Math.PI/2*lisse((p.t-D+1)/1.0),s=assis(o,xE+(f[0]-xE)*ux,zE+(f[1]-zE)*uz,cap); o.g.rotation.y=cap; o.g.position.set(s[0],o.siege.pos.y,s[1]); if(p.t>D){ va('leve'); regarder(st,av1(p.i)?'avant':'porte'); } }
   else if(p.k==='leve'){ clip(o,'Sitting_Exit',.12,1.2); o.g.position.y=o.siege.pos.y*(1-lisse(p.t/1.2)); if(p.t>1.3) va('marche'); }
-  else if(p.k==='marche'){ regarder(st,'trottoir'); if(vers(o,1.62,zE+(av1(p.i)?.72:.76),dt,st)){ va('ferme'); if(!b.L.some(x=>x!==p&&porteDe(x.i)===d&&!['ferme','salue','part','fini'].includes(x.k))){ e.porteBut[d]=0; if(d===3) e.accesBut=0; } } }
+  else if(p.k==='marche'){ regarder(st,'trottoir'); if(vers(o,1.62,zE+(droit(st,d)?0:av1(p.i)?.72:.76),dt,st)){ va('ferme'); if(!b.L.some(x=>x!==p&&porteDe(x.i)===d&&!['ferme','salue','part','fini'].includes(x.k))){ e.porteBut[d]=0; if(d===3) e.accesBut=0; } } }
   else if(p.k==='ferme'){ if(vers(o,2.35+.12*(p.n%2),1.2+.65*(b.L.length-1-p.n),dt,st)) va('salue'); }
   else if(p.k==='salue'){ clip(o,'Idle_Loop'); tourner(o,Math.atan2(-o.g.position.x-.37,-o.g.position.z),dt); o.geste=p.t<2.2?['signe',p.t*9,Math.min(lisse(p.t/.5),lisse((2.2-p.t)/.5))]:null; if(p.t>2.3){ o.geste=null; va('part'); } }
   else if(p.k==='part'){ if(vers(o,2.7,6.4,dt,st)||p.t>1.6) va('fini'); } }

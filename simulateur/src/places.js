@@ -17,6 +17,14 @@ P.avant=i=>+i<2||+i===9;
 P.fond=i=>+i>5&&+i<9; // troisième rang
 /* Ordre dans lequel les clients occupent les places. Dans la Jogger, la place avant passe avant le troisième rang, qui prend celle des bagages. */
 P.ordre=v=>{ const r=P.rangs(v); return (r&&!r.rabat?[4,2,3,6,8,7,1,9]:[4,2,3,1,6,8]).filter(i=>P.liste(v).includes(i)); };
+/* Portes arrière coulissantes des deux grands modèles à cinq portes « van ». assist : porte motorisée, qui repart en arrière devant un obstacle ; demi : trappe à carburant ouverte, la porte gauche s'arrête à mi-course [RÉFÉRENCÉ, donnees/postes.js].
+   t : durée d'ouverture (s), écart de 20 cm vers l'extérieur et recul de 1,10 m : [ESTIMÉ]. */
+const GLISSE={v220d:{assist:1,t:2.4},proace:{t:1.5}};
+P.glisse=(v,i)=>v&&(i==null||i>1)&&GLISSE[v.id]||null;
+/* Trajet : la porte se décolle de la caisse, puis recule le long du flanc */
+P.course=q=>[.20*li(q/.14),1.10*li((q-.08)/.92)];
+/* Quelqu'un passe-t-il par cette porte ? */
+P.passage=(st,i)=>i===3&&MONTEE.actif(st)&&(st.bord.L||[]).some(p=>!PLACES.avant(p.i)&&['ouvre','seuil','baisse','tourne','leve','marche'].includes(p.k));
 P.portes=v=>v.portes&&v.portes<4?2:4;
 /* Clients transportables : les places de la voiture, moins le conducteur */
 P.clients=v=>P.liste(v).length-1;

@@ -154,8 +154,8 @@ Aucun résultat n'est étendu d'un modèle à l'autre. Les 36 modèles ont été
 | BMW 520d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
 | Mercedes-Benz C 220 d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
 | Mercedes-Benz E 220 d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
-| Mercedes-Benz Classe V 220 d | diesel | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
-| Toyota Proace Verso | diesel | 97 lignes : 97 conformes sur ordinateur, 97 sur téléphone | partiellement implémenté |
+| Mercedes-Benz Classe V 220 d | diesel | 96 lignes : 96 conformes sur ordinateur, 96 sur téléphone | partiellement implémenté |
+| Toyota Proace Verso | diesel | 98 lignes : 98 conformes sur ordinateur, 98 sur téléphone | partiellement implémenté |
 | Audi A6 2.0 TDI | diesel | 93 lignes : 93 conformes sur ordinateur, 93 sur téléphone | partiellement implémenté |
 | Volkswagen Passat 2.0 TDI | diesel | 94 lignes : 94 conformes sur ordinateur, 94 sur téléphone | partiellement implémenté |
 | Skoda Superb 2.0 TDI | diesel | 93 lignes : 93 conformes sur ordinateur, 93 sur téléphone | partiellement implémenté |
@@ -423,7 +423,7 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 
 ### Mercedes-Benz Classe V 220 d : partiellement implémenté
 
-95 lignes, 95 conformes sur ordinateur, 95 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+96 lignes, 96 conformes sur ordinateur, 96 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
 
 | Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
 |---|---|---|---|
@@ -435,14 +435,15 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 | aucune palette affichée sans source | valeur ou effet relu dans le calcul | conforme | conforme |
 | places réellement présentes | valeur ou effet relu dans le calcul | conforme | conforme |
 | voiture pleine : montée, siège relevé puis remis, descente | valeur ou effet relu dans le calcul | conforme | conforme |
+| portes latérales coulissantes : trajet, trappe, obstacle, passagers | valeur ou effet relu dans le calcul | conforme | conforme |
 
-- Estimé : côté et geste du siège relevable, cotes des rangs, côté de la trappe.
-- Cherché sans source suffisante, ou pas encore fait : palettes au volant, portes latérales coulissantes.
-- Sources : https://www.whatcar.com/mercedes-benz/v-class/mpv/20-v220d-premium-mpv-5dr-diesel-g-tronic-euro-6-ss-8-seat-long-163-ps/version ; https://www.mbusa.com/en/owners/manuals/e-class-wagon-2024-01-s214-mbux/direct-select-lever/function-of-the-direct-select-lever ; https://www.auto-data.net/en/mercedes-benz-v-class-long-v447-facelift-2024-v-220d-163hp-9g-tronic-54362
+- Estimé : côté et geste du siège relevable, cotes des rangs, course, durée et poignées des portes coulissantes, porte gauche arrêtée à mi-course quand la trappe est ouverte, côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant, portes coulissantes motorisées et vitres descendantes des portes coulissantes sur cette version précise : la notice décrit la motorisation, présente selon l’équipement.
+- Sources : https://www.whatcar.com/mercedes-benz/v-class/mpv/20-v220d-premium-mpv-5dr-diesel-g-tronic-euro-6-ss-8-seat-long-163-ps/version ; https://www.mbusa.com/en/owners/manuals/e-class-wagon-2024-01-s214-mbux/direct-select-lever/function-of-the-direct-select-lever ; https://www.auto-data.net/en/mercedes-benz-v-class-long-v447-facelift-2024-v-220d-163hp-9g-tronic-54362 ; https://manualslib.com/manual/1549567/Mercedes-Benz-V-Class.html?page=85 ; https://moba.i.mercedes-benz.com/baix/vans/447.7_audio10_2023_a/en_GB/page/ID_8871339dd9802389ac190d2b4a82d988-ae3b42c8d9802389ac190d2b2f052356-en-GB.html
 
 ### Toyota Proace Verso : partiellement implémenté
 
-97 lignes, 97 conformes sur ordinateur, 97 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+98 lignes, 98 conformes sur ordinateur, 98 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
 
 | Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
 |---|---|---|---|
@@ -457,9 +458,10 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 | effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
 | places réellement présentes | valeur ou effet relu dans le calcul | conforme | conforme |
 | voiture pleine : montée, siège relevé puis remis, descente | valeur ou effet relu dans le calcul | conforme | conforme |
+| portes latérales coulissantes : trajet, trappe, obstacle, passagers | valeur ou effet relu dans le calcul | conforme | conforme |
 
-- Estimé : côté du siège relevable, cotes des rangs, côté de la trappe.
-- Cherché sans source suffisante, ou pas encore fait : portes latérales coulissantes.
+- Estimé : côté du siège relevable, cotes des rangs, course, durée et poignées des portes coulissantes, côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : portes coulissantes motorisées et vitres descendantes des portes coulissantes, présentes selon la version.
 - Sources : https://www.toyota.fr/vehicules-neufs/proace-verso/finitions-et-motorisations ; https://s3.amazonaws.com/cd-content.cd-1.prod.tweddle.com/ad4da4a2-1a3b-4cd1-82f5-3b8e5fc512dc/pdf/en_gb/6d605cc0_4353_4a72_9899_197197efb4e4.pdf ; https://www.auto-data.net/en/toyota-proace-verso-ii-lwb-2.0-d-4d-144hp-automatic-47307
 
 ### Audi A6 2.0 TDI : partiellement implémenté
@@ -843,7 +845,7 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 
 ### Incohérences du catalogue
 
-- Mercedes-Benz Classe V, Toyota Proace Verso, Dacia Jogger : 8, 9 et 7 places montrées. Cotes des rangs et côté du siège relevable estimés. Portes latérales coulissantes, banquettes démontables et repli du troisième rang du Proace non simulés.
+- Mercedes-Benz Classe V, Toyota Proace Verso, Dacia Jogger : 8, 9 et 7 places montrées. Cotes des rangs et côté du siège relevable estimés. Portes latérales coulissantes simulées, avec une course et une durée estimées ; leur motorisation et leurs vitres descendantes dépendent de l'équipement réel. Banquettes démontables et repli du troisième rang du Proace non simulés.
 - Hennessey Venom F5 : aucune source trouvée ne donne la contenance du réservoir. Les 80 L sont estimés et signalés dans la fiche.
 - Bugatti Chiron, Koenigsegg Jesko Absolut, Hennessey Venom F5 : positions du sélecteur et côté de la trappe non trouvés, donc estimés. Leurs modes de conduite, cités par les sources, ne sont pas simulés.
 - Koenigsegg Jesko Absolut : le vrai levier a deux crans, repris ici par trois touches. Le second cran des palettes n'est pas simulé.

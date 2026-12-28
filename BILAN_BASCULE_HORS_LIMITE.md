@@ -31,7 +31,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 
 - Commandes propres au modèle, quatre lots : `simulateur/src/donnees/postes.js` (sélecteur, palettes, rapports, réservoir, batterie, prise, valeurs estimées, sources et points non trouvés de chaque voiture) et `simulateur/src/palettes.js` (palettes, levier, retenue au lever de pied) et `simulateur/src/manuelle.js` (boîte manuelle avec embrayage et calage ; essence et GPL). Places réelles de deux et quatre places : `simulateur/src/places.js`. 36 modèles sur 36 contrôlés un par un, tous **partiellement implémentés**. Pour ajouter un modèle : une entrée dans `postes.js`, une ligne dans `MODELES` de `tests/commandes.mjs`, puis la matrice.
 
-- Rangées de sièges de la Classe V (8), du Proace Verso (9) et de la Jogger (7) : `simulateur/src/places.js` (`RANGS`, `P.ordre`, `P.amenager`), montée et descente dans `montee.js`. Le siège arrière droit se relève pour le troisième rang.
+- Rangées de sièges de la Classe V (8), du Proace Verso (9) et de la Jogger (7) : `simulateur/src/places.js` (`RANGS`, `P.ordre`, `P.amenager`), montée et descente dans `montee.js`. Le siège arrière droit se relève pour le troisième rang. Portes latérales coulissantes de la Classe V et du Proace : `P.glisse`, `P.course` et `P.passage` dans le même fichier, commande dans `equipements.js`.
 
 - Monde réel sur 20 km (demande du propriétaire) : `simulateur/src/tuiles.js` lit les archives publiques par morceaux, `reseau.js` construit le graphe des rues et le parcours choisi à chaque carrefour, `decor.js` dessine relief, eau, forêts, rues et bâtiments. La zone suit la voiture et l'arrière est libéré. Internet est nécessaire pour ce mode seulement. Contrôle : `simulateur/tests/monde.mjs`, avec une carte fabriquée.
 
@@ -44,8 +44,8 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 ## Prochaine action
 
 0. Surveiller l'essai « course réelle » : un arrêt rare avant le client, non expliqué, est décrit à la fin de `docs/suivi/DIAGNOSTICS.md`.
-1. Portes latérales coulissantes (Mercedes-Benz Classe V, Toyota Proace Verso).
-2. Séquence enregistrée par véhicule, modes de conduite.
+1. Séquence enregistrée par véhicule.
+2. Modes de conduite, là où une source les décrit.
 
 ## Fonctionnalités réunies dans une seule application
 

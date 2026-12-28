@@ -114,7 +114,16 @@ Non vérifié : fluidité sur un vrai téléphone et avec une carte graphique ; 
 - Défaut trouvé par ces essais et corrigé : vu de dehors, le troisième rang refusait de se rabattre parce que la dernière place regardée comptait comme occupée.
 - Ligne « Accoudoir : rangement » retirée pour le Proace : une place centrale à l'avant remplace l'accoudoir.
 - Essai unitaire : places, ordre des clients et nombre de clients demandé pour chaque voiture.
-- Non simulé : portes latérales coulissantes, banquettes démontables, repli du troisième rang du Proace.
+- Non simulé : banquettes démontables, repli du troisième rang du Proace.
+
+### Portes latérales coulissantes (28/12/2026)
+
+- Modèles : Mercedes-Benz Classe V et Toyota Proace Verso, portes arrière gauche et droite.
+- Contrôlé par `simulateur/tests/commandes.mjs` : la porte se décolle de la caisse puis recule de 1,10 m, dans l'habitacle et sur la carrosserie ; elle ne dépasse pas le pare-chocs arrière ; les portes avant restent battantes ; refus en roulant.
+- Trappe à carburant ouverte : la porte gauche s'arrête à mi-course, règle de la notice du Proace, reprise pour la Classe V faute de source. Porte gauche ouverte : la trappe est refusée.
+- Obstacle : la porte motorisée de la Classe V se rouvre, celle du Proace refuse de se fermer sur un passager.
+- Montée et descente voiture pleine : au moins 20 cm entre le centre de chaque passager debout et la porte ouverte.
+- Estimé : course, durée, écart et place des poignées.
 
 ### Commandes propres aux modèles, quatre lots (28/12/2026)
 
