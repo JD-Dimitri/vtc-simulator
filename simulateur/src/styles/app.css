@@ -304,3 +304,7 @@ main h1:not(.phrase){text-transform:uppercase}[data-page=accueil] .gauge{display
 @media (min-width:601px){#drive .p-msg{top:calc(84px + var(--pc,0px))}} /* les messages passent sous le choix de la rue */
 #drive .p-tel .dest{margin:0 0 12px;display:grid;gap:8px}#drive .p-tel .dest label{font-size:14px}#drive .p-tel .dest input{width:100%;min-height:44px;margin-top:4px;font-size:16px}#drive .p-tel .dest p:empty{display:none}#drive .p-tel .dest .adr{text-align:left;min-height:48px;padding:8px 12px}#drive .p-tel .dest .adr span{display:block;font-weight:400;font-size:13.5px;color:#cfc7b8}
 #drive .p-tel .dest .zone{display:block;width:100%;height:auto;border-radius:8px}
+
+/* Boîte manuelle : rapport inférieur au-dessus du rapport engagé ; la pédale d'embrayage n'apparaît que sans l'aide, au-dessus du frein */
+#drive .ped.em{display:none;position:absolute;left:0;bottom:calc(100% + 8px);height:56px;background:linear-gradient(180deg,#4b5563e0,#2a3038e0)}#drive.embr .ped.em{display:block}
+@media(max-width:760px) and (orientation:portrait){#drive .p-cmd [data-a=moinsR]{height:44px;margin-bottom:108px;left:auto;right:162px;font:600 22px var(--cond);color:#e3c37c}}

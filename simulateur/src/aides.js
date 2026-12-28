@@ -64,10 +64,10 @@ A.conseil=function(st,o,feu){
 
 /* ---------- État du véhicule ---------- */
 A.pneus=st=>{ const chaud=.2*(1-Math.exp(-st.car.dist/8000)); return {av:2.4+chaud,ar:2.3+chaud}; }; // [SIMULÉ] : pression à froid fictive, qui monte en roulant
-A.energie=st=>st.voiture.type==='thermique'?['Réservoir',Math.round(COMMANDES.reserve(st)*100)]:['Batterie',Math.round((st.car.soc-.15)/.67*100)];
+A.energie=st=>MANUELLE.gpl(st)&&st.car.carb==='g'?['GPL',Math.round(MANUELLE.reserveG(st)*100)]:st.voiture.type==='thermique'?[MANUELLE.gpl(st)?'Essence':'Réservoir',Math.round(COMMANDES.reserve(st)*100)]:['Batterie',Math.round((st.car.soc-.15)/.67*100)];
 A.alertes=function(st){ const c=st.car,e=st.eq,L=[]; if(!e) return L;
   if(e.contact<2) L.push('Contact coupé'); if(!st.ceinture) L.push('Ceinture non attachée'); if(!COMMANDES.electrique(st)&&st.voiture.type!=='thermique'&&COMMANDES.reserve(st)<.1) L.push('Réservoir faible'); if(e.brouillard) L.push('Brouillard arrière allumé'); if(e.rabatBut) L.push('Rétroviseurs rabattus'); if(e.trappe>.02) L.push('Trappe ouverte'); if(e.prise>.02) L.push('Prise de recharge ouverte'); if(e.siege.t<.01) L.push('Appuie-tête trop bas'); if(e.porte.some(p=>p>.05)) L.push('Porte ouverte'); if(e.coffre>.05) L.push('Coffre ouvert'); if(e.capot>.05) L.push('Capot ouvert');
-  if(c.park&&c.gear!=='P') L.push('Frein de stationnement serré'); if(A.energie(st)[1]<15) L.push(A.energie(st)[0]+' faible'); if(st.night&&!c.lights) L.push('Feux éteints la nuit'); if(st.weather==='pluie'&&!e.essuie) L.push('Essuie-glaces arrêtés'); return L; };
+  if(c.cale) L.push('Moteur calé'); if(MANUELLE.gpl(st)&&c.carb==='g'&&COMMANDES.reserve(st)<.15) L.push('Essence faible'); if(c.park&&!MANUELLE.garee(st)) L.push('Frein de stationnement serré'); if(A.energie(st)[1]<15) L.push(A.energie(st)[0]+' faible'); if(st.night&&!c.lights) L.push('Feux éteints la nuit'); if(st.weather==='pluie'&&!e.essuie) L.push('Essuie-glaces arrêtés'); return L; };
 
 /* ---------- Météo et incidents : entraînement seulement, jamais pendant l'examen ni une course payée ---------- */
 A.entrainement=st=>st.mode==='free'&&!st.opts.fantaisie&&!st.opts.signTrack;

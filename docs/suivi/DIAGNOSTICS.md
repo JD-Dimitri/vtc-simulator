@@ -131,3 +131,9 @@ Trois tâches sur sept ont échoué, pour deux raisons différentes.
 - En cherchant cette cause, un défaut plus grave est apparu : pour une adresse derrière soi, dans la même rue, le trajet calculé faisait le tour du quartier, mais la route tracée ne le suivait pas. Le trajet est maintenant suivi morceau après morceau.
 - Deux contrôles ajoutés ; ils échouent avec l'ancien code.
 - Hayon du Proace : erreur dans l'essai, pas dans l'application. L'essai précédent roulait et verrouillait la voiture ; un hayon verrouillé refuse à juste titre de s'ouvrir.
+
+## Course entre deux adresses arrêtée avant le client : non expliquée (28/12/2026)
+
+- Constat : une fois, sur téléphone, la voiture d'essai s'est arrêtée à 1 097 m du client et la course n'a pas pu se terminer.
+- Recherche : 35 essais de suite sans défaut, dont 16 dans l'ordre complet de la suite. La cause n'est pas trouvée.
+- Suite : l'essai garde les mêmes conditions. En cas d'échec, il écrit maintenant l'état de la voiture, le trajet et la route tracée.

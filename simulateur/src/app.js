@@ -392,7 +392,7 @@ function finishRide(o,res,acc){
   const p=S.params;
   const kmV=o.prise?Math.min(res.dist,o.prise)/1000:o.approche, kmC=Math.max(0,res.dist/1000-(o.prise?kmV:0)); // l'approche roulée est à vide
   // Énergie selon la voiture. Prix de l'électricité (0,25 €/kWh) et du GPL (1,00 €/L), consommation à vide (17 kWh/100 km ; GPL et diesel × 1,3) [SIMULÉ]
-  const auto=VOITURES.trouver(res.voiture),elec=auto.type==='electrique',conso=p.conso*(auto.type==='thermique'?1.3:1),kWh=elec?res.kWh+(o.prise?0:kmV*.17):0,prixE=elec?.25:auto.en==='g'?1:p.carburant,fuelL=elec?0:res.fuelL+(o.prise?0:kmV*conso/100),energie=elec?num(kWh,2)+' kWh':num(fuelL,2)+' L';
+  const auto=VOITURES.trouver(res.voiture),elec=auto.type==='electrique',conso=p.conso*(auto.type==='thermique'?1.3:1),kWh=elec?res.kWh+(o.prise?0:kmV*.17):0,fuelL=elec?0:res.fuelL+(o.prise?0:kmV*conso/100),gpl=auto.en!=='g'?0:fuelL-res.fuelL+(res.gplL==null?res.fuelL:res.gplL),prixF=gpl+(fuelL-gpl)*p.carburant,energie=elec?num(kWh,2)+' kWh':gpl&&fuelL-gpl>.005?num(gpl,2)+' L de GPL et '+num(fuelL-gpl,2)+' L d’essence':num(fuelL,2)+' L';
   const done=res.arrived;
   let note=5; note-=Math.min(2,res.harsh*0.3); note-=Math.min(2,res.faults.filter(f=>!f.elim).length*0.15); note-=res.faults.filter(f=>f.elim).length*0.8;
   const dl=res.dialogs||[]; note-=dl.filter(x=>x.pts<0.5).length*0.4; note+=(acc-1)*0.3; note=Math.max(1,Math.min(5,Math.round(note*10)/10));
@@ -401,7 +401,7 @@ function finishRide(o,res,acc){
   res.faults.filter(f=>f.elim).forEach(f=>{ if(/Collision/i.test(f.txt)) fines.push({type:'Sinistre : franchise d’assurance',amende:500,points:0}); });
   const pts=fines.reduce((s,f)=>s+(f.points||0),0); S.points=Math.max(0,S.points-pts);
   const id=Date.now().toString(36);
-  const course={id,day:S.day,date:new Date().toISOString(),client:o.client,nom:o.nom,direct:o.direct,kmC:r2(kmC),kmV:r2(kmV),min:Math.round(res.time/60),prix,com,fuelL:r2(fuelL),fuelCost:r2((elec?kWh:fuelL)*prixE),kWh:r2(kWh),voiture:VEHICULES.nom(auto),note,arrived:done,faults:res.faults.length,fines,evPct:res.evPct};
+  const course={id,day:S.day,date:new Date().toISOString(),client:o.client,nom:o.nom,direct:o.direct,kmC:r2(kmC),kmV:r2(kmV),min:Math.round(res.time/60),prix,com,fuelL:r2(fuelL),fuelCost:r2(elec?kWh*.25:prixF),kWh:r2(kWh),voiture:VEHICULES.nom(auto),note,arrived:done,faults:res.faults.length,fines,evPct:res.evPct};
   S.courses.push(course);
   if(done){ S.recettes.push({id,date:dateSim(),libelle:o.nom+' — '+o.client,mode:o.direct?'CB (client direct)':'Plateforme',ttc:prix,taux:S.ent.franchise?0:10});
     if(com>0) S.charges.push({id:id+'c',date:dateSim(),cat:'Commission plateforme',libelle:'Commission course '+o.nom,ttc:com,taux:20,ded:true}); }

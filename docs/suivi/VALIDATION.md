@@ -106,13 +106,16 @@ Un grand trajet a été conduit jusqu'au bout par un pilote d'essai : Épernay v
 
 Non vérifié : fluidité sur un vrai téléphone et avec une carte graphique ; mémoire d'un téléphone pour Paris sur 20 km ; pays autres que la France ; essai à la main par le propriétaire.
 
-### Commandes propres aux modèles, deux lots (28/12/2026)
+### Commandes propres aux modèles, trois lots (28/12/2026)
 
 | Contrôle | Ordinateur | Téléphone |
 |---|---|---|
 | 22 modèles, inventaire complet, 92 à 105 contrôles chacun | 22 sans échec | 22 sans échec |
 | Deuxième lot : Tesla Model 3 et Model Y, Volkswagen ID.7 et Passat, Hyundai IONIQ 6, 95 à 97 contrôles chacun | 5 sans échec | 5 sans échec |
+| Troisième lot : Audi A6, Skoda Superb, Peugeot 508, 96 à 98 contrôles ; Dacia Jogger et Bigster, 102 contrôles chacun | 5 sans échec | 5 sans échec |
 
-Chaque commande est cliquée ou touchée dans la scène, sur chaque modèle. Les valeurs attendues sont écrites à part du code, dans `tests/commandes.mjs`. À chaque envoi, GitHub Actions rejoue l'inventaire complet de la Corolla et les contrôles propres aux 27 modèles.
+Chaque commande est cliquée ou touchée dans la scène, sur chaque modèle. Les valeurs attendues sont écrites à part du code, dans `tests/commandes.mjs`. À chaque envoi, GitHub Actions rejoue l'inventaire complet de la Corolla et les contrôles propres aux 32 modèles.
+
+Boîte manuelle et deux carburants, mesurés en roulant sur les deux Dacia : retenue de chaque rapport, force en première et en troisième, refus d'un rapport trop court ou de la marche arrière en roulant, refus sans pédale d'embrayage, calage puis redémarrage, passage au GPL à la première accélération, consommations séparées, retour à l'essence quand le GPL est vide, arrêt et refus de démarrer sans essence. Mesure à part, en passant les rapports près du régime maximal : 0 à 100 km/h en 14,2 s (Jogger) et 13,0 s (Bigster), pour 11 à 12 s et 10 s publiés ; l'écart vient des passages de rapport simulés, assez lents.
 
 Non validé : essai à la main par le propriétaire ; vrai téléphone ; séquence filmée par véhicule ; fidélité des planches de bord ; valeurs signalées comme estimées.

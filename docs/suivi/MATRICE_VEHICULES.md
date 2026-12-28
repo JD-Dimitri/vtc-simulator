@@ -136,7 +136,7 @@ Ces lignes mesurent le calcul de conduite, sans clic.
 
 ## Flotte des 36 modèles
 
-Aucun résultat n'est étendu d'un modèle à l'autre. Les deux premiers lots (BMW, Mercedes-Benz, Toyota, Lexus, puis Tesla, Volkswagen, Hyundai) ont été contrôlés modèle par modèle, commande par commande. Les autres gardent le même habitacle et le même code, sans contrôle propre.
+Aucun résultat n'est étendu d'un modèle à l'autre. Les trois premiers lots (BMW, Mercedes-Benz, Toyota, Lexus, puis Tesla, Volkswagen, Hyundai, puis Audi, Skoda, Peugeot, Dacia) ont été contrôlés modèle par modèle, commande par commande. Les autres gardent le même habitacle et le même code, sans contrôle propre.
 
 | Modèle | Énergie | Contrôles propres au modèle | État |
 |---|---|---|---|
@@ -156,10 +156,10 @@ Aucun résultat n'est étendu d'un modèle à l'autre. Les deux premiers lots (B
 | Mercedes-Benz E 220 d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
 | Mercedes-Benz Classe V 220 d | diesel | 92 lignes : 92 conformes sur ordinateur, 92 sur téléphone | partiellement implémenté |
 | Toyota Proace Verso | diesel | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
-| Audi A6 2.0 TDI | diesel | dimensions et performances seulement | partiellement implémenté |
+| Audi A6 2.0 TDI | diesel | 93 lignes : 93 conformes sur ordinateur, 93 sur téléphone | partiellement implémenté |
 | Volkswagen Passat 2.0 TDI | diesel | 94 lignes : 94 conformes sur ordinateur, 94 sur téléphone | partiellement implémenté |
-| Skoda Superb 2.0 TDI | diesel | dimensions et performances seulement | partiellement implémenté |
-| Peugeot 508 BlueHDi 130 | diesel | dimensions et performances seulement | partiellement implémenté |
+| Skoda Superb 2.0 TDI | diesel | 93 lignes : 93 conformes sur ordinateur, 93 sur téléphone | partiellement implémenté |
+| Peugeot 508 BlueHDi 130 | diesel | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
 | Toyota Corolla hybride | hybride | véhicule de référence : tableaux ci-dessus | partiellement implémenté |
 | Toyota Prius hybride | hybride | 97 lignes : 97 conformes sur ordinateur, 97 sur téléphone | partiellement implémenté |
 | Toyota Camry hybride | hybride | 95 lignes : 95 conformes sur ordinateur, 95 sur téléphone | partiellement implémenté |
@@ -170,8 +170,8 @@ Aucun résultat n'est étendu d'un modèle à l'autre. Les deux premiers lots (B
 | BMW 530e | hybride | 96 lignes : 96 conformes sur ordinateur, 96 sur téléphone | partiellement implémenté |
 | Mercedes-Benz C 300 e | hybride | 96 lignes : 96 conformes sur ordinateur, 96 sur téléphone | partiellement implémenté |
 | Mercedes-Benz E 300 e | hybride | 96 lignes : 96 conformes sur ordinateur, 96 sur téléphone | partiellement implémenté |
-| Dacia Jogger Eco-G 120 | GPL | dimensions et performances seulement | partiellement implémenté |
-| Dacia Bigster Eco-G 140 | GPL | dimensions et performances seulement | partiellement implémenté |
+| Dacia Jogger Eco-G 120 | GPL | 99 lignes : 99 conformes sur ordinateur, 99 sur téléphone | partiellement implémenté |
+| Dacia Bigster Eco-G 140 | GPL | 99 lignes : 99 conformes sur ordinateur, 99 sur téléphone | partiellement implémenté |
 | Porsche Cayenne Coupé Electric | exception | dimensions et performances seulement | partiellement implémenté |
 | Bugatti Chiron | exception | dimensions et performances seulement | partiellement implémenté |
 | Koenigsegg Jesko Absolut | exception | dimensions et performances seulement | partiellement implémenté |
@@ -456,6 +456,23 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 - Cherché sans source suffisante, ou pas encore fait : portes latérales coulissantes, troisième rangée.
 - Sources : https://s3.amazonaws.com/cd-content.cd-1.prod.tweddle.com/ad4da4a2-1a3b-4cd1-82f5-3b8e5fc512dc/pdf/en_gb/6d605cc0_4353_4a72_9899_197197efb4e4.pdf ; https://www.auto-data.net/en/toyota-proace-verso-ii-lwb-2.0-d-4d-144hp-automatic-47307
 
+### Audi A6 2.0 TDI : partiellement implémenté
+
+93 lignes, 93 conformes sur ordinateur, 93 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : S | programme S | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, position S, d’après un essai de la même boîte.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant.
+- Sources : https://www.automobile.at/magazin/754667 ; https://www.audi.com/en/the-new-audi-a6-avant-business-class-meets-sports-elite-16487/fuel-efficient-and-high-performance-mhev-plus-technology-16495 ; https://www.auto-data.net/en/audi-a6-limousine-c9-2.0-tdi-204hp-mild-hybrid-plus-s-tronic-54162
+
 ### Volkswagen Passat 2.0 TDI : partiellement implémenté
 
 94 lignes, 94 conformes sur ordinateur, 94 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
@@ -473,6 +490,42 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 - Estimé : côté de la trappe.
 - Cherché sans source suffisante, ou pas encore fait : position S, sélecteur à la colonne de direction : ici, celui du simulateur.
 - Sources : https://www.topgear.com/car-reviews/volkswagen/passat/driving ; https://volkswagen-newsroom.com/en/publications/more/the-all-new-passat-2665/download ; https://www.auto-data.net/en/volkswagen-passat-variant-b9-2.0-tdi-150hp-dsg-50499
+
+### Skoda Superb 2.0 TDI : partiellement implémenté
+
+93 lignes, 93 conformes sur ordinateur, 93 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : S | programme S | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe.
+- Cherché sans source suffisante, ou pas encore fait : palettes au volant : citées seulement pour la génération précédente, sélecteur à la colonne de direction : ici, celui du simulateur.
+- Sources : https://www.skoda-storyboard.com/en/models/superb/practical-and-ergonomic-why-the-gear-selector-is-being-repositioned/ ; https://www.auto-data.net/en/skoda-superb-iv-2.0-tdi-150hp-dsg-51302
+
+### Peugeot 508 BlueHDi 130 : partiellement implémenté
+
+95 lignes, 95 conformes sur ordinateur, 95 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : M | mode manuel : un rapport est tenu | conforme | conforme |
+| Palette gauche : rapport inférieur | tient un rapport plus court | conforme | conforme |
+| Palette droite : rapport supérieur | tient un rapport plus long | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, positions R, N et M.
+- Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
+- Sources : https://www.autojm.fr/pdf/notices/PEUGEOT/508-2023.pdf ; https://www.auto-selection.com/fiche-technique/peugeot/508/2023/bluehdi-130ch-ss-allure-eat8-2758567 ; https://www.auto-data.net/en/peugeot-508-ii-phase-ii-2023-1.5-bluehdi-130hp-eat8-47829
 
 ### Toyota Prius hybride : partiellement implémenté
 
@@ -648,10 +701,63 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 - Cherché sans source suffisante, ou pas encore fait : palettes au volant.
 - Sources : https://www.mbusa.com/en/owners/manuals/e-class-wagon-2024-01-s214-mbux/direct-select-lever/function-of-the-direct-select-lever ; https://www.auto-data.net/en/mercedes-benz-e-class-w214-e-300e-313hp-plug-in-hybrid-9g-tronic-48462
 
+### Dacia Jogger Eco-G 120 : partiellement implémenté
+
+99 lignes, 99 conformes sur ordinateur, 99 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : 1 | rapport 1 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Sélecteur : 2 | rapport 2 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Sélecteur : 3 | rapport 3 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Sélecteur : 4 | rapport 4 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Sélecteur : 5 | rapport 5 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Sélecteur : 6 | rapport 6 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Pédale d’embrayage | la pédale s’enfonce, le moteur est débrayé | conforme | conforme |
+| Choix du carburant : essence ou GPL | le moteur revient à l’essence | conforme | conforme |
+| Faire le plein de GPL | le réservoir de GPL remonte, à part de l’essence | conforme | conforme |
+| Faire le plein | l’essence remonte, contact coupé, un seul pistolet à la fois | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, place de la commande de GPL et du second orifice, dessin de la grille.
+- Cherché sans source suffisante, ou pas encore fait : troisième rangée, boîte automatique, qui existe sur une autre version : https://www.auto-data.net/en/dacia-jogger-facelift-2025-1.2-eco-g-120-114-122hp-lpg-edc-7-seat-56037.
+- Sources : https://www.user-manual.dacia.com/ja/node/3126 ; https://www.user-manual.dacia.com/ka/node/2439 ; https://www.auto-data.net/en/dacia-jogger-facelift-2025-1.2-eco-g-120-114-122hp-lpg-7-seat-56035
+
+### Dacia Bigster Eco-G 140 : partiellement implémenté
+
+99 lignes, 99 conformes sur ordinateur, 99 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Sélecteur : 1 | rapport 1 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Sélecteur : 2 | rapport 2 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Sélecteur : 3 | rapport 3 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Sélecteur : 4 | rapport 4 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Sélecteur : 5 | rapport 5 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Sélecteur : 6 | rapport 6 engagé, embrayage enfoncé par le simulateur | conforme | conforme |
+| Pédale d’embrayage | la pédale s’enfonce, le moteur est débrayé | conforme | conforme |
+| Choix du carburant : essence ou GPL | le moteur revient à l’essence | conforme | conforme |
+| Faire le plein de GPL | le réservoir de GPL remonte, à part de l’essence | conforme | conforme |
+| Faire le plein | l’essence remonte, contact coupé, un seul pistolet à la fois | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, place de la commande de GPL et du second orifice, dessin de la grille.
+- Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
+- Sources : https://www.user-manual.dacia.com/ja/node/3875 ; https://www.user-manual.dacia.com/sr/node/3934 ; https://www.user-manual.dacia.com/ru/node/3876 ; https://www.auto-data.net/en/dacia-bigster-1.2-tce-eco-g-140hp-mild-hybrid-lpg-53508
+
 ### Incohérences du catalogue
 
 - Les modèles de 7 à 9 places ne montrent que cinq places ; ceux de deux places gardent une banquette arrière à l'intérieur. À corriger pour respecter les places réelles.
-- Dacia Jogger et Bigster Eco-G roulent à l'essence ou au GPL. Le simulateur n'a qu'un réservoir : pas encore de passage d'un carburant à l'autre.
+- Dacia Jogger Eco-G 120 : la fiche retenue dans le catalogue est celle de la boîte manuelle, reproduite ici. Une version à boîte automatique existe, à 1 354 kg et 10,7 s de 0 à 100 km/h : elle n'est pas dans le catalogue.
+- Dacia Bigster Eco-G 140 : la notice annonce environ 51 L de GPL utiles, la fiche technique 50 L. La valeur de la fiche est gardée. La fiche décrit une hybridation légère de 48 V, non simulée à part.
+- Peugeot 508 : la notice lue nomme P, D et les palettes au volant ; les positions R, N et M sont estimées. Le catalogue français consulté ne cite pas les palettes.
+- Audi A6 et Skoda Superb : aucune source trouvée sur des palettes au volant pour ces versions. Elles ne sont pas montrées.
 - Toyota Proace Verso : la notice européenne annonce un réservoir diesel de 50 L, la fiche technique du modèle 69 L. La valeur de la fiche, propre à cette version, est gardée.
 - BMW i4 et i5 : la position B est décrite par des conducteurs et par la notice de la BMW iX, pas par une notice de l'i4 ou de l'i5 consultée ici.
 - Toyota Camry : le guide américain cite des palettes selon la finition ; la notice européenne lue décrit seulement le levier. C'est elle qui est suivie.
