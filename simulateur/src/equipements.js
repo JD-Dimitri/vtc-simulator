@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const T3=THREE,E={},cl=(v,a,b)=>v<a?a:v>b?b:v,PORTES=['avant gauche','avant droite','arrière gauche','arrière droite'];
-E.PORTES=PORTES; E.INVENTAIRE_ABSENT=['allume-cigare','toit ouvrant','sièges chauffants','régulateur de vitesse'];
+E.PORTES=PORTES; E.INVENTAIRE_ABSENT=['allume-cigare','toit ouvrant','sièges chauffants'];
 E.etat=st=>st.eq=st.eq||{contact:2,essuie:st.weather==='pluie'?2:0,phaseE:0,attenteE:0,lave:0,vitre:[0,0,0,0],vitreBut:[null,null,null,null],verrouVitres:false,porte:[0,0,0,0],porteBut:[0,0,0,0],verrou:false,alarme:'off',sirene:0,
   coffre:0,coffreBut:0,capot:0,capotBut:0,gant:0,gantBut:0,plafonnier:false,route:false,clim:true,vent:2,desem:false,cons:21,temp:st.opts.temp!=null?Math.max(st.opts.temp,12):19,buee:0,eau:0,miroir:[[0,0],[0,0],[0,0]],siege:{l:0,h:0},auto:false};
 const dire=(st,t,k)=>st.api.toast(st,t,k||'info'), arrete=st=>Math.abs(st.car.v)<.6;
@@ -123,6 +123,7 @@ E.exterieur=function(st,o,ext,px){ // carrosserie générique, dessinée seuleme
   const lu=nappe(serie(-1,1,8),u=>serie(0,1,6).map(t=>[u*(.70-.15*t),.955+.42*t,2.06-.44*t])); const l=A2(lu,st.verre); l.renderOrder=6; const pb=nappe(serie(-1,1,12),u=>serie(0,1,6).map(t=>[u*(.82-.20*t),.955+.465*t,(-1.43+.27*Math.pow(Math.abs(u),2.4))*(1-t)-.225*t])); A2(pb,st.verre).renderOrder=6;
   // fond de coffre et compartiment moteur
   [[1.50,2.62,.42],[-2.70,-1.52,.50]].forEach(([a,b,y])=>{ A2(new T3.BoxGeometry(1.46,.02,b-a),m.noir,0,y,(a+b)/2); [-1,1].forEach(k=>A2(new T3.BoxGeometry(.02,.44,b-a),m.noir,k*.73,y+.21,(a+b)/2)); }); A2(arrondi(.62,.22,.46,.05,.02),m.laque,.12,.66,-2.08); A2(arrondi(.30,.16,.24,.02,.01),m.alu,-.45,.66,-2.02);
+  VEHICULES.signerChauffeur(st,X);
   const om=new T3.Mesh(new T3.PlaneGeometry(2.3,6),new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.34,depthWrite:false})); om.rotation.x=-Math.PI/2; om.position.set(0,.012,-.05); X.add(om);
 };
 /* ---------- Mise à jour à chaque image ---------- */
@@ -152,7 +153,7 @@ E.panneau=function(st,creer){ const e=E.etat(st),p=creer('div','p-equip vis'); p
    +S('o','Portes, coffre et alarme',PORTES.map((n,i)=>B('porte:'+i,'Porte '+n)).join('')+B('verrou','Verrouillage')+B('alarme','Alarme')+B('coffre','Coffre')+B('capot','Capot')+B('gant','Boîte à gants'))
    +S('c','Air et température',B('clim','Climatisation')+B('cons:-1','Moins chaud')+B('cons:1','Plus chaud')+B('vent:-1','Moins d’air')+B('vent:1','Plus d’air')+'<p data-i="c"></p>')
    +S('r','Rétroviseurs et siège',['Intérieur','Gauche','Droit'].map((n,i)=>`<div class="eqv m"><span>${n}</span>${[['◀',-1,0],['▶',1,0],['▲',0,1],['▼',0,-1]].map(z=>`<button type="button" data-e="miroir:${i}:${z[1]}:${z[2]}" aria-label="Rétroviseur ${n.toLowerCase()} ${z[0]}">${z[0]}</button>`).join('')}</div>`).join('')+B('siege:l:-1','Siège : avancer')+B('siege:l:1','Siège : reculer')+B('siege:h:1','Siège : monter')+B('siege:h:-1','Siège : descendre'))
-   +`<p class="abs">Non équipée : ${E.INVENTAIRE_ABSENT.join(', ')}.</p>`;
+   +ACCESSOIRES.section(st,B)+`<p class="abs">Non équipée : ${E.INVENTAIRE_ABSENT.join(', ')}.</p>`;
   p.querySelector('details').open=true;
   p.addEventListener('click',ev=>{ const b=ev.target.closest('[data-e]'); if(!b) return; st.api.resumeAudio(st); const [k,...a]=b.dataset.e.split(':'); A[k](st,...a.map(x=>isNaN(x)?x:+x)); E.maj(st); });
   p.querySelectorAll('[data-w]').forEach(b=>{ const [i,s]=b.dataset.w.split(':').map(Number); b.onpointerdown=ev=>{ ev.preventDefault(); b.setPointerCapture(ev.pointerId); st.api.resumeAudio(st); A.vitre(st,i,s); }; b.onpointerup=b.onpointercancel=()=>A.vitre(st,i,0); b.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(!ev.repeat) A.vitre(st,i,s); } }; b.onkeyup=()=>A.vitre(st,i,0); b.oncontextmenu=ev=>ev.preventDefault(); });
@@ -160,6 +161,6 @@ E.panneau=function(st,creer){ const e=E.etat(st),p=creer('div','p-equip vis'); p
 E.ouvrir=function(st,g){ if(st.montreEq) st.montreEq(true); const d=st.pEq.querySelector(`[data-g="${g}"]`); d.open=true; d.scrollIntoView({block:'nearest'}); };
 E.maj=function(st){ const p=st.pEq,e=E.etat(st),c=st.car; if(!p||p.hidden||!c) return; const on=(k,v)=>{ const b=p.querySelector(`[data-e="${k}"]`); if(b) b.setAttribute('aria-pressed',!!v); }, tx=(k,v)=>{ const b=p.querySelector(`[data-i="${k}"]`); if(b&&b.textContent!==v) b.textContent=v; };
   on('contact',e.contact===2); on('frein',c.park); on('essuie',e.essuie); on('feux',c.lights); on('route',e.route); on('desem',e.desem); on('plafonnier',e.plafonnier); on('verrouVitres',e.verrouVitres); PORTES.forEach((_,i)=>{ on('porte:'+i,e.porteBut[i]); const v=p.querySelector(`[data-v="${i}"]`),t=e.vitre[i]<.01?'fermée':e.vitre[i]>.99?'ouverte':Math.round(e.vitre[i]*100)+' % ouverte'; if(v.textContent!==t) v.textContent=t; }); on('verrou',e.verrou); on('alarme',e.alarme!=='off'); on('coffre',e.coffreBut); on('capot',e.capotBut); on('gant',e.gantBut); on('clim',e.clim);
-  const D=p.querySelector('[data-e="contact"]'),t=e.contact===2?'Couper le contact':'Démarrer'; if(D.textContent!==t) D.textContent=t; tx('d',e.contact===2?`Prêt à rouler. Moteur thermique ${c.engineOn?'en marche, '+Math.round(c.regime/10)*10+' tr/min':'à l’arrêt'}.`:e.contact?'Accessoires alimentés.':'Contact coupé.'); tx('v','Essuie-glaces : '+['arrêt','intermittent','lent','rapide'][e.essuie]+'. Buée : '+(e.buee<.05?'aucune':Math.round(e.buee*100)+' %')+'.'); tx('c',`Consigne ${String(e.cons).replace('.',',')} °C, habitacle ${e.temp.toFixed(1).replace('.',',')} °C, ventilation ${e.vent} sur 4.`); };
+  const D=p.querySelector('[data-e="contact"]'),t=e.contact===2?'Couper le contact':'Démarrer'; if(D.textContent!==t) D.textContent=t; if(ACCESSOIRES.etat(st).n) tx('b',ACCESSOIRES.phrase(st)); tx('d',e.contact===2?`Prêt à rouler. Moteur thermique ${c.engineOn?'en marche, '+Math.round(c.regime/10)*10+' tr/min':'à l’arrêt'}.`:e.contact?'Accessoires alimentés.':'Contact coupé.'); tx('v','Essuie-glaces : '+['arrêt','intermittent','lent','rapide'][e.essuie]+'. Buée : '+(e.buee<.05?'aucune':Math.round(e.buee*100)+' %')+'.'); tx('c',`Consigne ${String(e.cons).replace('.',',')} °C, habitacle ${e.temp.toFixed(1).replace('.',',')} °C, ventilation ${e.vent} sur 4.`); };
 window.EQUIP=E;
 })();

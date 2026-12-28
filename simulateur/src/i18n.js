@@ -7,6 +7,8 @@ Cours|Lessons|講座|Corsi|الدروس|اسباق
 Simulateur|Simulator|シミュレーター|Simulatore|المحاكي|سمیولیٹر
 Examens|Exams|試験|Esami|الامتحانات|امتحانات
 Métier|Business|仕事|Professione|المهنة|پیشہ
+Marques fictives|Fictional brands|架空ブランド|Marchi di fantasia|علامات تجارية خيالية|فرضی برانڈز
+Marques fictives : les voitures portent les emblèmes J3DS et Velocity VTC Coopt, deux marques inventées pour le jeu. Sinon, elles roulent sans marque.|Fictional brands: cars carry the J3DS and Velocity VTC Coopt emblems, two brands invented for the game. Otherwise, they drive unbranded.|架空ブランド：車にはゲーム用に作られた2つのブランド、J3DS と Velocity VTC Coopt のエンブレムが付きます。オフの場合、ブランドなしで走ります。|Marchi di fantasia: le auto portano gli emblemi J3DS e Velocity VTC Coopt, due marchi inventati per il gioco. Altrimenti circolano senza marchio.|علامات تجارية خيالية: تحمل السيارات شعاري J3DS وVelocity VTC Coopt، وهما علامتان ابتُكرتا للعبة. وإلا فإنها تسير بلا علامة.|فرضی برانڈز: گاڑیوں پر J3DS اور Velocity VTC Coopt کے نشان ہوتے ہیں، یہ دو برانڈ کھیل کے لیے بنائے گئے ہیں۔ ورنہ گاڑیاں بغیر برانڈ کے چلتی ہیں۔
 Formation|Training|講座一覧|Formazione|التكوين|تربیت
 Code de la route|Traffic rules|交通規則|Codice della strada|قانون السير|ٹریفک قوانین
 Passagers|Passengers|乗客|Passeggeri|الركاب|مسافر

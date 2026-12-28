@@ -1,6 +1,6 @@
 /* Entrée du site : présentation, étapes d'une course, voitures, cours, parcours personnel. */
 /* Les six étapes d'une course. Le poste de conduite (aides.js) affiche les mêmes, dans le même ordre. */
-const ETAPES_COURSE=[['Avant service','Tour du véhicule, papiers, propreté.'],['Course reçue','Lire, vérifier la réservation, accepter.'],['Prise en charge','Accueil, bagages, ceintures.'],['Trajet','Anticiper, respecter, rassurer.'],['Dépose','S’arrêter au bon endroit, vérifier les oublis.'],['Bilan','Ce qui va, ce qui se corrige.']];
+const ETAPES_COURSE=['Tour du véhicule, papiers, propreté.','Lire, vérifier la réservation, accepter.','Accueil, bagages, ceintures.','Anticiper, respecter, rassurer.','S’arrêter au bon endroit, vérifier les oublis.','Ce qui va, ce qui se corrige.'].map((d,i)=>[AIDES.PHASES[i],d]);
 /* Silhouettes génériques : aucune ne reproduit un modèle existant. */
 const SILHOUETTES={
   h:['M9 66L11 55Q13 48 32 46L69 42Q88 25 106 22L140 21Q161 22 183 41L215 44Q228 46 230 55L231 66Z',['M78 41Q93 28 108 26L121 26V41Z','M126 26L140 25.5Q155 26 173 40L126 41Z'],[52,188]],

@@ -8,9 +8,11 @@ const T3=THREE,C={},G=9.81,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),inertie=(m,l,w)
 const RAIDEUR={voiture:1.0e6,camion:3e6,flanc:.65e6,poteau:.45e6,mur:1.0e6,glissiere:.35e6};
 /* ---------- Corps ---------- */
 /* Longueurs de l'avant, de l'arrière et des côtés, mesurées depuis le centre : elles diminuent quand la tôle s'écrase */
-C.dim=o=>o.dim||(o.dim=o.len==null?{av:2.75,ar:2.75,ga:.91,dr:.91}:{av:o.len/2,ar:o.len/2,ga:o.truck?1.25:.9,dr:o.truck?1.25:.9});
+/* Encombrement d'un véhicule : celui de sa carrosserie, mesuré dans vehicules.js */
+const gabarit=o=>{ const u=o.mesh&&o.mesh.userData,l=u&&u.larg/2; return l?{av:u.av,ar:u.ar,ga:l,dr:l}:{av:o.len/2,ar:o.len/2,ga:.9,dr:.9}; };
+C.dim=o=>o.dim||(o.dim=o.len==null?{av:2.75,ar:2.75,ga:.91,dr:.91}:gabarit(o));
 const moi=st=>{ const c=st.car,L=c.lib,a=-c.psi; return {x:c.s,y:c.d,a,vx:L?L.vx:c.v*Math.cos(a),vy:L?L.vy:c.v*Math.sin(a),w:L?L.w:0,m:st.voiture.m+75*Object.keys(VIE.equipage(st)).length,I:inertie(st.voiture.m,4.9,1.85),D:C.dim(c),k:'voiture',st}; };
-const autre=o=>{ const L=o.lib,a=o.ang!=null?o.ang:o.dir>0?0:Math.PI,m=o.truck?19000:1450; return {x:o.s,y:o.d,a,vx:L?L.vx:Math.cos(a)*o.v,vy:L?L.vy:Math.sin(a)*o.v,w:L?L.w:0,m,I:inertie(m,o.len,1.8),D:C.dim(o),k:o.truck?'camion':'voiture',o}; };
+const autre=o=>{ const L=o.lib,a=o.ang!=null?o.ang:o.dir>0?0:Math.PI,m=(o.mesh&&o.mesh.userData.masse)||1450; return {x:o.s,y:o.d,a,vx:L?L.vx:Math.cos(a)*o.v,vy:L?L.vy:Math.sin(a)*o.v,w:L?L.w:0,m,I:inertie(m,o.len,1.8),D:C.dim(o),k:o.truck?'camion':'voiture',o}; };
 const fixe=(x,y,hl,hw,k,n,ob)=>({x,y,a:0,vx:0,vy:0,w:0,m:1e12,I:1e12,hl,hw,k,n,ob}),dims=b=>b.D||{av:b.hl,ar:b.hl,ga:b.hw,dr:b.hw};
 const coins=b=>{ const c=Math.cos(b.a),s=Math.sin(b.a),D=dims(b); return [[D.av,D.dr],[D.av,-D.ga],[-D.ar,-D.ga],[-D.ar,D.dr]].map(q=>[b.x+c*q[0]-s*q[1],b.y+s*q[0]+c*q[1]]); };
 const dedans=(b,p)=>{ const c=Math.cos(b.a),s=Math.sin(b.a),x=p[0]-b.x,y=p[1]-b.y,D=dims(b),u=c*x+s*y,v=c*y-s*x; return u<=D.av+.02&&u>=-D.ar-.02&&v<=D.dr+.02&&v>=-D.ga-.02; };
@@ -66,8 +68,8 @@ C.proche=function(st,dt){ const c=st.car,v=c.lib?Math.hypot(c.lib.vx,c.lib.vy):M
 C.maj=function(st,dt){ const c=st.car; if(st.ral&&st.ral.reste>0) st.ral.reste-=dt; if(st.airbag) st.airbag.t+=dt; DEGATS.avancer(st,dt); DEGATS.tiges(st,dt); DEGATS.chute(st,dt); carambolage(st); C.pas(st,dt); CORPS.occupants(st,dt); RALENTI.noter(st,dt); };
 C.pas=function(st,dt){ const c=st.car; st.peds.forEach(p=>p.chute&&tomber(st,p,dt)); if(st.ended) return; const A=moi(st); A.m0v=Math.hypot(A.vx,A.vy); let touche=false; const noter=(k,r,B,nom)=>{ choc(st,A,B,k,r,nom); touche=true; };
   const cible=(B,nom,mu)=>{ const k=C.contact(A,B); if(!k) return false; const x=rompre(A,B,k); if(x){ DEGATS.abattre(st,B.ob,[-k.n[0],-k.n[1]],x.r.vn); choc(st,A,B,k,x.r,nom,x.x,1); touche=true; return true; } const r=C.impulsion(A,B,k,mu),tot=A.m+B.m,pa=B.m/tot; A.x+=k.n[0]*k.d*pa; A.y+=k.n[1]*k.d*pa; if(B.o){ B.o.s-=k.n[0]*k.d*(1-pa); B.o.d-=k.n[1]*k.d*(1-pa); } if(r){ if(B.o){ if(B.o.ang==null) B.o.ang=B.a; B.o.lib={vx:B.vx,vy:B.vy,w:B.w}; B.o.hs=true; } if(r.vn>.5) noter(k,r,B,nom); else touche=true; } return !!r; };
-  for(const it of st.T.inters){ if(Math.abs(it.s-c.s)>14) continue; for(const x of it.crossers.slice()){ const q=x.from>0?1.75:-1.75,o={s:it.s+q,d:x.p,dir:1,ang:-x.from*Math.PI/2,v:x.v,vd:0,len:4.4,wait:0,lane:'R',mesh:x.mesh},B=autre(o); if(C.contact(A,B)){ it.crossers.splice(it.crossers.indexOf(x),1); st.ai.push(o); } } }
-  for(const o of st.ai) if(Math.abs(o.s-c.s)<12) cible(autre(o),o.truck?'un camion':o.police?'une voiture de police':'une voiture');
+  for(const it of st.T.inters){ if(Math.abs(it.s-c.s)>14) continue; for(const x of it.crossers.slice()){ const q=x.from>0?1.75:-1.75,o={s:it.s+q,d:x.p,dir:1,ang:-x.from*Math.PI/2,v:x.v,vd:0,len:x.mesh.userData.len,wait:0,lane:'R',mesh:x.mesh},B=autre(o); if(C.contact(A,B)){ it.crossers.splice(it.crossers.indexOf(x),1); st.ai.push(o); } } }
+  for(const o of st.ai) if(Math.abs(o.s-c.s)<12) cible(autre(o),o.truck?(o.type==='bus'?'un autobus':'un camion'):o.police?'une voiture de police':'une voiture');
   if(A.m0v>.05) for(const B of C.obstacles(st,c.s)) cible(B,B.n,B.k==='glissiere'?.25:.45);
   for(const p of st.peds) if(!p.chute&&Math.abs(p.s-c.s)<5) touche=heurter(st,A,p,[p.s,p.d])||touche;
   for(const q of (st.passants||[]).slice()) if(Math.abs(q.s-c.s)<5){ const d=q.cote*(st.api.edgeR(st.T.A[q.s|0]||0)+q.oa),o={cw:null,s:q.s,d,from:q.cote,to:d,state:'done',t:0,v:0,mesh:q.g}; if(heurter(st,A,o,[q.s,d])){ st.passants.splice(st.passants.indexOf(q),1); st.peds.push(o); st.pedPool.push(q.g); touche=true; } }
