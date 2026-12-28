@@ -73,4 +73,10 @@ Mesures sur les vraies cartes, version 2026-12-16.0, sur une machine sans carte 
 - Conduites sans erreur : 15 km en campagne, 5 km avec 33 choix de rue, 3 km dans Paris avec 15 choix, rond-point de l'Étoile, Reims, 6 km sur l'A 4.
 - Virages : rayon de 5,5 m au moins sur ces parcours. Écart maximal avec l'axe de la carte : 4,2 m, dans les virages serrés.
 
+### Itinéraire vers une adresse (28/12/2026)
+
+Contrôles automatiques sur carte fabriquée, ordinateur et téléphone : adresse trouvée, trajet continu et permis, durée égale à celle d'un calcul écrit séparément dans le test, déviation, arrivée à moins de 32 m.
+
+Essais sur les vraies cartes, conduits par un pilote d'essai : Épernay vers 12 rue Pasteur, Avize, 14,1 km jusqu'à l'arrivée ; Louvre vers 10 rue de la Paix, Paris, 2,1 km jusqu'à l'arrivée. Calcul de l'itinéraire : moins de 0,4 s sur l'ordinateur de test.
+
 Non vérifié : fluidité sur un vrai téléphone et avec une carte graphique ; mémoire d'un téléphone pour Paris sur 20 km ; pays autres que la France ; essai à la main par le propriétaire.

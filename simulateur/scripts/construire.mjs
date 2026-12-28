@@ -19,7 +19,7 @@ const polices = [
 const onglets = [['accueil', 'Entrée'], ['formation', 'Formation VTC'], ['examens', 'Examens'], ['outils', 'Outils VTC'], ['histoire', 'Car History'], ['contact', 'Contact'], ['connexion', 'Connexion']];
 const theme = '<button type="button" class="ui" role="switch" aria-checked="false" aria-label="Thème clair"><span aria-hidden="true">☾</span><i></i><span aria-hidden="true">☀</span></button>';
 const prive = process.argv.includes('--prive') && existsSync(join(racine, 'prive/prive.js')) ? script(lire('prive/prive.js')) : '';
-const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'geo.js', 'nature.js', 'postures.js', 'vie.js', 'montee.js', 'degats.js', 'corps.js', 'ralenti.js', 'chocs.js', 'infractions.js', 'police.js', 'donnees/marques.js', 'voitures.js', 'vehicules.js', 'equipements.js', 'commandes.js', 'aides.js', 'telephone.js', 'accessoires.js', 'regards.js', 'habitacle.js', 'moteur.js', 'tuiles.js', 'reseau.js', 'decor.js', 'ateliers.js'];
+const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'geo.js', 'nature.js', 'postures.js', 'vie.js', 'montee.js', 'degats.js', 'corps.js', 'ralenti.js', 'chocs.js', 'infractions.js', 'police.js', 'donnees/marques.js', 'voitures.js', 'vehicules.js', 'equipements.js', 'commandes.js', 'aides.js', 'telephone.js', 'accessoires.js', 'regards.js', 'habitacle.js', 'moteur.js', 'tuiles.js', 'reseau.js', 'itineraire.js', 'decor.js', 'ateliers.js'];
 
 const html = `<!doctype html>
 <!-- Bibliothèques incluses : Three.js r128 (licence MIT, © 2010-2021 three.js authors). Polices Barlow Condensed, Inter et JetBrains Mono (SIL Open Font License 1.1). -->

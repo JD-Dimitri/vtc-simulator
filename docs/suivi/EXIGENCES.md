@@ -58,6 +58,7 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 | Point | État | Précision |
 |---|---|---|
 | Zone complète de 20 km qui suit la voiture | fait | Toutes les routes, le relief et les bâtiments de la carte. Contrôlé avec une carte fabriquée, mesuré sur de vraies cartes à Paris et près d'Épernay |
+| Itinéraire vers une adresse | fait | Recherche sur la carte chargée, numéro compris quand il existe ; trajet le plus rapide, sens uniques respectés ; guidage sur l'écran, le téléphone et le bandeau ; nouveau calcul après un écart ; arrivée annoncée. Limité à la zone chargée |
 | Zone de 300 km (idéal du propriétaire) | à faire | Mesuré : 11 à 14 Mo pour les grandes routes de niveau 8, 19 à 24 Mo au niveau 9 |
 | Circuler sans limite de ville, de région ou de pays | partiel | La zone avance avec la voiture. Essayé en Champagne et à Paris seulement : la couverture détaillée du monde entier n'est **pas** vérifiée |
 | Pas de mur invisible au bout de la zone | partiel | En conduite libre, la route continue 5 km après Avize dans un décor inventé, puis la conduite se termine. Message et GPS en orange |

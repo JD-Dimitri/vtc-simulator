@@ -31,9 +31,11 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 
 - Monde réel sur 20 km (demande du propriétaire) : `simulateur/src/tuiles.js` lit les archives publiques par morceaux, `reseau.js` construit le graphe des rues et le parcours choisi à chaque carrefour, `decor.js` dessine relief, eau, forêts, rues et bâtiments. La zone suit la voiture et l'arrière est libéré. Internet est nécessaire pour ce mode seulement. Contrôle : `simulateur/tests/monde.mjs`, avec une carte fabriquée.
 
+- Itinéraire vers une adresse (`simulateur/src/itineraire.js`) : recherche de rue et de numéro dans la carte chargée, trajet le plus rapide, guidage, nouveau calcul après un écart, arrivée. Saisie sur la page de départ ou dans le téléphone, onglet Course. Le guide est lu par `allonger` dans `reseau.js`.
+
 ## Prochaine action
 
-1. Itinéraire calculé sur le graphe jusqu'à une adresse, pour relier les courses au monde réel.
+1. Relier les courses au monde réel : prise en charge et dépose à de vraies adresses, avec l'itinéraire de `itineraire.js`.
 2. Palier vers 300 km (idéal du propriétaire) : grandes routes des tuiles de niveau 8 ou 9, 11 à 24 Mo mesurés pour 300 km, et relief simplifié.
 3. Extension des commandes aux 35 autres modèles.
 
