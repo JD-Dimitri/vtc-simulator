@@ -27,6 +27,12 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 - Chargement de la voiture pris en compte (passagers et valises).
 - Vraies marques (demande du propriétaire) : 36 modèles approximatifs rangés par motorisation, données dans `simulateur/src/donnees/marques.js`, carrosserie dans `vehicules.js` (`V.profil`, `V.carrosser`). La voiture choisie sert aux courses si elle remplit les critères VTC ; la course guidée et l'examen gardent la berline hybride.
 
+- Commandes interactives (`simulateur/src/commandes.js`) : écran central tactile à six pages, caméra de recul, boutons du volant, sélecteur P R N D B, pédales, pare-soleil, aérateurs, accoudoir, ceinture, trappe, plein et recharge. Véhicule de référence : Toyota Corolla hybride, **partiellement implémenté**. Inventaire et résultats : `docs/suivi/MATRICE_VEHICULES.md`, produit par `simulateur/scripts/matrice-vehicules.mjs`.
+
+## Prochaine action
+
+Zone praticable de 20 km autour de la voiture, chargée selon le déplacement, puis paliers vers 300 km (demandes du propriétaire du 28/12/2026). Données repérées, lisibles directement par un navigateur : tuiles Overture Maps (`overturemaps-extras-us-west-2`, deux dernières versions seulement) et altitudes Terrain Tiles (`elevation-tiles-prod`). Ensuite : extension des commandes aux 35 autres modèles.
+
 ## Fonctionnalités réunies dans une seule application
 
 - Parcours VTC : 46 fiches en trois étapes, cases « Compris », schémas pas à pas, exercices expliqués,

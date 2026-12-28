@@ -28,7 +28,12 @@ Mise à jour : 28/12/2026. **C** : contrôle automatique. **V** : regardé sur u
 | GPS de bord | C | V | – | absent |
 | Téléphone du chauffeur | C | V | V | absent |
 | Coffre, capot, boîte à gants | C | – | – | – |
-| Appuie-têtes réglables, prise accessoires, antibrouillards | absent | | | |
+| Écran central à six pages, boutons du volant, caméra de recul | C | C | – | absent |
+| Pare-soleil, aérateurs, accoudoir, pédales, ceinture, appuie-tête du conducteur | C | C | – | – |
+| Feux de recul, brouillard arrière, trappe et plein ou recharge | C | C | – | C pour la trappe et le plein, V pour les feux |
+| Prise accessoires, antibrouillards avant, radio, réglage du volant | absent | | | |
+
+Détail par commande, avec conditions et résultats : `MATRICE_VEHICULES.md`.
 
 ## Personnages
 

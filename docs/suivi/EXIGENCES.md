@@ -28,7 +28,7 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 | 09 Comptes | partiel | Serveur, rôles, administrateur limité au prénom et à l'e-mail, contrôles d'accès | Mise en ligne ; réglage de l'envoi des e-mails |
 | 10 Identité Cockpit School | fait | Couleurs, polices, panneaux et boutons | Relecture sur un vrai téléphone et une tablette |
 | 11 Véhicules et marques | partiel | 36 modèles réels au choix : 10 électriques, 10 diesel, 10 hybrides, 2 GPL, 4 d'exception (dont Porsche Cayenne Coupé Electric). Dimensions, masse, puissance et performances relevées ; portes, capot et coffre articulés ; présents aussi dans la circulation ; marques fictives J3DS et Velocity VTC Coopt | Tous sont des **modèles approximatifs** : style simplifié, habitacle commun à cinq places. Aucun modèle fidèle. Un modèle fidèle demande un fichier 3D sous licence publiable. Liste à confirmer par le propriétaire |
-| 12 Équipements interactifs | partiel | Berline : voir `COUVERTURE.md` | Autres voitures : habitacle partagé ; appuie-têtes, prise accessoires, antibrouillards |
+| 12 Équipements interactifs | partiel | Véhicule de référence, Toyota Corolla hybride : 98 lignes contrôlées par clic, toucher ou calcul, voir `MATRICE_VEHICULES.md` | Habitacle commun, pas celui de la Corolla ; commandes absentes listées dans la matrice ; 35 autres modèles à contrôler |
 | 13 Monde habité | partiel | Passants, coureurs, sacs, passagers | Chariots, livreurs, éboueurs, oiseaux, chiens, chats, occupants des autres voitures |
 | 14 Météo et son | partiel | Pluie, neige, vent sur la végétation, essuie-glaces, adhérence | Effet du vent sur la trajectoire, réglage séparé des volumes |
 | 15 Physique et chocs | partiel | Voir § 28 D | Moteur 3D complet, tonneaux, contacts avec une porte ouverte |
@@ -41,6 +41,17 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 | 23 Monde partagé avec Cockpit School | hors chantier | Coordonnées et temps simulé définis | Aucun développement, comme demandé |
 | 24 Couverture et performance | partiel | `COUVERTURE.md` ; chargement par tronçons de 120 m | Mesure sur un vrai téléphone |
 | 25 Tests d'acceptation | partiel | `VALIDATION.md` | Validation à la main par le propriétaire |
+
+## Directive « Réalisme 3D » du 28/12/2026 : véhicules et commandes interactifs
+
+| Point | État | Précision |
+|---|---|---|
+| Liste des 36 modèles | confirmée | Confirmée par le propriétaire dans cette directive |
+| Toute commande visible agit | fait sur la référence | Le contrôle échoue si une commande visible n'est pas dans la matrice |
+| Véhicule de référence complet | partiel | `MATRICE_VEHICULES.md` donne la liste de ce qui manque |
+| Habitacle propre à chaque véhicule, nombre de places réel | à faire | L'habitacle reste commun |
+| Extension aux autres modèles | à faire | Après le réseau routier du § 28 |
+| Autres projets 3D | hors chantier | Non modifiés, comme demandé |
 
 ## § 28 : monde ouvert
 

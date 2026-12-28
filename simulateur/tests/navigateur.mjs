@@ -2,6 +2,7 @@
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { commandes } from './commandes.mjs';
 
 const page0 = new URL('../dist/VTC_SIMULATOR.html', import.meta.url);
 if (!existsSync(page0)) throw new Error('Lancer d’abord : npm run build');
@@ -531,6 +532,7 @@ for (const [n, width, height, tactile] of [['ordinateur', 1366, 768, false], ['t
     await e(() => { VEHICULES.choisir(true); }); v(`${n} marques : le bouton « Marques fictives » remplace les noms réels`, await e(() => { const s = { scene: new THREE.Scene(), boxGeo: new THREE.BoxGeometry(1, 1, 1) }, x = VOITURES.trouver('520d'); return !/BMW/.test(VEHICULES.nom(x)) && VEHICULES.creer(s, 'car', '520d').userData.signes.visible; }));
     await e(() => { VEHICULES.choisir(false); S.auto = 'hybride'; ENERGIE = ''; save(); });
   }
+  await commandes({ p, e, t, v, n, jusqua, tactile }); // chaque commande visible, touchée à l'écran
   }
   await c.close();
 }

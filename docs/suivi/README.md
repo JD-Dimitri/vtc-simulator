@@ -8,6 +8,7 @@ Mise à jour : 28/12/2026 (Europe/Paris). Branche : `feature/design-habitacle`.
 | `SOURCES_ET_LICENCES.md` | Données, bibliothèques et projets : adresse, licence, usage, limites ; références retrouvées |
 | `DIAGNOSTICS.md` | Défauts reproduits, cause mesurée, correction, contrôle |
 | `COUVERTURE.md` | Véhicule × équipement × siège × caméra ; personnage × animation × objet × terrain × caméra |
+| `MATRICE_VEHICULES.md` | Chaque commande du véhicule de référence : condition, conséquence, résultat ; état des 36 modèles et incohérences du catalogue |
 | `VALIDATION.md` | Contrôles exécutés, résultats, ce qui n'a pas été vérifié |
 | `../../BILAN_BASCULE_HORS_LIMITE.md` | Passation |
 

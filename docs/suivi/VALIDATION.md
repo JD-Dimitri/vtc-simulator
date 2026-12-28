@@ -41,3 +41,16 @@ La suite complète se lance d'un bloc (`npm run test:navigateur`) ou en trois pa
 - 36 carrosseries : longueur (12 cm de tolérance pour les pare-chocs) et hauteur (2 cm) comparées aux valeurs publiées.
 - Critères VTC recalculés pour chaque modèle ; coût de l'énergie contrôlé pour une électrique, une GPL et une diesel.
 - Non validé : ressemblance de style, consommation réelle, étagement de la boîte de vitesses.
+
+## Commandes interactives, véhicule de référence (28/12/2026)
+
+| Contrôle | Résultat |
+|---|---|
+| Commandes de la Toyota Corolla hybride, clic réel dans la scène, ordinateur | 103 réussis, 0 échec |
+| Les mêmes, toucher réel, téléphone | 103 réussis, 0 échec |
+| Suite ordinateur, partie 1 | 279 réussis, 0 échec, avant le dernier déplacement de l'écran central |
+| Suite complète des six parties | exécutée par GitHub Actions à l'envoi de ce lot : lire le résultat |
+
+Le contrôle des touches de l'écran attend maintenant six images au lieu de 170 ms : sur une machine lente, l'écran n'était pas encore redessiné. La vérification elle-même n'a pas changé.
+
+Non validé : essai à la main par le propriétaire ; les 35 autres modèles ; fidélité à la planche de bord de la Corolla.

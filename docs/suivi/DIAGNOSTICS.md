@@ -40,3 +40,15 @@
 - **Constat** : pendant la course guidée, le panneau pouvait rester ouvert devant la route en roulant.
 - **Cause** : chaque nouvelle étape rouvrait le panneau en entier pendant 3,5 secondes, même en roulant. Le contrôle échouait seulement quand une étape changeait à ce moment-là.
 - **Correction** : en roulant, une nouvelle étape reste sur une seule ligne ; un appui l'ouvre. Le contrôle n'a pas changé.
+
+## Mains du conducteur loin du volant (28/12/2026)
+
+- **Observé** : les mains restaient à 20 cm de la jante.
+- **Cause** : le bras du personnage mesure 0,41 m ; il en fallait plus de 0,60 m pour atteindre le volant.
+- **Correction** : siège avancé de 15 cm, colonne rapprochée de 6 cm, mains posées plus bas. Un contrôle mesure la distance entre chaque main et la jante.
+
+## Commandes visibles mais impossibles à toucher (28/12/2026)
+
+- **Pédales** : cachées par le moyeu du volant ; elles ont été abaissées.
+- **Touche « Carte » de l'écran central** : cachée par la jante sur ordinateur ; l'écran a été déplacé vers la droite.
+- **Trouvé par** : les clics réels envoyés à l'endroit où la commande apparaît. Un appel direct de la fonction n'aurait rien montré.
