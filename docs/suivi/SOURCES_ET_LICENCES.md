@@ -13,7 +13,7 @@ Consultés le 28/12/2026, sauf mention contraire. Une page consultable n'est pas
 | Terrain Tiles (Mapzen, Tilezen) | https://registry.opendata.aws/terrain-tiles/ ; attribution : https://github.com/tilezen/joerd/blob/master/docs/attribution.md | Selon la source : en Europe, « produced using Copernicus data and information funded by the European Union - EU-DEM layers » ; ailleurs SRTM, GMTED2010 (USGS), ETOPO1 (NOAA) et autres | Relief du monde réel, lu pendant la conduite | 25 m environ en France ; une partie des bâtiments reste dans le relief ; lissé |
 | Formats PMTiles 3 et MVT 2 | https://github.com/protomaps/PMTiles ; https://github.com/mapbox/vector-tile-spec | Spécifications publiques ; lecteur écrit pour le projet, aucun code repris | `simulateur/src/tuiles.js` | |
 | ETOPO1, Blue Marble, Natural Earth | voir `../BLOCS.md` | Domaine public | Planète et villes | Échelle du globe seulement |
-| Personnages Quaternius | voir `../../simulateur/README.md` | CC0 1.0 | `simulateur/src/personnages/` | Pas d'animation de course |
+| Personnages Quaternius | voir `../../simulateur/README.md` | CC0 1.0 | `simulateur/src/personnages/` | Pas d'animation de course ; visages remodelés et paupières ajoutées par calcul dans `apparence.js`, formes et rythme estimés |
 | Barlow Condensed, Inter, JetBrains Mono | voir `../../simulateur/README.md` | SIL Open Font License 1.1 | Textes | |
 | Three.js r128, GLTFLoader, SkeletonUtils | https://github.com/mrdoob/three.js | MIT | Rendu 3D | Version ancienne ; la version publiée est 0.188.0 |
 

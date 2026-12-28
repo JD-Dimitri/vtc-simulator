@@ -2,7 +2,7 @@
 
 Document de passation : il doit suffire pour reprendre le projet sans les conversations précédentes.
 
-Mise à jour : 28/12/2026 (Europe/Paris)
+Mise à jour : 29/12/2026 (Europe/Paris)
 
 | Élément | Valeur |
 |---|---|
@@ -40,6 +40,8 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 - Courses entre deux vraies adresses : `coursesMonde` et `courseMonde` dans `app.js`, `ITI.course` et `ITI.service` dans `itineraire.js`. La carte reste en mémoire d'une conduite à l'autre (`RESEAU.reprendre`).
 
 - Zone légère de 300 km : `simulateur/src/lointain.js`. Tuiles de niveau 8 réduites à des cases de 1,6 km pour choisir la direction, altitudes de niveau 7, relief dessiné jusqu'à 120 km. Un grand trajet est précis sur 14 km et se prolonge en roulant (`lancerLoin` dans `itineraire.js`).
+
+- Visages (demande du propriétaire, 29/12/2026) : formes féminines adoucies, visage des enfants corrigé et paupières calculées sur les modèles d'origine, dans `simulateur/src/personnages/apparence.js` (`doux`, `sourcil`, `teint`, `ferme`). Rythme du clignement dans `humains.js` (`cligner`).
 
 ## Prochaine action
 

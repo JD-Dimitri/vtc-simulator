@@ -18,7 +18,7 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 
 | Section | État | Ce qui existe | Ce qui manque |
 |---|---|---|---|
-| 02 Personnages | partiel | Rotations sans accumulation, os propres à chaque personnage, marche en pente, demi-tours, apparences variées | Livreurs, éboueurs ; variété des visages |
+| 02 Personnages | partiel | Rotations sans accumulation, os propres à chaque personnage, marche en pente, demi-tours, apparences variées ; visages de femmes adoucis et clignement des yeux pour tous (29/12/2026) | Livreurs, éboueurs ; variété des visages |
 | 03 Téléphone du chauffeur | partiel | Voir lot 1 | Téléphone tenu en main ; saisie directement dans la scène (elle passe par la vue agrandie) |
 | 04 Téléphones des passagers | partiel | Réservation, destination et trajet | Notifications liées au scénario, gestes variés |
 | 05 Vues | partiel | Cinq places, regard libre, passagers, passants, vue extérieure | Occupants des autres véhicules |
