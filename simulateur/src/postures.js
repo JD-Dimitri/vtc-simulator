@@ -31,7 +31,13 @@ function os(h){ if(h.squel) return h.squel; const B={}; h.obj.traverse(o=>{ if(o
 function viser(o,bout,dir,w){ if(!o||!bout) return; o.updateWorldMatrix(true,false); bout.updateWorldMatrix(false,false); o.getWorldPosition(a0); bout.getWorldPosition(b0); b0.sub(a0).normalize(); qa.setFromUnitVectors(b0,dir); o.getWorldQuaternion(qb); o.parent.getWorldQuaternion(qp); qc.copy(qp.invert()).multiply(qa.multiply(qb)); if(w<1) o.quaternion.slerp(qc,w); else o.quaternion.copy(qc); o.updateMatrixWorld(true); }
 function incliner(o,Q,ang,axe,w){ if(!o||!ang) return; o.updateWorldMatrix(true,false); d0.copy(axe).applyQuaternion(Q); qa.setFromAxisAngle(d0,ang*w); o.getWorldQuaternion(qb); o.parent.getWorldQuaternion(qp); o.quaternion.copy(qp.invert()).multiply(qa.multiply(qb)); o.updateMatrixWorld(true); }
 const Q=q(),R1=q(),R2=q(),Y=new T3.Vector3(0,1,0),L_=['l','r'];
-PO.appliquer=function(h,nom,phase,avance,w){ const B=os(h); if(!G[nom]||!B.pelvis) return false; zero(); const lean=G[nom](Math.sin(phase),Math.cos(phase),avance==null?1:avance)||0; w=w==null?1:w;
+/* Un geste s'ajoute à l'animation. Or la bibliothèque 3D ne réécrit un os que si sa valeur animée a changé depuis l'image d'avant :
+   un os immobile gardait le geste précédent, le suivant s'y ajoutait, et le buste tournait sur lui-même comme une roue.
+   Chaque os retrouve donc d'abord sa pose animée ; la rotation ne peut plus s'accumuler, même en pause. */
+const TOUCHES=['spine_01','spine_02','Head','head'].concat(...L_.map(c=>['thigh_','calf_','foot_','upperarm_','lowerarm_'].map(n=>n+c)));
+function rendre(h,B){ const S=h.sources; if(S) for(const n in S) if(B[n].quaternion.equals(S[n].apres)) B[n].quaternion.copy(S[n].avant); }
+function noter(h,B,k){ const S=h.sources||(h.sources={}); TOUCHES.forEach(n=>{ if(B[n]) (S[n]||(S[n]={avant:q(),apres:q()}))[k].copy(B[n].quaternion); }); }
+PO.appliquer=function(h,nom,phase,avance,w){ const B=os(h); if(!G[nom]||!B.pelvis) return false; rendre(h,B); noter(h,B,'avant'); zero(); const lean=G[nom](Math.sin(phase),Math.cos(phase),avance==null?1:avance)||0; w=w==null?1:w;
   h.obj.position.y=h.y0; h.obj.updateMatrixWorld(true); h.obj.getWorldQuaternion(Q); if(!h.hb){ B.pelvis.getWorldPosition(a0); h.obj.getWorldPosition(b0); h.hb=Math.max(.6,a0.y-b0.y); }
   incliner(B.spine_01,Q,lean*.5,X,w); incliner(B.spine_02,Q,lean*.5,X,w); incliner(B.spine_02,Q,J.torso.rotation.y,Y,w); incliner(B.Head||B.head,Q,J.headX,X,w); incliner(B.Head||B.head,Q,J.headY,Y,w);
   for(let i=0;i<2;i++){ const c=L_[i],g=J.legs[i].rotation,m=J.arms[i].rotation;
@@ -41,7 +47,7 @@ PO.appliquer=function(h,nom,phase,avance,w){ const B=os(h); if(!G[nom]||!B.pelvi
     R1.setFromAxisAngle(X,lean).multiply(R2.setFromEuler(E.set(m.x,0,m.z))); d1.copy(BAS).applyQuaternion(R1).applyQuaternion(Q); viser(B['upperarm_'+c],B['lowerarm_'+c],d1.clone(),w);
     R1.multiply(R2.setFromAxisAngle(X,J.elbows[i].rotation.x)); d1.copy(BAS).applyQuaternion(R1).applyQuaternion(Q); viser(B['lowerarm_'+c],B['hand_'+c],d1.clone(),w); }
   // le pied le plus bas reste posé sur le sol, quelle que soit la taille de la personne
-  h.obj.getWorldPosition(b0); let bas=1e9; ['foot_l','foot_r','ball_l','ball_r','calf_l','calf_r','pelvis'].forEach((n,k)=>{ const o=B[n]; if(!o) return; o.getWorldPosition(a0); bas=Math.min(bas,a0.y-b0.y-[.085,.085,.03,.03,.06,.06,.10][k]); }); const vol=nom==='course'?.05*Math.abs(Math.cos(phase)):0; h.obj.position.y=h.y0+(-bas+vol)*w; h.obj.updateMatrixWorld(true); return true; };
-PO.lacher=h=>{ if(h&&h.squel&&h.obj.position.y!==h.y0) h.obj.position.y=h.y0; };
+  h.obj.getWorldPosition(b0); let bas=1e9; ['foot_l','foot_r','ball_l','ball_r','calf_l','calf_r','pelvis'].forEach((n,k)=>{ const o=B[n]; if(!o) return; o.getWorldPosition(a0); bas=Math.min(bas,a0.y-b0.y-[.085,.085,.03,.03,.06,.06,.10][k]); }); const vol=nom==='course'?.05*Math.abs(Math.cos(phase)):0; h.obj.position.y=h.y0+(-bas+vol)*w; noter(h,B,'apres'); h.obj.updateMatrixWorld(true); return true; };
+PO.lacher=h=>{ if(!h||!h.squel) return; if(h.sources){ rendre(h,h.squel); h.sources=null; } if(h.obj.position.y!==h.y0) h.obj.position.y=h.y0; };
 window.POSTURES=PO;
 })();
