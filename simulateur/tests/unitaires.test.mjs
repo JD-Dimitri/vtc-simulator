@@ -104,6 +104,14 @@ test('modèles de marque : effectifs par énergie, critères VTC, source et vale
   assert.ok(V.vtc({ ...V.trouver('jogger'), P: 74000 }).non.includes('84 kW')); assert.equal(V.service('520d'), '520d'); assert.equal(V.service('chiron'), 'hybride'); assert.equal(V.service('cayenne', 3), 'cayenne'); assert.equal(V.service('cayenne', 4), 'hybride'); assert.equal(V.service('520d', 4), '520d'); assert.equal(V.service('seize'), 'hybride');
 });
 
+test('rangs : places, ordre des clients et demandes selon la voiture', () => {
+  const P = ctx.PLACES, V = ctx.VOITURES, D = (id, pers) => P.demande(V.trouver(id), { pers, bagages: '2 valises' });
+  for (const [id, n] of [['v220d', 8], ['proace', 9], ['jogger', 7]]) { const v = V.trouver(id), O = P.ordre(v); assert.equal(v.places, n); assert.equal(P.liste(v).length, n); assert.equal(O.length, n - 1); assert.equal(new Set(O).size, n - 1); assert.ok(!O.includes(0) && !O.includes(5)); }
+  for (const v of V.liste.filter((x) => x.marque)) assert.equal(P.liste(v).length, v.places, v.id);
+  for (let i = 0; i < 200; i += 1) { assert.ok(D('v220d', 4).pers <= 7); assert.ok(D('proace', 12).pers === 8); const j = D('jogger', 4); assert.ok(j.pers <= 6 && (j.pers > 4) === (j.bagages === 'Aucun')); }
+  assert.equal(D('chiron', 3).pers, 1);
+});
+
 test('langues : chaque texte existe dans les cinq langues', () => {
   const lignes = lire('i18n.js').split('`')[1].split('\n'); assert.ok(lignes.length > 220);
   for (const l of lignes) { const c = l.split('|'); assert.equal(c.length, 6, l); assert.ok(c.every((x) => x.trim()), l); }

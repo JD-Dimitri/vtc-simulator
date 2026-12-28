@@ -114,5 +114,6 @@ Vitesses annoncées et vérifiées des hypercars : https://www.autocar.co.uk/nod
 Les adresses exactes sont dans `MATRICE_VEHICULES.md`, sous chaque modèle, et dans `simulateur/src/donnees/postes.js`.
 
 - Utilité : positions du sélecteur, palettes, rapports, réservoir, batterie, emplacement de la prise.
+- Disposition des sièges : Dacia Jogger, https://www.user-manual.dacia.com/ru/node/3141 (dossier rabattu puis assise relevée, troisième rang rabattable) ; Mercedes-Benz Classe V, https://www.whatcar.com/mercedes-benz/v-class/mpv/20-v220d-premium-mpv-5dr-diesel-g-tronic-euro-6-ss-8-seat-long-163-ps/version (deux banquettes de trois places, fiche britannique) ; Toyota Proace Verso, https://www.toyota.fr/vehicules-neufs/proace-verso/finitions-et-motorisations (trois rangs de trois places). Aucune ne donne les cotes des rangs, qui sont estimées.
 - Droits : pages publiques consultées pour des faits techniques. Aucun texte, image, logo ou fichier de constructeur n'est repris.
 - Limites : une notice peut décrire une autre finition ou un autre pays ; un forum de conducteurs n'est pas une source du constructeur, il est signalé quand il est utilisé.

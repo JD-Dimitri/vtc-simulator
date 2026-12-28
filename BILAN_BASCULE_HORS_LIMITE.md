@@ -31,6 +31,8 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 
 - Commandes propres au modèle, quatre lots : `simulateur/src/donnees/postes.js` (sélecteur, palettes, rapports, réservoir, batterie, prise, valeurs estimées, sources et points non trouvés de chaque voiture) et `simulateur/src/palettes.js` (palettes, levier, retenue au lever de pied) et `simulateur/src/manuelle.js` (boîte manuelle avec embrayage et calage ; essence et GPL). Places réelles de deux et quatre places : `simulateur/src/places.js`. 36 modèles sur 36 contrôlés un par un, tous **partiellement implémentés**. Pour ajouter un modèle : une entrée dans `postes.js`, une ligne dans `MODELES` de `tests/commandes.mjs`, puis la matrice.
 
+- Rangées de sièges de la Classe V (8), du Proace Verso (9) et de la Jogger (7) : `simulateur/src/places.js` (`RANGS`, `P.ordre`, `P.amenager`), montée et descente dans `montee.js`. Le siège arrière droit se relève pour le troisième rang.
+
 - Monde réel sur 20 km (demande du propriétaire) : `simulateur/src/tuiles.js` lit les archives publiques par morceaux, `reseau.js` construit le graphe des rues et le parcours choisi à chaque carrefour, `decor.js` dessine relief, eau, forêts, rues et bâtiments. La zone suit la voiture et l'arrière est libéré. Internet est nécessaire pour ce mode seulement. Contrôle : `simulateur/tests/monde.mjs`, avec une carte fabriquée.
 
 - Itinéraire vers une adresse (`simulateur/src/itineraire.js`) : recherche de rue et de numéro dans la carte chargée, trajet le plus rapide, guidage, nouveau calcul après un écart, arrivée. Saisie sur la page de départ ou dans le téléphone, onglet Course. Le guide est lu par `allonger` dans `reseau.js`.
@@ -42,8 +44,8 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 ## Prochaine action
 
 0. Surveiller l'essai « course réelle » : un arrêt rare avant le client, non expliqué, est décrit à la fin de `docs/suivi/DIAGNOSTICS.md`.
-1. Rangées de sièges des modèles de 7 à 9 places (Mercedes-Benz Classe V, Toyota Proace Verso, Dacia Jogger), à partir de `simulateur/src/places.js`.
-2. Séquence enregistrée par véhicule, portes coulissantes, modes de conduite.
+1. Portes latérales coulissantes (Mercedes-Benz Classe V, Toyota Proace Verso).
+2. Séquence enregistrée par véhicule, modes de conduite.
 
 ## Fonctionnalités réunies dans une seule application
 
@@ -55,7 +57,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 - Accueil avec présentation du site ; français, anglais (US), japonais, italien, arabe et ourdou (cours en français).
 - Comptes : connexion par mot de passe et code (e-mail ou SMS), réinitialisation, administration limitée au prénom et à l'e-mail.
 - Cinq voitures inventées, 36 modèles de marque et mode fantaisiste sur circuit fermé.
-- Un à quatre passagers visibles à leur place et dans le rétroviseur intérieur ; ils montent côté trottoir, bouclent leur ceinture et descendent à l'arrivée (`simulateur/src/montee.js`).
+- Un à huit passagers, selon la voiture, visibles à leur place et dans le rétroviseur intérieur ; ils montent côté trottoir, bouclent leur ceinture et descendent à l'arrivée (`simulateur/src/montee.js`).
 - Conséquences des chocs : écrasement selon la vitesse, poteaux qui cèdent, carambolage, occupants projetés et retenus, personne heurtée articulée, ralenti à quatre vues (`degats.js`, `corps.js`, `ralenti.js`).
 - Collisions physiques (`chocs.js`), police pour arrêt interdit ou accident (`police.js`), ville et région réelles depuis la planète (7 342 villes, Natural Earth).
 - Infractions : catalogue sourcé et surveillance dans toutes les conduites (`infractions.js`), interception et refus d'obtempérer (`police.js`).
@@ -74,7 +76,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 - Préparation des 7 épreuves, examen théorique, examen pratique, carte professionnelle.
 - Neuf ateliers de calcul et huit calculateurs.
 - Conduite 3D : course guidée, conduite libre, exposition des panneaux, examen, courses payées.
-- Monde 3D, lot 1 : regard libre depuis les cinq places, conducteur, client et passants animés.
+- Monde 3D, lot 1 : regard libre depuis chaque place, conducteur, client et passants animés.
 - Berline, lot 3 bis : équipements interactifs (panneau, clavier, éléments touchés dans la scène) et vue de l'extérieur.
 - GPS : position unique partagée, carte annoncée comme fictive, sortie de route signalée.
 - Gestion : chiffre d'affaires, marge, résultat et trésorerie séparés.

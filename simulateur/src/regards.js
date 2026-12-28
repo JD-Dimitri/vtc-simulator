@@ -4,7 +4,7 @@
    Voir depuis une personne ne change ni le compte connecté, ni la course : seule la caméra bouge. */
 (function(){
 'use strict';
-const T3=THREE,R={},C="'Barlow Condensed',sans-serif",v=()=>new T3.Vector3(),q=()=>new T3.Quaternion(),PRENOMS=['Camille','Sacha','Lou','Noa'];
+const T3=THREE,R={},C="'Barlow Condensed',sans-serif",v=()=>new T3.Vector3(),q=()=>new T3.Quaternion(),PRENOMS=['Camille','Sacha','Lou','Noa','','Alix','Charlie','Eden','Morgan'];
 const os=(h,n)=>{ const B=h.osR||(h.osR={}); if(!(n in B)){ B[n]=null; h.obj.traverse(o=>{ if(!B[n]&&o.isBone&&o.name.toLowerCase()===n) B[n]=o; }); } return B[n]; };
 const client=i=>+i===4;
 R.nom=(st,i)=>+i===0?'Chauffeur':client(i)&&AIDES.avecClient(st)?st.opts.clientName:PRENOMS[i-1]+' (passager fictif)';
@@ -23,7 +23,7 @@ const DOIGTS=['index','middle','ring','pinky'],MOI=v(),TETE=v(),A=v(),B=v(),Q1=q
 function monde(o,Q){ o.parent.getWorldQuaternion(Q2); o.quaternion.copy(Q2.invert()).multiply(Q); o.updateMatrixWorld(true); }
 function tenir(st,i,o,t){ const h=o.h,H=os(h,'head'),m=os(h,'hand_r'),k1=os(h,'middle_01_r'),k2=os(h,'index_01_r'),k3=os(h,'pinky_01_r'); if(!H||!m||!k1||!k2||!k3) return false; o.g.updateMatrixWorld(true); H.getWorldPosition(TETE); const S=HABITACLE.SIEGES[i],b=st.t+i*1.7;
   // place de l'appareil : sous les yeux, à une quarantaine de centimètres, avec un léger mouvement de respiration
-  MOI.set(TETE.x+.045+Math.sin(b*.45)*.008,TETE.y-.190+Math.sin(b*.9)*.006,TETE.z-.335+Math.sin(b*.31)*.006);
+  MOI.set(TETE.x+.045+Math.sin(b*.45)*.008,TETE.y-.190+Math.sin(b*.9)*.006,PLACES.fond(i)?Math.max(TETE.z-.335,HABITACLE.SIEGES[4].dos+.28):TETE.z-.335+Math.sin(b*.31)*.006); // au troisième rang, l'appareil reste derrière le dossier de devant
   AV.copy(TETE); AV.y+=.09; AV.sub(MOI).normalize(); DR.set(1,0,0).addScaledVector(AV,-AV.x).normalize(); HAUT.crossVectors(AV,DR).normalize(); M.makeBasis(DR,HAUT,AV); t.g.quaternion.setFromRotationMatrix(M); t.g.position.copy(MOI);
   // poignet : en bas à droite, derrière l'appareil ; la paume le porte, les doigts partent vers le bord gauche
   const F=HAUT.clone().multiplyScalar(.62).addScaledVector(DR,-.78).normalize(),Lx=DR.clone().multiplyScalar(.62).addScaledVector(HAUT,.78).normalize(),plie=v().crossVectors(F,AV).normalize(); A.copy(MOI).addScaledVector(F,-.092).addScaledVector(HAUT,-.012).addScaledVector(AV,-.040); VIE.bras(h,'r',A);

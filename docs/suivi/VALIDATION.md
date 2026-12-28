@@ -106,6 +106,16 @@ Un grand trajet a été conduit jusqu'au bout par un pilote d'essai : Épernay v
 
 Non vérifié : fluidité sur un vrai téléphone et avec une carte graphique ; mémoire d'un téléphone pour Paris sur 20 km ; pays autres que la France ; essai à la main par le propriétaire.
 
+### Rangées de sièges, 7 à 9 places (28/12/2026)
+
+- Modèles : Mercedes-Benz Classe V (8), Toyota Proace Verso (9), Dacia Jogger (7).
+- Contrôlé par `simulateur/tests/commandes.mjs` : chaque place existe, la voiture pleine se remplit et se vide, chacun boucle sa ceinture, le siège du deuxième rang se relève puis revient, aucun corps du troisième rang ne traverse les sièges de devant (tolérance 1 cm), refus de basculer un siège occupé.
+- Jogger : troisième rang rabattu pour les valises, gardé à plat tant qu'elles y sont ; un siège replié ne reçoit plus personne.
+- Défaut trouvé par ces essais et corrigé : vu de dehors, le troisième rang refusait de se rabattre parce que la dernière place regardée comptait comme occupée.
+- Ligne « Accoudoir : rangement » retirée pour le Proace : une place centrale à l'avant remplace l'accoudoir.
+- Essai unitaire : places, ordre des clients et nombre de clients demandé pour chaque voiture.
+- Non simulé : portes latérales coulissantes, banquettes démontables, repli du troisième rang du Proace.
+
 ### Commandes propres aux modèles, quatre lots (28/12/2026)
 
 | Contrôle | Ordinateur | Téléphone |
