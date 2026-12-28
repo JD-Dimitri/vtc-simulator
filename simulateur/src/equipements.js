@@ -22,7 +22,7 @@ const A=E.actions={
   vitre(st,i,sens){ const e=E.etat(st); if(!e.contact) return non(st,'Mettez le contact pour utiliser les vitres'); if(st.siege>=2&&!st.dehors&&e.verrouVitres) return non(st,'Le conducteur a verrouillé les vitres arrière'); if(sens===0){ e.vitreBut[i]=null; return; }
     if(sens==null) sens=e.vitreBut[i]!=null?0:e.vitre[i]<.5?1:-1; if(!sens){ e.vitreBut[i]=null; return; } e.vitreBut[i]=sens>0?1:0; },
   verrouVitres(st){ const e=E.etat(st); e.verrouVitres=!e.verrouVitres; bruit(st,'verrou'); dire(st,e.verrouVitres?'Commandes arrière des vitres verrouillées':'Commandes arrière des vitres libérées'); },
-  porte(st,i){ const e=E.etat(st); if(e.porteBut[i]){ e.porteBut[i]=0; return; } if(!arrete(st)) return non(st,'Arrêtez la voiture avant d’ouvrir une porte');
+  porte(st,i){ const e=E.etat(st); if(i>=st.voiture.portes) return non(st,'Ce modèle a deux portes'); if(e.porteBut[i]){ e.porteBut[i]=0; return; } if(!arrete(st)) return non(st,'Arrêtez la voiture avant d’ouvrir une porte');
     if(e.alarme==='armee'){ e.alarme='sonne'; e.sirene=0; return dire(st,'Alarme : tentative d’ouverture détectée','bad'); } if(e.verrou) return non(st,'Porte '+PORTES[i]+' verrouillée'); if(i%2===0&&!st.dehors) dire(st,'Regardez derrière avant d’ouvrir : un cycliste peut arriver'); e.porteBut[i]=1; bruit(st,'clic'); },
   verrou(st){ const e=E.etat(st); if(!e.verrou&&e.porte.some(p=>p>.02)) return non(st,'Fermez toutes les portes avant de verrouiller'); if(e.verrou&&e.alarme!=='off') return non(st,'Désactivez d’abord l’alarme'); e.verrou=!e.verrou; bruit(st,'verrou'); dire(st,e.verrou?'Portes et coffre verrouillés':'Portes et coffre déverrouillés'); },
   alarme(st){ const e=E.etat(st); if(e.alarme!=='off'){ e.alarme='off'; e.verrou=false; bruit(st,'verrou'); return dire(st,'Alarme désactivée, portes déverrouillées'); } if(e.contact) return non(st,'Coupez le contact pour activer l’alarme'); if(e.porte.concat(e.coffre,e.capot).some(p=>p>.02)) return non(st,'Fermez portes, capot et coffre pour activer l’alarme'); e.verrou=true; e.alarme='armee'; bruit(st,'verrou'); dire(st,'Alarme activée : essayez d’ouvrir une porte pour la tester'); },
@@ -109,7 +109,7 @@ E.construire=function(st,o){ const {G,m,nappe,serie,lisse,fil,couture,arrondi,po
   zone(st.ouv.capot.children[0],1.5,.10,1.1,0,.93,-2.1,'Capot',()=>A.capot(st)); zone(st.ouv.coffre.children[0],1.4,.12,.55,0,.93,2.35,'Coffre',()=>A.coffre(st));
   // pare-brise : eau essuyée par les balais, buée à l'intérieur
   const pb=(d)=>nappe(serie(-1,1,16),u=>serie(0,1,8).map(t=>[u*(.82-.20*t),.955+.465*t,(-1.43+.27*Math.pow(Math.abs(u),2.4))*(1-t)-.225*t+d])); const c=st.cvE=o.toile(512,320,()=>{}), t=st.texE=new T3.CanvasTexture(c); st.eauM=new T3.Mesh(pb(-.004),new T3.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:T3.DoubleSide})); st.bueeM=new T3.Mesh(pb(.004),new T3.MeshBasicMaterial({color:0xd8e0e4,transparent:true,opacity:0,depthWrite:false,side:T3.DoubleSide})); [st.eauM,st.bueeM].forEach((q,i)=>{ q.renderOrder=5+i; G.add(q); });
-  m.carros.color.setHex(st.voiture.col); E.exterieur(st,o,ext,px);
+  m.carros.color.setHex(st.voiture.col); if(st.voiture.dim) VEHICULES.carrosser(st,o,zone,{capot:()=>A.capot(st),coffre:()=>A.coffre(st),porte:i=>A.porte(st,i)}); else E.exterieur(st,o,ext,px);
 };
 E.exterieur=function(st,o,ext,px){ // carrosserie générique, dessinée seulement depuis l'extérieur
   const {m,nappe,serie,lisse,arrondi}=o,X=st.ext=new T3.Group(); X.visible=false; o.G.add(X); const A2=(g,mt,x,y,z)=>{ const q=new T3.Mesh(g,mt); q.position.set(x||0,y||0,z||0); X.add(q); return q; };
@@ -129,7 +129,7 @@ E.exterieur=function(st,o,ext,px){ // carrosserie générique, dessinée seuleme
 /* ---------- Mise à jour à chaque image ---------- */
 E.rendu=function(st,dt){ const e=E.etat(st),c=st.car,O=st.ouv; if(!O) return; const cli=Math.floor(st.t*2.6)%2===0,al=e.alarme==='sonne'&&Math.floor(e.sirene*2)%2===0;
   O.porte.forEach((p,i)=>{ const q=e.porte[i]; p.g.rotation.y=p.k*p.max*(q*q*(3-2*q)); O.vitre[i].maj(e.vitre[i]); }); O.capot.rotation.x=e.capot*.95; O.coffre.rotation.x=-e.coffre*1.05; O.gant.rotation.x=.12+e.gant*1.05;
-  st.essuie.forEach(b=>b.rotation.z=e.angle||0); const jour=e.plafonnier||e.porte.some(p=>p>.05); st.lum.intensity=jour?.9:0; st.dalle.material.color.setHex(jour?0xffe2b8:0x4a4438); st.led.material.color.setHex(e.contact===2?0x3ddc84:e.contact?0xffb300:0x23262a); st.ledP.material.color.setHex(c.park?0xff5a50:0x2a1210);
+  if(st.marq) VEHICULES.ouvrants(st,e); st.essuie.forEach(b=>b.rotation.z=e.angle||0); const jour=e.plafonnier||e.porte.some(p=>p>.05); st.lum.intensity=jour?.9:0; st.dalle.material.color.setHex(jour?0xffe2b8:0x4a4438); st.led.material.color.setHex(e.contact===2?0x3ddc84:e.contact?0xffb300:0x23262a); st.ledP.material.color.setHex(c.park?0xff5a50:0x2a1210);
   st.bueeM.material.opacity=e.buee*.62; st.bueeM.visible=e.buee>.02; st.verre.opacity=.10+e.buee*.35;
   st.siegeC.forEach(s=>{ if(s.userData.z0==null){ s.userData.z0=s.position.z; s.userData.y0=s.position.y; } s.position.z=s.userData.z0+e.siege.l; s.position.y=s.userData.y0+e.siege.h; });
   [st.miroirI,st.miroirG,st.miroirD].forEach((q,i)=>{ q.rotation.set(-e.miroir[i][1]*.5,-e.miroir[i][0]*.5,0); });

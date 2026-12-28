@@ -34,3 +34,10 @@ Mise à jour : 28/12/2026. Formats : ordinateur 1366 × 768 et téléphone 390 �
 - Comparaison de la physique avec un logiciel ou des mesures de référence. Ces contrôles prouvent la cohérence du calcul, pas l'exactitude d'une voiture réelle.
 
 La suite complète se lance d'un bloc (`npm run test:navigateur`) ou en trois parties (`PARTIE=1`, `2`, `3`). GitHub lance les six combinaisons en parallèle ; aucun contrôle n'a été retiré.
+
+## Modèles de marque (28/12/2026)
+
+- 36 modèles : vitesse maximale à 1 km/h près et 0 à 100 km/h à 6 % près de la valeur retenue (contrôle `unitaires.test.mjs`).
+- 36 carrosseries : longueur (12 cm de tolérance pour les pare-chocs) et hauteur (2 cm) comparées aux valeurs publiées.
+- Critères VTC recalculés pour chaque modèle ; coût de l'énergie contrôlé pour une électrique, une GPL et une diesel.
+- Non validé : ressemblance de style, consommation réelle, étagement de la boîte de vitesses.

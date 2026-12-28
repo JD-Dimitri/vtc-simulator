@@ -27,7 +27,7 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 | 08 Pédagogie | partiel | Étapes, « Compris », jauges, exercices corrigés, notes | Schémas et animations de toutes les fiches |
 | 09 Comptes | partiel | Serveur, rôles, administrateur limité au prénom et à l'e-mail, contrôles d'accès | Mise en ligne ; réglage de l'envoi des e-mails |
 | 10 Identité Cockpit School | fait | Couleurs, polices, panneaux et boutons | Relecture sur un vrai téléphone et une tablette |
-| 11 Véhicules et marques | partiel | Neuf carrosseries originales sans marque, marques fictives J3DS et Velocity VTC Coopt | Aucun modèle réel : modèles 3D sous licence nécessaires. Porsche : modèle à confirmer |
+| 11 Véhicules et marques | partiel | 36 modèles réels au choix : 10 électriques, 10 diesel, 10 hybrides, 2 GPL, 4 d'exception (dont Porsche Cayenne Coupé Electric). Dimensions, masse, puissance et performances relevées ; portes, capot et coffre articulés ; présents aussi dans la circulation ; marques fictives J3DS et Velocity VTC Coopt | Tous sont des **modèles approximatifs** : style simplifié, habitacle commun à cinq places. Aucun modèle fidèle. Un modèle fidèle demande un fichier 3D sous licence publiable. Liste à confirmer par le propriétaire |
 | 12 Équipements interactifs | partiel | Berline : voir `COUVERTURE.md` | Autres voitures : habitacle partagé ; appuie-têtes, prise accessoires, antibrouillards |
 | 13 Monde habité | partiel | Passants, coureurs, sacs, passagers | Chariots, livreurs, éboueurs, oiseaux, chiens, chats, occupants des autres voitures |
 | 14 Météo et son | partiel | Pluie, neige, vent sur la végétation, essuie-glaces, adhérence | Effet du vent sur la trajectoire, réglage séparé des volumes |

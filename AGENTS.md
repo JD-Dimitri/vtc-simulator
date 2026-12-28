@@ -87,6 +87,8 @@ Un exemple cité dans une demande illustre une règle générale : l'appliquer �
 - Pas de `alert` ni de `confirm` du navigateur : ils sont bloqués dans certains aperçus de téléphone.
 - Position : une seule source, `simulateur/src/geo.js`. Aucun écran ne recalcule la sienne.
 - Annoncer comme réel seulement ce qui est documenté (route, tronçon, procédure, sanction, performance).
-- Pas de logo ni de copie d'un modèle de marque sans ressource 3D dont la licence le permet.
+- Vraies marques de voitures : autorisées par le propriétaire le 28/12/2026. Écrire les noms en toutes lettres, construire la carrosserie
+  d'après des dimensions publiées et citées (`simulateur/src/donnees/marques.js`), et afficher « modèle approximatif ». Toujours sans logo,
+  sans fichier de constructeur et sans copie de modèle 3D dont la licence ne permet pas la publication.
 - Le mode fantaisiste ne valide aucune compétence du parcours VTC.
 - Police et alcool : montrer risques et conséquences, jamais comment éviter un contrôle.

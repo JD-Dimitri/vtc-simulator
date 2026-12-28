@@ -59,3 +59,48 @@ Licences et versions relevées dans le registre npm ou dans le fichier `LICENSE`
 - **Modèles 3D de BMW, Toyota, Lexus, Mercedes-Benz, Porsche, Bugatti, Koenigsegg et Hennessey** : fichiers glTF ou GLB, avec une licence écrite autorisant leur publication dans un dépôt public.
 - **Réseau** : `data.geopf.fr` pour l'IGN. La zone actuelle s'en passe grâce à Overture et Copernicus.
 - **572 images de panneaux de passetoncode.fr** : droits non établis, donc non publiées. Les panneaux sont dessinés par l'application.
+
+## Fiches techniques des modèles de marque
+
+Relevé du 28/12/2026. Seuls des chiffres sont repris (dimensions, masse, puissance, performances), pas de texte ni d'image. Les noms désignent les modèles ;
+aucun partenariat avec les constructeurs. Puissance en chevaux métriques. Critères VTC : https://entreprendre.service-public.gouv.fr/vosdroits/F31027 (vérifié le 12/08/2026).
+Vitesses annoncées et vérifiées des hypercars : https://www.autocar.co.uk/node/78034.
+
+| Modèle | Source | Valeurs estimées par nous |
+|---|---|---|
+| BMW i4 eDrive40 (G26, restylée) | https://www.auto-data.net/en/bmw-i4-g26-lci-facelift-2024-83.9-kwh-340hp-edrive40-51922 | aucune |
+| BMW i5 eDrive40 (G60) | https://www.encycarpedia.com/fr/bmw/23-i5-edrive40-berline | Cx, porte-à-faux |
+| Mercedes-Benz CLA 250+ (C174, électrique) | https://www.auto-data.net/en/mercedes-benz-cla-sedan-c174-cla-250-85-kwh-272hp-eq-technology-53915 | aucune |
+| Mercedes-Benz EQE 350+ (V295) | https://www.auto-data.net/en/mercedes-benz-eqe-v295-eqe-350-105-kwh-292hp-51773 | Cx |
+| Toyota bZ4X (73 kWh, restylé) | https://www.auto-data.net/en/toyota-bz4x-facelift-2025-73-kwh-224hp-bev-54888 | Cx, pneus |
+| Lexus RZ 450e (première génération) | https://www.auto-data.net/en/lexus-rz-450e-71.4-kwh-313hp-direct4-45703 | Cx, masse, porte-à-faux, pneus |
+| Tesla Model 3 (Grande Autonomie, restylée) | https://www.auto-data.net/en/tesla-model-3-highland-facelift-2023-long-range-79-kwh-320hp-52933 | Cx |
+| Tesla Model Y (Grande Autonomie, restylé) | https://www.auto-data.net/en/tesla-model-y-juniper-facelift-2025-long-range-79-kwh-299hp-53838 | Cx |
+| Volkswagen ID.7 Pro (première génération) | https://www.auto-data.net/en/volkswagen-id.7-pro-82-kwh-286hp-50072 | aucune |
+| Hyundai IONIQ 6 (77 kWh, première génération) | https://www.auto-data.net/en/hyundai-ioniq-6-longrange-77.4-kwh-229hp-bev-46599 | aucune |
+| BMW 320d (G20, restylée) | https://www.auto-data.net/en/bmw-3-series-sedan-g20-lci-facelift-2022-320d-190hp-mild-hybrid-steptronic-45820 | aucune |
+| BMW 520d (G60) | https://www.auto-data.net/en/bmw-5-series-sedan-g60-520d-197hp-mild-hybrid-steptronic-48717 | aucune |
+| Mercedes-Benz C 220 d (W206) | https://www.auto-data.net/en/mercedes-benz-c-class-w206-c-220d-200hp-eq-boost-9g-tronic-42348 | aucune |
+| Mercedes-Benz E 220 d (W214) | https://www.auto-data.net/en/mercedes-benz-e-class-w214-e-220d-197hp-mild-hybrid-9g-tronic-48453 | Cx, porte-à-faux |
+| Mercedes-Benz Classe V 220 d (Long, V447, restylé) | https://www.auto-data.net/en/mercedes-benz-v-class-long-v447-facelift-2024-v-220d-163hp-9g-tronic-54362 | Cx |
+| Toyota Proace Verso (Long 2.0 D-4D, deuxième génération) | https://www.auto-data.net/en/toyota-proace-verso-ii-lwb-2.0-d-4d-144hp-automatic-47307 | Cx, porte-à-faux, vitesse maxi, 0 à 100 km/h |
+| Audi A6 2.0 TDI (C9) | https://www.auto-data.net/en/audi-a6-limousine-c9-2.0-tdi-204hp-mild-hybrid-plus-s-tronic-54162 | aucune |
+| Volkswagen Passat 2.0 TDI (150 ch, B9, break) | https://www.auto-data.net/en/volkswagen-passat-variant-b9-2.0-tdi-150hp-dsg-50499 | aucune |
+| Skoda Superb 2.0 TDI (150 ch, quatrième génération) | https://www.auto-data.net/en/skoda-superb-iv-2.0-tdi-150hp-dsg-51302 | Cx, masse, porte-à-faux |
+| Peugeot 508 BlueHDi 130 (deuxième génération, restylée) | https://www.auto-data.net/en/peugeot-508-ii-phase-ii-2023-1.5-bluehdi-130hp-eat8-47829 | Cx, porte-à-faux |
+| Toyota Corolla hybride (berline 1.8, E210, restylée) | https://www.auto-data.net/en/toyota-corolla-xii-e210-facelift-2022-1.8-140hp-hybrid-e-cvt-48728 | Cx |
+| Toyota Prius hybride (rechargeable, XW60) | https://www.auto-data.net/en/toyota-prius-v-xw60-2.0-223hp-plug-in-hybrid-e-cvt-48352 | Cx, porte-à-faux, vitesse maxi, 0 à 100 km/h |
+| Toyota Camry hybride (2.5, XV70, restylée) | https://www.auto-data.net/en/toyota-camry-viii-xv70-facelift-2020-2.5-218hp-hybrid-e-cvt-46721 | Cx, porte-à-faux |
+| Toyota RAV4 hybride (2.5, XA50, restylé) | https://www.auto-data.net/en/toyota-rav4-v-facelift-2021-2.5-218hp-full-hybrid-ecvt-51416 | Cx, porte-à-faux |
+| Lexus ES 300h (XZ10) | https://www.auto-data.net/en/lexus-es-vii-xz10-300h-218hp-hybrid-e-cvt-33046 | aucune |
+| Lexus NX 350h (AZ20) | https://www.auto-data.net/en/lexus-nx-ii-az20-350h-244hp-hybrid-e-cvt-44648 | aucune |
+| BMW 330e (G20, restylée) | https://www.auto-data.net/en/bmw-3-series-sedan-g20-lci-facelift-2022-330e-292hp-plug-in-hybrid-steptronic-51864 | porte-à-faux |
+| BMW 530e (G60) | https://www.auto-data.net/en/bmw-5-series-sedan-g60-530e-299hp-plug-in-hybrid-steptronic-49722 | aucune |
+| Mercedes-Benz C 300 e (W206) | https://www.auto-data.net/en/mercedes-benz-c-class-w206-c-300e-313hp-plug-in-hybrid-9g-tronic-44914 | Cx |
+| Mercedes-Benz E 300 e (W214) | https://www.auto-data.net/en/mercedes-benz-e-class-w214-e-300e-313hp-plug-in-hybrid-9g-tronic-48462 | Cx, porte-à-faux |
+| Dacia Jogger Eco-G 120 (7 places, restylé) | https://www.auto-data.net/en/dacia-jogger-facelift-2025-1.2-eco-g-120-114-122hp-lpg-7-seat-56035 | Cx |
+| Dacia Bigster Eco-G 140 (première génération) | https://www.auto-data.net/en/dacia-bigster-1.2-tce-eco-g-140hp-mild-hybrid-lpg-53508 | Cx |
+| Porsche Cayenne Coupé Electric (première génération) | https://newsroom.porsche.com/en/2026/products/porsche-the-new-cayenne-coupe-electric-42213.html | masse et empattement repris du Cayenne Electric, porte-à-faux, places |
+| Bugatti Chiron (première génération) | https://www.auto-data.net/en/bugatti-chiron-8.0-w16-1500hp-awd-dsg-23587 | Cx, porte-à-faux, pneus |
+| Koenigsegg Jesko Absolut (première génération) | https://www.koenigsegg.com/technical-specifications-jesko-absolut | porte-à-faux, vitesse maxi, 0 à 100 km/h |
+| Hennessey Venom F5 (première génération) | https://www.hennesseyspecialvehicles.com/venom-f5/full-specifications/ | porte-à-faux, 0 à 100 km/h |

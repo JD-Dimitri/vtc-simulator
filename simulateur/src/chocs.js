@@ -11,7 +11,7 @@ const RAIDEUR={voiture:1.0e6,camion:3e6,flanc:.65e6,poteau:.45e6,mur:1.0e6,gliss
 /* Encombrement d'un véhicule : celui de sa carrosserie, mesuré dans vehicules.js */
 const gabarit=o=>{ const u=o.mesh&&o.mesh.userData,l=u&&u.larg/2; return l?{av:u.av,ar:u.ar,ga:l,dr:l}:{av:o.len/2,ar:o.len/2,ga:.9,dr:.9}; };
 C.dim=o=>o.dim||(o.dim=o.len==null?{av:2.75,ar:2.75,ga:.91,dr:.91}:gabarit(o));
-const moi=st=>{ const c=st.car,L=c.lib,a=-c.psi; return {x:c.s,y:c.d,a,vx:L?L.vx:c.v*Math.cos(a),vy:L?L.vy:c.v*Math.sin(a),w:L?L.w:0,m:st.voiture.m+75*Object.keys(VIE.equipage(st)).length,I:inertie(st.voiture.m,4.9,1.85),D:C.dim(c),k:'voiture',st}; };
+const moi=st=>{ const c=st.car,L=c.lib,a=-c.psi; return {x:c.s,y:c.d,a,vx:L?L.vx:c.v*Math.cos(a),vy:L?L.vy:c.v*Math.sin(a),w:L?L.w:0,m:st.voiture.m+75*Object.keys(VIE.equipage(st)).length,I:inertie(st.voiture.m,st.voiture.dim?st.voiture.dim.L:4.9,st.voiture.dim?st.voiture.dim.W:1.85),D:C.dim(c),k:'voiture',st}; };
 const autre=o=>{ const L=o.lib,a=o.ang!=null?o.ang:o.dir>0?0:Math.PI,m=(o.mesh&&o.mesh.userData.masse)||1450; return {x:o.s,y:o.d,a,vx:L?L.vx:Math.cos(a)*o.v,vy:L?L.vy:Math.sin(a)*o.v,w:L?L.w:0,m,I:inertie(m,o.len,1.8),D:C.dim(o),k:o.truck?'camion':'voiture',o}; };
 const fixe=(x,y,hl,hw,k,n,ob)=>({x,y,a:0,vx:0,vy:0,w:0,m:1e12,I:1e12,hl,hw,k,n,ob}),dims=b=>b.D||{av:b.hl,ar:b.hl,ga:b.hw,dr:b.hw};
 const coins=b=>{ const c=Math.cos(b.a),s=Math.sin(b.a),D=dims(b); return [[D.av,D.dr],[D.av,-D.ga],[-D.ar,-D.ga],[-D.ar,D.dr]].map(q=>[b.x+c*q[0]-s*q[1],b.y+s*q[0]+c*q[1]]); };

@@ -34,3 +34,9 @@
 
 - **Observé** : l'animation est faite pour un sol plat ; à 8 % de pente, un pied entrait dans le sol de 2 à 3 cm et l'autre flottait. Au demi-tour, la personne glissait de côté en pivotant.
 - **Correction** : cheville, genou et pied suivent la pente (`vie.js`, `V.incliner`) ; la personne pivote sur place, puis repart.
+
+## Téléphone : panneau de consignes devant la route (28/12/2026)
+
+- **Constat** : pendant la course guidée, le panneau pouvait rester ouvert devant la route en roulant.
+- **Cause** : chaque nouvelle étape rouvrait le panneau en entier pendant 3,5 secondes, même en roulant. Le contrôle échouait seulement quand une étape changeait à ce moment-là.
+- **Correction** : en roulant, une nouvelle étape reste sur une seule ligne ; un appui l'ouvre. Le contrôle n'a pas changé.

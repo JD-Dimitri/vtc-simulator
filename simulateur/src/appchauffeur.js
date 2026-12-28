@@ -51,5 +51,5 @@ APPLI.ecran=function(st){ if(APPLI.vue==='trajet') return false; const g=st.cvT.
 /* ---------- Prise de service : au volant, disponible, sans client ---------- */
 function prendreService(){ if(!OFFERS) OFFERS=genOffers(); if(!OFFERS.some(o=>o.lieu)) OFFERS=OFFERS.slice(0,2).concat(offreReelle()); // une course sur route réelle est toujours proposée au volant
   APPLI.va('courses'); APPLI.pile=[]; $('#drive').style.display='';
-  Drive.start({root:$('#drive'),service:true,mode:'free',clientName:'Sans client',depart:'En service',arrivee:'Fin du parcours',zones:[{env:ENV.VILLE,len:3200,name:'Villebourg'}],signHints:true,weather:SHIFT.meteo,night:SHIFT.nuit,winter:SHIFT.hiver,startS:24,gear:'P',clockStart:SHIFT.nuit?21.5:9.5,onEnd:()=>{ go('chauffeur'); route(); }});
+  Drive.start({root:$('#drive'),voiture:VOITURES.service(S.auto),service:true,mode:'free',clientName:'Sans client',depart:'En service',arrivee:'Fin du parcours',zones:[{env:ENV.VILLE,len:3200,name:'Villebourg'}],signHints:true,weather:SHIFT.meteo,night:SHIFT.nuit,winter:SHIFT.hiver,startS:24,gear:'P',clockStart:SHIFT.nuit?21.5:9.5,onEnd:()=>{ go('chauffeur'); route(); }});
   const st=Drive.getState(); setTimeout(()=>{ if(Drive.getState()!==st) return; st.api.toast(st,'Nouvelle demande de course sur votre téléphone','info'); if(st.audio) st.audio.ding(); },2500); }

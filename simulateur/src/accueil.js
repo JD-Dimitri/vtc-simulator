@@ -29,7 +29,7 @@ VIEWS.accueil=function(){
   <div class="route"><ol>${ETAPES_COURSE.map(([t,d],i)=>`<li><i>${i+1}</i><div><h3>${t}</h3><p>${d}</p></div></li>`).join('')}</ol></div>
   <h2>Choisir sa voiture</h2>
   <div class="grid quatre">${GARAGE.map(([k,t,d,dispo])=>`<div class="card veh${dispo?' click" onclick="prendreBerline()':' prevue'}">${silhouette(k)}<div class="veht"><h3>${dispo?`<a href="#conduite" onclick="S.auto='hybride';save()">${t}</a>`:t}</h3><span class="etat${dispo?' ok':''}">${dispo?'Disponible':'Prévu'}</span></div><p class="muted">${d}</p></div>`).join('')}</div>
-  <p class="small"><a href="#conduite">La citadine électrique et les voitures du mode fantaisiste se choisissent dans le simulateur.</a></p>
+  <p class="small"><a href="#conduite">BMW, Mercedes, Toyota, Lexus et d’autres marques se choisissent dans le simulateur.</a></p>
   <h2>Apprendre et s’entraîner</h2>
   <div class="grid quatre">${A.map(([v,k,t,d])=>`<div class="card click" onclick="go('${v}')"><p class="rub">${k}</p><h3><a href="#${v}">${t}</a></h3><p class="muted">${d}</p></div>`).join('')}</div>
   <h2>Votre parcours</h2>

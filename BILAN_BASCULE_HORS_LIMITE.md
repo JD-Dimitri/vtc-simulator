@@ -25,6 +25,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 - Première route réelle : D 10 de Cuis à Avize, 6,6 km (`simulateur/scripts/lieu-reel.py`).
 - Passants : marche en pente, demi-tours, apparences variées ; passagers tous différents.
 - Chargement de la voiture pris en compte (passagers et valises).
+- Vraies marques (demande du propriétaire) : 36 modèles approximatifs rangés par motorisation, données dans `simulateur/src/donnees/marques.js`, carrosserie dans `vehicules.js` (`V.profil`, `V.carrosser`). La voiture choisie sert aux courses si elle remplit les critères VTC ; la course guidée et l'examen gardent la berline hybride.
 
 ## Fonctionnalités réunies dans une seule application
 
@@ -35,7 +36,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 - Cinq rubriques : Entrée, Formation VTC, Examens, Outils VTC, Car History ; Contact et Connexion en liens de service ; Administration en pied de page.
 - Accueil avec présentation du site ; français, anglais (US), japonais, italien, arabe et ourdou (cours en français).
 - Comptes : connexion par mot de passe et code (e-mail ou SMS), réinitialisation, administration limitée au prénom et à l'e-mail.
-- Cinq voitures au choix et mode fantaisiste sur circuit fermé.
+- Cinq voitures inventées, 36 modèles de marque et mode fantaisiste sur circuit fermé.
 - Un à quatre passagers visibles à leur place et dans le rétroviseur intérieur ; ils montent côté trottoir, bouclent leur ceinture et descendent à l'arrivée (`simulateur/src/montee.js`).
 - Conséquences des chocs : écrasement selon la vitesse, poteaux qui cèdent, carambolage, occupants projetés et retenus, personne heurtée articulée, ralenti à quatre vues (`degats.js`, `corps.js`, `ralenti.js`).
 - Collisions physiques (`chocs.js`), police pour arrêt interdit ou accident (`police.js`), ville et région réelles depuis la planète (7 342 villes, Natural Earth).
@@ -99,7 +100,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 - Navigation : cinq rubriques en place, avec libellés courts dans le menu ; à confirmer.
 - Fusion de `feature/design-habitacle` dans `develop`.
 - Images de panneaux : droits, ou abandon des images d'origine.
-- Modèles 3D de voitures de marque : ressources sous licence à fournir ou à choisir.
+- Liste des 36 modèles de marque à confirmer ou à modifier ; modèles fidèles : ressources 3D sous licence à fournir.
 - Architecture : garder l'application autonome ou la porter en React.
 - Licence du projet ; hébergement.
 

@@ -907,7 +907,7 @@ function physics(st,dt){
   c.v=clamp(c.v,-5.5,Vo.vmax);
   c.lastA=lerp(c.lastA,acc,clamp(dt*6,0,1));
   // direction
-  const L=2.70, dmax=0.58/(1+Math.pow(Math.abs(c.v)/9,1.25));
+  const L=Vo.dim?Vo.dim.emp:2.70, dmax=0.58/(1+Math.pow(Math.abs(c.v)/9,1.25));
   const delta=c.steer*dmax;
   let yaw = -c.v*Math.tan(delta)/L; // positif = gauche
   const ymax=(hyb?7.5:Fo.lat)/Math.max(Math.abs(c.v),1); yaw=clamp(yaw,-ymax,ymax);
@@ -923,7 +923,7 @@ function physics(st,dt){
   const evOK = c.soc>0.22 && Math.abs(c.v)<14 && Pkw<16;
   let engine=false, fuelRate=0;
   if(Vo.type==='electrique') c.soc-=(Pkw>0?Pkw/.9:-Math.min(35,c.brake*Fo.Fb*Math.abs(c.v)/1000*.4)*.7)/3600/38*dt;
-  else if(Vo.type==='thermique'){ engine=true; fuelRate=Math.max(0,Pkw)*250/3600/745+.0004; }
+  else if(Vo.type==='thermique'){ engine=true; const q=Vo.en==='d'?215/835:Vo.en==='g'?250/540:250/745; fuelRate=Math.max(0,Pkw)*q/3600+.0004; /* g/kWh ÷ g/L [ESTIMÉ] */ }
   else if(Pkw>0){ if(evOK){ c.soc-=Pkw/0.85/3600/1.3*dt; } else { engine=true; const pe=Pkw+(c.soc<0.45?6:0); fuelRate=pe*235/3600/745; c.soc+= (c.soc<0.45?6:0)/3600/1.3*dt*0.9; } }
   else { const regen = c.brake>0.05||c.throttle<0.02 ? Math.min(30, (c.brake*9800*0.55+(c.gear==='B'?900:300))*Math.abs(c.v)/1000) : 0; c.soc+=regen*0.7/3600/1.3*dt; if(Math.abs(c.v)<0.2 && c.soc<0.35){ engine=true; fuelRate=0.00012; c.soc+=4/3600/1.3*dt; } }
   c.soc=clamp(c.soc,0.15,0.82);
@@ -931,7 +931,8 @@ function physics(st,dt){
   if(Vo.type==='thermique'&&engine){ const b=VOITURES.boite(Vo,c.v); c.regime=b.regime; c.rapport=b.rapport; }
   c.engineOn=engine; c.fuelL+=fuelRate*dt; if(!engine && Math.abs(c.v)>0.5) c.evDist+=Math.abs(ds);
   c.ePower = Pkw>0 ? Pkw : -Math.min(30,(c.brake*9800*0.55+(c.gear==='B'?900:0))*Math.abs(c.v)/1000);
-  if(!hyb) c.ePower=Pkw>0?Pkw:Vo.type==='electrique'?-Math.min(35,c.brake*Fo.Fb*Math.abs(c.v)/1000):0; if(st.opts.fantaisie) VOITURES.mesurer(st,dt);
+  if(Vo.type==='electrique') c.kWh=Math.max(0,(c.kWh||0)+(Pkw>0?Pkw/.9:-Math.min(35,c.brake*Fo.Fb*Math.abs(c.v)/1000*.4)*.7)/3600*dt);
+  if(!hyb) c.ePower=Pkw>0?Pkw:Vo.type!=='thermique'?-Math.min(35,c.brake*Fo.Fb*Math.abs(c.v)/1000):0; if(st.opts.fantaisie) VOITURES.mesurer(st,dt);
   c.odo+=Math.abs(ds)/1000;
   // clignotant auto-annulation
   if((c.blinkState==='L'||c.blinkState==='R') && st.t-c.blinkT0>12){ c.blinkState=null; updateCtl(st); }
@@ -986,7 +987,7 @@ function pas1(st,dt){
 function endRun(st,reason){
   if(st.ended) return; st.ended=true;
   const c=st.car;
-  const res={reason,elim:st.elim,faults:st.faults.slice(),ded:st.ded,conduite:Math.max(0,10-st.ded),harsh:st.harsh,dist:c.dist,time:st.t,fuelL:c.fuelL,evPct:c.dist>0?c.evDist/c.dist:0,
+  const res={reason,elim:st.elim,faults:st.faults.slice(),ded:st.ded,conduite:Math.max(0,10-st.ded),harsh:st.harsh,dist:c.dist,time:st.t,fuelL:c.fuelL,kWh:c.kWh||0,voiture:st.voiture.id,evPct:c.dist>0?c.evDist/c.dist:0,
     l100:c.dist>200?c.fuelL/(c.dist/100000):0,fines:st.fines,points:st.points,infr:st.infr||[],dialogs:st.dialogLog,signsSeen:[...st.signsSeen],arrived:reason==='arrive',soc:c.soc,odo:c.odo};
   Drive.mes=st.mes; Drive.choc=st.choc||null; setTimeout(()=>{ const cb=st.opts.onEnd; Drive.stop(true); cb && cb(res); },reason==='elim'?0:600);
 }

@@ -269,7 +269,7 @@ H.controles=function(st){
   const r=st.root, guide=st.opts.mode2==='guide', E=(t,c,h)=>{ const e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; r.appendChild(e); return e; };
   st.cvI=toile(1140,428,()=>{}); st.cvG=toile(1048,656,()=>{}); st.ceinture=!guide; st.vue={y:0,p:0,mode:st.opts.vue||'3d'}; st.siege=0; st.etape=0; st._n=0;
   const zone=E('div','p-regard'); zone.setAttribute('aria-hidden','true');
-  const bd=E('div','p-bandeau vis',`<dl><div><dt>Véhicule</dt><dd>${VEHICULES.marques?VEHICULES.marqueDe(st.voiture).n:st.voiture.n}</dd></div><div><dt>Heure</dt><dd data-h>--:--</dd></div><div><dt>Destination</dt><dd class="dest">${st.opts.arrivee||'Hôtel du Parc'}</dd></div><div><dt>Vitesse</dt><dd data-v>0 km/h</dd></div><div><dt>Limite</dt><dd data-l>50 km/h</dd></div><div><dt>Reste</dt><dd data-r>–</dd></div></dl>`);
+  const bd=E('div','p-bandeau vis',`<dl><div><dt>Véhicule</dt><dd title="${VEHICULES.nom(st.voiture)}">${VEHICULES.marques?VEHICULES.marqueDe(st.voiture).n:VEHICULES.court(st.voiture)}</dd></div><div><dt>Heure</dt><dd data-h>--:--</dd></div><div><dt>Destination</dt><dd class="dest">${st.opts.arrivee||'Hôtel du Parc'}</dd></div><div><dt>Vitesse</dt><dd data-v>0 km/h</dd></div><div><dt>Limite</dt><dd data-l>50 km/h</dd></div><div><dt>Reste</dt><dd data-r>–</dd></div></dl>`);
   const chr=st.opts.fantaisie?E('div','p-chrono',st.portrait||innerHeight>innerWidth?'<b>Fantaisie</b> <span></span>':'<b>Simulation fantaisiste</b> <span></span>'):null;
   const course=AIDES.avecClient(st), essai=AIDES.entrainement(st);
   const rail=course?E('div','p-rail','<p><span></span><b></b></p><div role="img">'+'<i></i>'.repeat(6)+'</div>'):null;
@@ -311,14 +311,14 @@ H.controles=function(st){
   const basc=()=>{ st.paused=!st.paused; st.ui.pause(st.paused); };
   // la consigne suit la route quand la voiture roule : passage piéton, feu, stop…
   const consigne=()=>{ const e=ETAPES[st.etape],o=st.etape>3&&st.car&&prochaine(st)[0]; return o&&AIDES.conseil(st,o,o.k==='feu'?A.lightState(o.i,st.t):'')||[e.c,e.e]; };
-  function dessEtape(){ const e=ETAPES[st.etape]; if(!e||con.hidden) return; const q=consigne(); con.innerHTML=`<header><b>Étape ${e.p} sur 6 · ${AIDES.PHASES[e.p-1]}</b></header><p>${q[0]}</p><small>${q[1]}</small><span class="bon" hidden>✓ Vitesse sous la limite</span>${e.b?`<button type="button" class="btn">${e.b}</button>`:''}`; const b=con.querySelector('.btn'); if(b) b.onclick=()=>e.a(st); X(con,()=>{ con.hidden=true; dessListe(); }); con.classList.remove('mini'); con._t=performance.now(); }
+  function dessEtape(){ const e=ETAPES[st.etape]; if(!e||con.hidden) return; const q=consigne(); con.innerHTML=`<header><b>Étape ${e.p} sur 6 · ${AIDES.PHASES[e.p-1]}</b></header><p>${q[0]}</p><small>${q[1]}</small><span class="bon" hidden>✓ Vitesse sous la limite</span>${e.b?`<button type="button" class="btn">${e.b}</button>`:''}`; const b=con.querySelector('.btn'); if(b) b.onclick=()=>e.a(st); X(con,()=>{ con.hidden=true; dessListe(); }); con.classList.toggle('mini',!!st.portrait&&Math.abs(st.car?st.car.v:0)>1.5); con._t=performance.now(); } // en roulant sur téléphone, une nouvelle étape reste sur une ligne : elle ne cache pas la route
   // téléphone : la consigne se replie sur une ligne dès que la voiture roule, un appui la rouvre
   con.addEventListener('click',e=>{ if(con.classList.contains('mini')&&!e.target.closest('.croix')){ con.classList.remove('mini'); con._t=performance.now()+3000; } });
   function dessListe(){ B('etapes').setAttribute('aria-expanded',!con.hidden); r.classList.toggle('guide',!con.hidden); }
   function dessEcran(){
     const L=(a,b,c)=>`<div><dt>${a}</dt><dd class="${c||''}">${b}</dd></div>`,o=st.opts,bar1=x=>x.toFixed(1).replace('.',','); let h;
     if(st.onglet==='course') h=`<p>${o.clientName||'Mme Laurent'}</p>`+L('Départ',o.depart||'Gare centrale')+L('Arrivée',o.arrivee||'Hôtel du Parc')+(o.bagages?L('Bagages',o.bagages):'')+L('Reste',$('[data-r]',bd).textContent,'cy')+(course?'<p class="fx">Réservation préalable enregistrée</p>':'');
-    else { const n=AIDES.energie(st),p=AIDES.pneus(st),a=AIDES.alertes(st); h=`<p>${st.voiture.n}</p>`+L(n[0],n[1]+' %',n[1]<15?'am':'vt')+L('Pneus avant',bar1(p.av)+' · '+bar1(p.av)+' bar')+L('Pneus arrière',bar1(p.ar)+' · '+bar1(p.ar)+' bar')+L('Alertes',a.length?a[0]+(a.length>1?' + '+(a.length-1):''):'Aucune',a.length?'am':'vt')+'<p class="sim">Pneus [SIMULÉ] : la pression à respecter est celle de l’étiquette du véhicule.</p>'; }
+    else { const n=AIDES.energie(st),p=AIDES.pneus(st),a=AIDES.alertes(st); h=`<p>${VEHICULES.nom(st.voiture)}</p>`+L(n[0],n[1]+' %',n[1]<15?'am':'vt')+L('Pneus avant',bar1(p.av)+' · '+bar1(p.av)+' bar')+L('Pneus arrière',bar1(p.ar)+' · '+bar1(p.ar)+' bar')+L('Alertes',a.length?a[0]+(a.length>1?' + '+(a.length-1):''):'Aucune',a.length?'am':'vt')+'<p class="sim">Pneus [SIMULÉ] : la pression à respecter est celle de l’étiquette du véhicule.</p>'; }
     const d=ecr.lastChild; if(d._h!==h){ d._h=h; d.innerHTML=h; }
   }
   dessEtape(); dessListe();
@@ -391,7 +391,7 @@ H.rendu=function(st,dt,wpos){
   else if(st.dehors){ const r=st.portrait?8.6:6.2,el=clamp(.28-V.p,.05,1.2),a=V.y+2.55; vx=Math.sin(a)*Math.cos(el)*r; vz=-.1-Math.cos(a)*Math.cos(el)*r; vy=.75+Math.sin(el)*r; const dx=-vx,dz=-.1-vz; vry=Math.atan2(-dx,-dz); vrx=Math.atan2(.75-vy,Math.hypot(dx,dz)); }
   { const q=st.temoin!=='ar'; if(st._sv!==q){ st._sv=q; st.siegeC.concat(st.siegeP).forEach(m=>{ m.visible=q; }); } } // vue d'observation du ralenti : sans les sièges avant, on voit toute la banquette
   let vrz=0; if(st.temoin&&!st.dehors){ const ar=st.temoin==='ar',L=Object.keys(st.occ||{}).filter(i=>ar?+i>1:+i<2),mx=L.reduce((a,i)=>a+SIEGES[i].x,0)/Math.max(1,L.length); vx=ar?-mx*.25:0; vy=ar?1.24:1.16; vz=ar?-.30:-.72; vrx=ar?-.16:-.10; vry=Math.PI+Math.atan2(mx-vx,ar?1.5:1.0); } else if(!st.dehors){ const q=CORPS.tete(st,st.siege); vx+=q[0]; vy+=q[1]; vz+=q[2]; vrx+=q[3]*Math.max(0,Math.cos(vry)); vrz=q[4]; } // la tête suit son inertie, la ceinture retient le buste
-  if(st._deh!==!!st.dehors){ st._deh=!!st.dehors; st.ext.visible=st._deh; st.cam2.far=st._deh?60:8; st.cam2.updateProjectionMatrix(); }
+  if(st._deh!==!!st.dehors){ st._deh=!!st.dehors; st.ext.visible=st._deh; VEHICULES.dehors(st); st.cam2.far=st._deh?60:8; st.cam2.updateProjectionMatrix(); }
   mettre(st.cam,vx,vy,vz,vry,(st.dehors?0:pente*cy)+vrx);
   if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES,st.paused?.016:dt); REGARDS.maj(st); }
   st.solLoin.position.set(b[0],b[1]-9,b[2]);

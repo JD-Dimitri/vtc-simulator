@@ -1,6 +1,8 @@
 /* VTC SIMULATOR : carrosseries des véhicules de la circulation et des secours.
    Chaque caisse est formée de tranches successives, de l'avant (+z) à l'arrière : capot, pare-brise, pavillon, vitres, passages de roue.
-   Formes et dimensions courantes en France, dessinées pour l'application : aucun modèle de marque n'est reproduit.
+   Deux familles : des formes courantes, sans marque, et les modèles de donnees/marques.js, construits à partir de leurs dimensions publiées.
+   Ces derniers sont des modèles approximatifs : longueur, largeur, hauteur, empattement et roues sont justes, les détails de style ne le sont pas.
+   Le nom du modèle est écrit en toutes lettres ; aucun logo et aucun fichier de constructeur (demande du propriétaire, 28/12/2026).
    Marques fictives, au choix de la personne : J3DS et Velocity VTC Coopt. */
 (function(){
 'use strict';
@@ -20,7 +22,7 @@ const M=V.modeles={
   cabine:{n:'Porteur',W:1.23,bas:.52,toit:[[4.0,.80],[4.02,2.75],[4.2,3.0],[5.4,2.96],[5.85,2.72],[6.12,1.55],[6.2,1.0],[6.22,.55]],ceint:[[3,1.72],[7,1.66]],vh:.86,pav:.88,vitres:[4.55,5.9],montants:[],essieux:[5.2],R:.50,masse:11000,pas:.09}
 };
 const seaux=()=>({caisse:[],vitre:[],noir:[],alu:[],feu:[],rouge:[],fret:[]});
-function ajoute(S,k,g){ const q=g.index?g.toNonIndexed():g; S[k].push(q); return q; }
+function ajoute(S,k,g){ const q=g.index?g.toNonIndexed():g; (S[k]=S[k]||[]).push(q); return q; }
 function boite(S,k,w,h,l,x,y,z,ry){ const g=new T3.BoxGeometry(w,h,l); if(ry) g.rotateY(ry); g.translate(x,y,z); ajoute(S,k,g); }
 function fusion(L){ const n=L.reduce((a,g)=>a+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3); let o=0; L.forEach(g=>{ P.set(g.attributes.position.array,o); N.set(g.attributes.normal.array,o); o+=g.attributes.position.array.length; }); const r=new T3.BufferGeometry(); r.setAttribute('position',new T3.BufferAttribute(P,3)); r.setAttribute('normal',new T3.BufferAttribute(N,3)); r.userData.partage=true; return r; }
 /* Une nappe par famille de surface : la normale est lissée à l'intérieur d'une famille, franche entre deux. */
@@ -33,25 +35,25 @@ function caisse(S,m){
     A.push({z,g,h,p:[[W*.95,b],[W*.985,hb],[W,b+(B-b)*.45],[W*.995,b+(B-b)*.78],[W*.972,B],[W*.955+(L(W*.90,px)-W*.955)*t,yh],[L(W*.88,px*.985),h-.032],[L(W*.6,px*.80),h-.010],[0,h]]});
   }
   const F={}; const face=(k,a,b,c,d)=>{ (F[k]=F[k]||[]).push(a,b,c,d); };
-  for(let i=0;i<n;i++){ const a=A[i],b=A[i+1],zm=(a.z+b.z)/2,g=(a.g+b.g)/2,pente=Math.abs(b.h-a.h)/(b.z-a.z),glace=pente>.42&&g>.10&&Math.max(a.h,b.h)>lire(m.ceint,zm)+.10&&!(m.pleinAr&&zm<zc);
+  for(let i=0;i<n;i++){ const a=A[i],b=A[i+1],zm=(a.z+b.z)/2,g=(a.g+b.g)/2,pente=Math.abs(b.h-a.h)/(b.z-a.z),glace=m.glaces?g>.05&&m.glaces.some(q=>zm>q[0]&&zm<q[1]):pente>.42&&g>.10&&Math.max(a.h,b.h)>lire(m.ceint,zm)+.10&&!(m.pleinAr&&zm<zc);
     for(let j=0;j<8;j++) for(const c of [1,-1]){
       let k='caisse'; if(j===0) k='noir'; else if(j===4){ if(g>.3&&zm>m.vitres[0]&&zm<m.vitres[1]) k=m.montants.some(x=>Math.abs(zm-x)<.055)?'noir':'vitre'; } else if(j>=6&&glace) k='vitre';
-      const q=(s,u)=>[c*s.p[u][0],s.p[u][1],s.z]; c>0?face(k,q(a,j),q(a,j+1),q(b,j+1),q(b,j)):face(k,q(a,j),q(b,j),q(b,j+1),q(a,j+1)); } }
-  [[A[0],-1],[A[n],1]].forEach(([s,c])=>{ for(let j=0;j<8;j++) for(const k of [1,-1]){ const a=[k*s.p[j][0],s.p[j][1],s.z],b=[k*s.p[j+1][0],s.p[j+1][1],s.z],x=[0,s.p[j][1],s.z],y=[0,s.p[j+1][1],s.z]; c*k>0?face('caisse',a,b,y,x):face('caisse',a,x,y,b); } });
+      if(m.ouvrant) k=m.ouvrant(k,j,zm,c,g); const q=(s,u)=>[c*s.p[u][0],s.p[u][1],s.z]; c>0?face(k,q(a,j),q(a,j+1),q(b,j+1),q(b,j)):face(k,q(a,j),q(b,j),q(b,j+1),q(a,j+1)); } }
+  [[A[0],-1],[A[n],1]].forEach(([s,c])=>{ for(let j=0;j<8;j++) for(const k of [1,-1]){ const a=[k*s.p[j][0],s.p[j][1],s.z],b=[k*s.p[j+1][0],s.p[j+1][1],s.z],x=[0,s.p[j][1],s.z],y=[0,s.p[j+1][1],s.z],f=m.ouvrant&&m.hayon&&c<0&&j>1?'coffre|caisse':'caisse'; c*k>0?face(f,a,b,y,x):face(f,a,x,y,b); } });
   for(const k in F){ const Q=F[k],pos=[],idx=[],cle=new Map(),som=v=>{ const c=v.map(x=>Math.round(x*2000)).join(); if(!cle.has(c)){ cle.set(c,pos.length/3); pos.push(...v); } return cle.get(c); }; for(let i=0;i<Q.length;i+=4){ const [a,b,c,d]=[som(Q[i]),som(Q[i+1]),som(Q[i+2]),som(Q[i+3])]; idx.push(a,b,c,a,c,d); } const g=new T3.BufferGeometry(); g.setAttribute('position',new T3.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); ajoute(S,k,g); }
   return {z0,z1,A,cote:z=>A[Math.round(cl((z-z0)/(z1-z0),0,1)*n)]};
 }
 function roues(S,m,W){ m.essieux.forEach(z=>[-1,1].forEach(k=>{ const e=m.R>.44?.27:.21,x=k*(W-e/2-.012); let g=new T3.CylinderGeometry(m.R,m.R,e,26); g.rotateZ(Math.PI/2); g.translate(x,m.R,z); ajoute(S,'noir',g); g=new T3.CylinderGeometry(m.R*.66,m.R*.66,.02,22); g.rotateZ(Math.PI/2); g.translate(x+k*(e/2-.004),m.R,z); ajoute(S,'noir',g);
   for(let i=0;i<5;i++){ g=new T3.BoxGeometry(.022,m.R*1.22,.065); g.rotateX(i*Math.PI/5); g.translate(x+k*(e/2+.004),m.R,z); ajoute(S,'alu',g); } g=new T3.TorusGeometry(m.R*.63,.016,6,24); g.rotateY(Math.PI/2); g.translate(x+k*(e/2+.002),m.R,z); ajoute(S,'alu',g); })); }
-function details(S,m,C){ const av=C.z1,ar=C.z0,h=x=>lire(m.toit,x),W=m.W,yA=Math.min(h(av-.14)-.10,m.R*2.05+.10),haut=m.toit.some(p=>p[1]>2.1);
-  [-1,1].forEach(k=>{ boite(S,'feu',W*.36,.10,.12,k*W*.66,yA,av-.055,-k*.22); boite(S,'noir',W*.40,.13,.10,k*W*.66,yA,av-.066,-k*.22);
-    if(haut) boite(S,'rouge',.10,.42,.05,k*W*.79,m.W>1.1?1.1:1.15,ar+.004); else { boite(S,'rouge',W*.38,.10,.10,k*W*.64,Math.min(.95,m.ceint[0][1]-.10),ar+.03,k*.20); }
+function details(S,m,C){ const P0=(k,i)=>m.ouvrant?'porte'+((k>0?0:1)+i*2)+'|':'', av=C.z1,ar=C.z0,h=x=>lire(m.toit,x),W=m.W,yA=Math.min(h(av-.14)-.10,m.R*2.05+.10),haut=m.toit.some(p=>p[1]>2.1);
+  [-1,1].forEach(k=>{ if(m.nom){ boite(S,'feu',W*.32,.07,.10,k*W*.63,yA,av-.043); boite(S,'noir',W*.36,.10,.08,k*W*.63,yA,av-.036); } else { boite(S,'feu',W*.36,.10,.12,k*W*.66,yA,av-.055,-k*.22); boite(S,'noir',W*.40,.13,.10,k*W*.66,yA,av-.066,-k*.22); }
+    if(haut) boite(S,'rouge',.10,.42,.05,k*W*.79,m.W>1.1?1.1:1.15,ar+.004); else { boite(S,'rouge',W*.38,.10,.10,k*W*(m.nom?.62:.64),Math.min(.95,m.ceint[0][1]-.10),ar+(m.nom?.042:.03),m.nom?0:k*.20); }
     // rétroviseurs, poignées, joints de portes
-    const zr=m.vitres[1]-.10,yr=lire(m.ceint,zr)+.09,s=m.W>1.1?2:1; boite(S,'noir',.10,.03,.05,k*(W+.02),yr-.04,zr); boite(S,'caisse',.17*(s>1?.8:1),.12*s,.09,k*(W+.11),yr+.02*s,zr);
-    const P=m.portes||[m.vitres[1]-.18].concat(m.montants,[m.vitres[0]+.12]); P.forEach((z,i)=>{ const q=C.cote(z),y0=q.p[1][1]+.05,y1=q.p[4][1]; boite(S,'noir',.008,y1-y0,.012,k*(W*.992),(y0+y1)/2,z); if(i&&i<3) boite(S,'alu',.02,.028,.15,k*(W+.004),y1-.13,z+.17); }); });
+    const zr=m.vitres[1]-.10,yr=lire(m.ceint,zr)+.09,s=m.W>1.1?2:1; boite(S,P0(k,0)+'noir',.10,.03,.05,k*(W+.02),yr-.04,zr); boite(S,P0(k,0)+'caisse',.17*(s>1?.8:1),.12*s,.09,k*(W+.11),yr+.02*s,zr);
+    const P=m.portes||[m.vitres[1]-.18].concat(m.montants,[m.vitres[0]+.12]); P.forEach((z,i)=>{ const q=C.cote(z),y0=q.p[1][1]+.05,y1=q.p[4][1]; boite(S,P0(k,z>-.36?0:1)+'noir',.008,y1-y0,.012,k*(W*.992),(y0+y1)/2,z); if(i&&i<3) boite(S,P0(k,i-1)+'alu',.02,.028,.15,k*(W+.004),y1-.13,z+.17); }); });
   // calandre, pare-chocs, bas de caisse
-  boite(S,'noir',W*1.02,.10,.05,0,yA-.02,av-.012); boite(S,'noir',W*1.45,.15,.06,0,Math.max(.34,m.bas+.16),av-.03); boite(S,'alu',W*.9,.012,.06,0,yA-.02,av-.008); boite(S,'noir',W*1.5,.16,.06,0,Math.max(.36,m.bas+.16),ar+.02);
-  boite(S,'noir',W*1.62,.30,(av-ar)*.90,0,m.bas+.20,(av+ar)/2); }
+  if(m.cal!==0) boite(S,'noir',W*(m.cal===2?.86:1.02),m.cal===2?.19:.10,.05,0,yA-.02-(m.cal===2?.03:0),av-.012); if(m.barre) boite(S,'rouge',W*1.5,.035,.05,0,Math.min(.97,m.ceint[0][1]-.06),ar+.012); boite(S,'noir',W*1.45,.15,.06,0,Math.max(.34,m.bas+.16),av-.03); if(m.cal!==0) boite(S,'alu',W*(m.cal===2?.8:.9),.012,.06,0,yA-.02,av-.008); boite(S,'noir',W*1.5,.16,.06,0,Math.max(.36,m.bas+.16),ar+.02);
+  if(m.ouvrant){ boite(S,'noir',W*1.62,.05,(av-ar)*.90,0,m.bas+.04,(av+ar)/2); } else boite(S,'noir',W*1.62,.30,(av-ar)*.90,0,m.bas+.20,(av+ar)/2); }
 /* Géométries préparées une fois par modèle, puis partagées par toutes les voitures. */
 const cache={};
 function gabarit(k){ if(cache[k]) return cache[k]; const m=M[k],S=seaux(),C=caisse(S,m); roues(S,m,m.W); details(S,m,C); let l=C.z1-C.z0;
@@ -90,23 +92,64 @@ V.creer=function(st,type,choix){
   if(type==='police'||type==='gendarmerie'){ k=R()<.5?'suv':'berline'; if(k==='suv') k='berline'; col=type==='police'?0xf2f4f5:0x16305f; serv=type; }
   else if(type==='ambulance'){ k='ambulance'; col=0xf4f6f7; serv='ambulance'; } else if(type==='pompiers'){ k=choix||(R()<.5?'ambulance':'cabine'); col=0xb3160f; serv=k==='cabine'?'fourgonPompe':'vsav'; }
   else if(type==='truck'){ if(!k) k='cabine'; col=[0xe8eaeb,0x24477d,0xa52f22,0xd9b23a][R()*4|0]; } else if(type==='bus'){ k='bus'; col=[0x2f7f5f,0x2a5fa8,0xc9ced2][R()*3|0]; }
-  else if(!k){ const x=R(); k=x<.31?'citadine':x<.55?'berline':x<.82?'suv':x<.90?'van':'fourgon'; if(k==='fourgon'&&R()<.6) col=0xeceeef; }
+  else if(!k){ const x=R(); if(!V.marques&&type==='car'&&R()<.75){ k=V.ROULANTS[R()*V.ROULANTS.length|0]; } else k=x<.31?'citadine':x<.55?'berline':x<.82?'suv':x<.90?'van':'fourgon'; if(k==='fourgon'&&R()<.6) col=0xeceeef; }
   const G=gabarit(k),caisseM=new T3.MeshPhongMaterial({color:col,specular:0x555b60,shininess:46}),feu=st._head||(st._head=new T3.MeshBasicMaterial({color:0xfff6dd})),rouge=st._tail||(st._tail=new T3.MeshBasicMaterial({color:0xb01410}));
   for(const q in G.G){ const o=new T3.Mesh(G.G[q],q==='caisse'?caisseM:q==='feu'?feu:q==='rouge'?rouge:q==='fret'?(serv?caisseM:mt.alu):mt[q]); g.add(o); }
   const pl=plaque(),bas=k==='cabine'||k==='bus'?.62:.50; plan(g,pl,.50,.11,0,bas,G.C.z1+.024,0); plan(g,pl,.50,.11,0,k==='cabine'?.60:bas+.06,(k==='cabine'?-5.45:G.C.z0)-.024,Math.PI);
   if(k==='bus') plan(g,mot('12  GARE CENTRALE','#ffb300'),1.7,.24,0,2.78,5.925,0);
-  if(serv) V.SECOURS[serv](st,g,G); else if(k!=='bus'){ g.userData.marque=V.MARQUES[R()<.55?0:1].id; const s=new T3.Group(); signer(s,G,g.userData.marque); s.visible=V.marques; g.add(s); g.userData.signes=s; }
+  if(serv) V.SECOURS[serv](st,g,G); else if(k!=='bus'){ g.userData.marque=V.MARQUES[R()<.55?0:1].id; const s=new T3.Group(); signer(s,G,g.userData.marque); s.visible=V.marques; g.add(s); g.userData.signes=s; if(G.m.nom){ const e=ecriteau(g,G,G.m.nom,1); e.visible=!V.marques; g.userData.nom=G.m.nom; } }
   const cab=k==='cabine'; g.userData.av=G.C.z1+.04; g.userData.ar=cab?5.45:.04-G.C.z0; g.userData.len=g.userData.av+g.userData.ar; g.userData.larg=G.m.W*2; g.userData.masse=G.m.masse*(serv==='fourgonPompe'?1.25:1); g.userData.modele=k; st.scene.add(g); return g;
 };
 V.gabarit=gabarit;
+/* Nom du modèle en toutes lettres à l'arrière : un mot, pas un logo */
+function ecriteau(g,G,nom,sens,y){ const C=G.C; return plan(g,mot(nom,'#dfe3e6'),Math.min(1.0,.062*nom.length),.095,0,y||(G.m.W>.95&&G.m.toit[0][1]>1?1.02:.80),C.z0-.028,Math.PI); }
+/* ---------- Carrosserie d'un modèle de marque, à partir de ses dimensions publiées ----------
+   Repère : le conducteur est vers z = 0, la base du pare-brise en z = 1,25 (comme dans l'habitacle), l'avant vers +z.
+   Exacts [RÉFÉRENCÉ] : longueur, largeur, hauteur, empattement, rayon des roues. Lignes de toit et de caisse [ESTIMÉ] selon la forme. */
+const FORMES={ // cap : essieu avant → pare-brise ; hc : base du pare-brise ; run : longueur du pare-brise ; ce : ceinture ; av : largeur du pavillon
+  tri:{cap:.46,hc:.70,run:.86,ce:.640,pav:.67,bas:.17}, fast:{cap:.42,hc:.69,run:.92,ce:.635,pav:.67,bas:.16}, break:{cap:.42,hc:.69,run:.86,ce:.635,pav:.69,bas:.17}, mono:{cap:.36,hc:.66,run:.82,ce:.60,pav:.73,bas:.24},
+  suv:{cap:.42,hc:.68,run:.74,ce:.635,pav:.71,bas:.25}, suvc:{cap:.40,hc:.67,run:.84,ce:.63,pav:.69,bas:.22}, van:{cap:.30,hc:.615,run:.78,ce:.545,pav:.81,bas:.22}, hyper:{cap:.20,hc:.74,run:.98,ce:.68,pav:.60,bas:.10} };
+V.profil=function(v,centre){ const f=FORMES[v.forme],d=v.dim,H=d.H,rwd=v.motrices!=='av'&&v.forme!=='van'&&v.forme!=='hyper'&&v.type!=='electrique',zc=1.25,cap=f.cap+(rwd?.10:0)-(v.type==='electrique'?.06:0),av=zc+cap+d.po,ar=av-d.L,e1=av-d.po,e2=e1-d.emp,hc=f.hc*H,ht=zc-f.run;
+  const hy=v.forme==='hyper',haut=[[ht-.95,H],[ht-.32,H*.995],[ht,H*.955],[zc,hc],[av-.36-(hy?.3:0),hc-(hy?.17:.13)],[av-.09,hc-(hy?.34:.21)],[av,hc-(hy?.46:.29)]]; let P,zh,yh,fin;
+  if(v.forme==='tri'){ const zb=e2-.40,hd=.725*H; P=[[ar,.42*H],[ar+.03,hd-.13],[ar+.15,hd-.03],[zb,hd],[zb+.74,H*.945],[zb+1.15,H*.985]]; zh=zb-.02; yh=hd; fin=zb+.08; }
+  else if(hy){ P=[[ar,.46*H],[ar+.05,.68*H],[ar+.35,.76*H],[e2+.15,.86*H],[e2+.80,.965*H]]; zh=e2+.55; yh=.93*H; fin=-.55; }
+  else { const T={fast:[[.05,.66],[.24,.735],[.80,.865],[1.45,.965]],break:[[.03,.62],[.12,.70],[.36,.93],[.70,.975]],mono:[[.03,.62],[.10,.72],[.28,.94],[.60,.985]],suv:[[.03,.60],[.12,.69],[.46,.905],[.85,.97]],suvc:[[.04,.62],[.18,.70],[.62,.865],[1.10,.955]],van:[[.03,.55],[.07,.72],[.16,.955],[.40,.99]]}[v.forme]; P=[[ar,.40*H]].concat(T.map(q=>[ar+q[0],q[1]*H])); zh=ar+T[3][0]-.02; yh=lire(P,zh); fin=ar+(v.forme==='fast'||v.forme==='suvc'?T[2][0]:T[2][0]+.10); }
+  const lu=v.forme==='tri'?[e2-.38,e2+.32]:hy?[e2+.18,e2+.72]:v.forme==='fast'?[ar+.34,ar+1.30]:v.forme==='suvc'?[ar+.22,ar+.98]:v.forme==='suv'?[ar+.14,ar+.62]:v.forme==='van'?[ar+.07,ar+.20]:[ar+.12,ar+.40]; // lunette arrière
+  const o=centre?(av+ar)/2:0,D=L=>L.map(q=>[q[0]-o,q[1]]),toit=P.concat(haut.filter(q=>q[0]>P[P.length-1][0]+.12)),c=f.ce*H;
+  return {n:v.n,nom:v.n,W:d.W/2,bas:f.bas,toit:D(toit),ceint:D([[ar-.1,c+.035],[0,c],[zc,c-.03]]),vh:.36*H,pav:f.pav,vitres:[fin-o,zc-.10-o],montants:[-.345].concat(fin<-1.5?[-1.29]:[],fin<-2.0?[-2.0]:[]).map(z=>z-o),portes:hy?[1.0-o,-.345-o]:[1.0,-.345,-1.315].map(z=>z-o),essieux:[e1-o,e2-o],glaces:[[ht+.03-o,zc-.02-o],lu.map(z=>z-o)],R:d.R,masse:v.m,pas:centre?.075:.045,
+    cal:v.type==='electrique'?0:hy?1:v.d&&/BMW|Mercedes|Audi|Lexus/.test(v.marque)?2:1,barre:v.type==='electrique',hayon:v.portes>4||hy,repere:{av,ar,zc,hc,zh,yh}}; };
+V.ROULANTS=[]; VOITURES.liste.forEach(v=>{ if(!v.dim) return; M[v.id]=V.profil(v,true); if(v.en!=='x') V.ROULANTS.push(v.id); });
+/* La voiture du chauffeur vue de l'extérieur : mêmes tôles, avec portes, capot et coffre articulés. L'habitacle reste commun à tous les modèles. */
+V.carrosser=function(st,o,zone,agir){ const v=st.voiture,m=V.profil(v),r=m.repere,W=m.W,S={},hy=v.forme==='hyper';
+  m.ouvrant=(k,j,z,c,g)=>{ if(j>=6&&z>r.zc+.03&&z<r.av-.24) return 'capot|'+k; if(j>=6&&z<r.zh&&z>r.ar+(m.hayon?0:.10)) return 'coffre|'+k; if(j>=1&&j<=4&&z<1.0&&z>(hy?-.345:-1.315)) return 'porte'+((c>0?0:1)+(z<-.345?2:0))+'|'+k; return k; };
+  const C=caisse(S,m); roues(S,m,W); details(S,m,C);
+  const X=st.ext=new T3.Group(); X.rotation.y=Math.PI; X.visible=false; o.sc.add(X);
+  const std=(c,p)=>new T3.MeshStandardMaterial(Object.assign({color:c,envMap:o.m.E,side:T3.DoubleSide},p)),mt={caisse:o.m.carros,noir:std(0x14161a,{roughness:.5}),alu:o.m.alu,vitre:std(0x182228,{roughness:.06,metalness:.1,transparent:true,opacity:hy?.86:.42,depthWrite:false}),feu:new T3.MeshBasicMaterial({color:0xcfd6da}),rouge:new T3.MeshBasicMaterial({color:0x5a0f0c})};
+  const char=(x,y,z)=>{ const g=new T3.Group(),q=new T3.Group(); g.position.set(x,y,z); q.position.set(-x,-y,-z); g.add(q); X.add(g); return {g,q}; };
+  const P={capot:char(0,r.hc,r.zc+.03),coffre:char(0,r.yh,r.zh)}; for(let i=0;i<(hy?2:4);i++) P['porte'+i]=char((i%2?-1:1)*W*.96,0,i<2?1.0:-.345); st.marq=P; st.phares=[]; st.arriere=[]; st.clignos=[];
+  for(const k in S){ if(!S[k].length) continue; const [a,b]=k.includes('|')?k.split('|'):[null,k],g=fusion(S[k]); g.userData={}; const q=new T3.Mesh(g,mt[b]); if(b==='vitre'){ q.renderOrder=6; if(a&&a.startsWith('porte')) P[a].vitre=q; } if(b==='feu') st.phares.push(q); if(b==='rouge') st.arriere.push(q); (a?P[a].q:X).add(q); }
+  const B=(w,h,l,x,y,z,mat)=>{ const q=new T3.Mesh(new T3.BoxGeometry(w,h,l),mat); q.position.set(x,y,z); X.add(q); return q; },yf=m.R*2.05-.03;
+  [-1,1].forEach(k=>[[r.av-.10,yf],[r.ar+.06,.66]].forEach(([z,y])=>st.clignos.push([B(.05,.045,.12,k*(W*.86),Math.min(y,lire(m.toit,z)-.10),z,new T3.MeshBasicMaterial({color:0x5a3a08})),-k])));
+  // sous le capot et dans le coffre : volumes simples, sans pièce copiée ; un modèle électrique n'a pas de moteur thermique à montrer
+  B(W*1.5,.03,r.av-r.zc-.25,0,.46,(r.av+r.zc)/2,mt.noir); if(v.type==='electrique') B(W*.9,.20,.42,0,.58,r.zc+.38,std(0x2a2e33,{roughness:.9})); else if(!hy){ B(.62,.20,.46,-.10,.60,r.zc+.42,o.m.laque); B(.26,.16,.22,.42,.60,r.zc+.34,o.m.alu); } B(W*1.5,.03,Math.max(.3,(m.hayon?r.zh:r.zh)-r.ar-.1),0,.52,(r.zh+r.ar)/2,mt.noir);
+  const om=new T3.Mesh(new T3.PlaneGeometry(W*2.5,v.dim.L*1.1),new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.34,depthWrite:false})); om.rotation.x=-Math.PI/2; om.position.set(0,.012,(r.av+r.ar)/2); X.add(om);
+  const pl=plaque(),arr=P.coffre.q; plan(X,pl,.50,.11,0,.50,r.av+.024,0); plan(arr,pl,.50,.11,0,.60,r.ar-.024,Math.PI); if(V.marques){ const e=V.embleme(V.marqueDe(v).id),j=V.marqueDe(v).id==='j3ds'; plan(X,e,j?.20:.36,j?.10:.09,0,yf+.10,r.av+.028,0); plan(arr,e,j?.20:.36,j?.10:.09,0,.76,r.ar-.028,Math.PI); } else ecriteau(arr,{C:{z0:r.ar},m},v.n,1,.76);
+  zone(P.capot.q,W*1.6,.12,r.av-r.zc-.4,0,r.hc-.04,(r.av+r.zc)/2-.05,'Capot',agir.capot); zone(P.coffre.q,W*1.5,m.hayon?.5:.12,.30,0,m.hayon?r.yh*.72:r.yh,m.hayon?r.ar+.14:(r.zh+r.ar)/2,m.hayon?'Hayon':'Coffre',agir.coffre);
+  for(let i=0;i<(hy?2:4);i++) zone(P['porte'+i].q,.10,.14,.26,(i%2?-1:1)*(W+.01),lire(m.ceint,0)-.13,(i<2?-.345:-1.315)+.17,'Poignée extérieure, porte',()=>agir.porte(i));
+  st.car.dim={av:r.av,ar:-r.ar,ga:W,dr:W}; st.cabine=o.G; st.cabMat=[o.m.carros,o.m.tissu,st.verre]; };
+/* Bascule entre l'intérieur et l'extérieur : la carrosserie du modèle remplace la tôle et le pavillon de l'habitacle commun, ajusté à sa largeur. */
+V.dehors=function(st){ if(!st.marq) return; const d=st._deh,D=st.voiture.dim,hy=st.voiture.forme==='hyper'; if(!st.cabMasq){ st.cabMasq=[]; st.cabine.traverse(q=>{ if((q.isMesh&&(st.cabMat.includes(q.material)||Math.abs(q.position.x)>.93&&!q.userData.act))||q.isLine||(hy&&q.isMesh&&q.position.z>.7&&!q.userData.act)||(hy&&st.essuie.includes(q))||(q.isGroup&&Math.abs(q.position.x)>1)) st.cabMasq.push(q); }); } st.cabMasq.forEach(q=>{ q.visible=!d; }); st.cabine.scale.set(d?D.W/2*.94/.90:1,d&&!hy?Math.min(1,(D.H-.05)/1.45):1,1); const b=d&&hy?-(1.44-D.H):0; st.sc2.position.y=b; st.ext.position.y=-b; };
+V.ouvrants=function(st,e){ const P=st.marq,f=q=>q*q*(3-2*q); for(let i=0;i<4;i++){ const p=P['porte'+i]; if(!p) continue; p.g.rotation.y=(i%2?1:-1)*(i<2?1.12:1.02)*f(e.porte[i]); if(p.vitre) p.vitre.position.y=-.48*e.vitre[i]; } P.capot.g.rotation.x=-e.capot*.95; P.coffre.g.rotation.x=e.coffre*(st.voiture.portes>4?1.25:1.05); };
 V.gyrophares=(g,actif,t)=>{ const k=Math.floor(t*5)%2; g.userData.gyro.forEach((m,i)=>m.material.color.setHex(actif&&i%2===k?0x4a8cff:0x10204a)); };
 /* Choix gardé sur l'appareil ; il s'applique à la conduite suivante. */
 V.lire=()=>{ try{ V.marques=localStorage.getItem('vtc-marques')==='1'; }catch(e){} return V.marques; };
 V.choisir=x=>{ V.marques=!!x; try{ localStorage.setItem('vtc-marques',x?'1':'0'); }catch(e){} };
 /* Emblème de la voiture du chauffeur : volant, calandre, coffre */
-V.marqueDe=v=>v.id==='citadine'||v.id==='gt'?V.MARQUES[1]:V.MARQUES[0];
-V.nom=v=>V.marques?V.marqueDe(v).n+' · '+v.n:v.n;
-V.signerChauffeur=(st,X)=>{ if(!V.marques) return; const id=V.marqueDe(st.voiture).id,e=V.embleme(id),w=id==='j3ds'?.20:.36,h=id==='j3ds'?.10:.09; plan(X,e,w,h,0,.70,-2.822,Math.PI); plan(X,e,w,h,0,.70,2.722,0); };
+V.marqueDe=v=>v.dim?V.MARQUES[VOITURES.liste.indexOf(v)%2]:v.id==='citadine'||v.id==='gt'?V.MARQUES[1]:V.MARQUES[0];
+V.nom=v=>V.marques?V.marqueDe(v).n+' · '+(v.generique||v.n):v.n;
+/* Nom court pour le bandeau de conduite */
+V.court=v=>{ if(!v.dim) return v.n; const n=v.n.replace('-Benz',''); return n.length>19?v.modele:n; };
+V.signerChauffeur=(st,X,av,ar,y)=>{ if(!V.marques) return; const id=V.marqueDe(st.voiture).id,e=V.embleme(id),w=id==='j3ds'?.20:.36,h=id==='j3ds'?.10:.09; plan(X,e,w,h,0,av?.62:.70,av||-2.822,Math.PI); plan(X,e,w,h,0,y||.70,ar||2.722,0); };
 /* Bouton à deux états, à placer avant chaque lancement */
 V.bouton=()=>`<button type="button" class="sec marques" role="switch" aria-checked="${V.marques}" data-marques><span class="mq" aria-hidden="true"></span><span>Marques fictives</span></button>`;
 V.basculer=()=>{ V.choisir(!V.marques); document.querySelectorAll('[data-marques]').forEach(b=>b.setAttribute('aria-checked',V.marques)); document.querySelectorAll('[data-nomauto]').forEach(b=>{ b.textContent=V.nom(VOITURES.trouver(b.dataset.nomauto)); }); };

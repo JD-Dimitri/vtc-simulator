@@ -14,7 +14,7 @@ Pour aller plus loin|Go further|さらに進む|Per approfondire|للمزيد|م
 Examens|Exams|試験|Esami|الامتحانات|امتحانات
 Métier|Business|仕事|Professione|المهنة|پیشہ
 Marques fictives|Fictional brands|架空ブランド|Marchi di fantasia|علامات تجارية خيالية|فرضی برانڈز
-Marques fictives : les voitures portent les emblèmes J3DS et Velocity VTC Coopt, deux marques inventées pour le jeu. Sinon, elles roulent sans marque.|Fictional brands: cars carry the J3DS and Velocity VTC Coopt emblems, two brands invented for the game. Otherwise, they drive unbranded.|架空ブランド：車にはゲーム用に作られた2つのブランド、J3DS と Velocity VTC Coopt のエンブレムが付きます。オフの場合、ブランドなしで走ります。|Marchi di fantasia: le auto portano gli emblemi J3DS e Velocity VTC Coopt, due marchi inventati per il gioco. Altrimenti circolano senza marchio.|علامات تجارية خيالية: تحمل السيارات شعاري J3DS وVelocity VTC Coopt، وهما علامتان ابتُكرتا للعبة. وإلا فإنها تسير بلا علامة.|فرضی برانڈز: گاڑیوں پر J3DS اور Velocity VTC Coopt کے نشان ہوتے ہیں، یہ دو برانڈ کھیل کے لیے بنائے گئے ہیں۔ ورنہ گاڑیاں بغیر برانڈ کے چلتی ہیں۔
+Marques fictives : les voitures portent les emblèmes J3DS et Velocity VTC Coopt, deux marques inventées pour le jeu. Sinon, une partie d’entre elles portent le nom de leur vrai modèle.|Fictional brands: cars carry the J3DS and Velocity VTC Coopt emblems, two brands invented for the game. Otherwise, some of them show the name of their real model.|架空ブランド：車にはゲーム用に作られた2つのブランド、J3DS と Velocity VTC Coopt のエンブレムが付きます。オフの場合、一部の車に実在のモデル名が表示されます。|Marchi di fantasia: le auto portano gli emblemi J3DS e Velocity VTC Coopt, due marchi inventati per il gioco. Altrimenti, alcune mostrano il nome del loro vero modello.|علامات خيالية: تحمل السيارات شعاري J3DS وVelocity VTC Coopt، وهما علامتان ابتُكرتا للعبة. وإلا فإن بعضها يحمل اسم طرازه الحقيقي.|فرضی برانڈز: گاڑیوں پر J3DS اور Velocity VTC Coopt کے نشان ہوتے ہیں، جو کھیل کے لیے بنائے گئے۔ ورنہ کچھ گاڑیوں پر ان کے اصل ماڈل کا نام ہوتا ہے۔
 Formation|Training|講座一覧|Formazione|التكوين|تربیت
 Code de la route|Traffic rules|交通規則|Codice della strada|قانون السير|ٹریفک قوانین
 Passagers|Passengers|乗客|Passeggeri|الركاب|مسافر
@@ -43,7 +43,7 @@ Groupes et bagages : chargement et gabarit.|Groups and luggage: loading and vehi
 Rampe, ancrage du fauteuil, accompagnement.|Ramp, wheelchair anchoring, assistance.|スロープ、車いす固定、介助。|Rampa, ancoraggio della sedia, accompagnamento.|المنحدر، تثبيت الكرسي، المرافقة.|ریمپ، وہیل چیئر باندھنا، مدد۔
 Disponible|Available|利用可能|Disponibile|متاح|دستیاب
 Prévu|Planned|予定|Previsto|مُخطّط|منصوبے میں
-La citadine électrique et les voitures du mode fantaisiste se choisissent dans le simulateur.|The electric city car and the fantasy-mode cars are chosen in the simulator.|電気シティカーとファンタジーモードの車はシミュレーターで選べます。|L’utilitaria elettrica e le auto della modalità fantasia si scelgono nel simulatore.|تُختار سيارة المدينة الكهربائية وسيارات الوضع الخيالي داخل المحاكي.|الیکٹرک سٹی کار اور تصوراتی موڈ کی گاڑیاں سمیولیٹر میں چنی جاتی ہیں۔
+BMW, Mercedes, Toyota, Lexus et d’autres marques se choisissent dans le simulateur.|BMW, Mercedes, Toyota, Lexus and other makes are chosen in the simulator.|BMW、メルセデス、トヨタ、レクサスなどの車はシミュレーターで選べます。|BMW, Mercedes, Toyota, Lexus e altre marche si scelgono nel simulatore.|تُختار سيارات بي إم دبليو ومرسيدس وتويوتا ولكزس وغيرها داخل المحاكي.|بی ایم ڈبلیو، مرسڈیز، ٹویوٹا، لیکسس اور دیگر گاڑیاں سمیولیٹر میں چنی جاتی ہیں۔
 Apprendre et s’entraîner|Learn and practice|学ぶ・練習する|Imparare ed esercitarsi|التعلّم والتدرّب|سیکھیں اور مشق کریں
 La formation, fiche par fiche|Training, one sheet at a time|1枚ずつ進める講座|La formazione, scheda per scheda|التكوين، بطاقة ببطاقة|تربیت، ایک ایک سبق
 46 fiches en trois étapes : comprendre, voir, essayer.|46 sheets in three steps: understand, see, try.|46枚、3段階：理解する、見る、試す。|46 schede in tre tappe: capire, vedere, provare.|46 بطاقة في ثلاث مراحل: الفهم، المشاهدة، التجربة.|46 اسباق، تین مرحلے: سمجھیں، دیکھیں، آزمائیں۔
@@ -283,6 +283,15 @@ Hypercar seize cylindres|Sixteen-cylinder hypercar|16気筒ハイパーカー|Hy
 Hypercar ultralégère|Ultralight hypercar|超軽量ハイパーカー|Hypercar ultraleggera|سيارة خارقة فائقة الخفة|انتہائی ہلکی ہائپر کار
 Simulation fantaisiste — à ne pas reproduire|Fantasy simulation — do not reproduce|ファンタジーシミュレーション — まねしないでください|Simulazione di fantasia — da non riprodurre|محاكاة خيالية — لا تقلدها|خیالی نقلی — اس کی نقل نہ کریں
 Simulation fantaisiste|Fantasy simulation|ファンタジー走行|Simulazione di fantasia|محاكاة خيالية|تصوراتی سمیولیشن
+Électrique|Electric|電気|Elettrica|كهربائية|برقی
+Diesel|Diesel|ディーゼル|Diesel|ديزل|ڈیزل
+Hybride|Hybrid|ハイブリッド|Ibrida|هجينة|ہائبرڈ
+GPL|LPG|LPG|GPL|غاز البترول المسال|ایل پی جی
+Exception|Exotic|特別な車|Eccezione|سيارات استثنائية|غیر معمولی
+Voitures inventées pour le jeu|Cars invented for the game|ゲーム用の架空の車|Auto inventate per il gioco|سيارات مبتكرة للعبة|کھیل کے لیے بنائی گئی گاڑیاں
+Critères VTC remplis|Meets VTC criteria|VTCの基準を満たす|Criteri VTC rispettati|مطابقة لمعايير VTC|VTC معیار پورے
+Modèle approximatif.|Approximate model.|おおよその再現モデルです。|Modello approssimativo.|نموذج تقريبي.|تقریبی ماڈل۔
+Choisir ma voiture|Choose my car|車を選ぶ|Scegliere la mia auto|اختيار سيارتي|میری گاڑی چنیں
 Dehors|Outside|車外|Fuori|الخارج|باہر`.split('\n').forEach(l=>{ const [k,...v]=l.split('|'); TR[k]=v; });
 const plat=s=>s.replace(/\s+/g,' ').trim(), SRC=new WeakMap(), ATTR=['aria-label','placeholder','title','alt'];
 const t9=s=>{ if(LANG==='fr') return s; const v=TR[plat(s)]; return v?v[CODES.indexOf(LANG)]:s; };

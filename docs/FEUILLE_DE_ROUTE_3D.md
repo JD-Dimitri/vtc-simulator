@@ -54,6 +54,9 @@ Cayenne Coupé Electric (première mondiale le 24/04/2026, newsroom.porsche.com)
 étude, et le Boxster électrique est annoncé pour 2027 : à revérifier au moment du lot.
 Sans modèle 3D sous licence, un véhicule original au nom inventé remplace le véhicule de marque.
 
+**Nouvelle décision du propriétaire, 28/12/2026** : ajouter les vraies marques sans attendre. Les 36 modèles de `simulateur/src/donnees/marques.js`
+sont construits par l'application d'après leurs dimensions publiées et présentés comme approximatifs ; l'habitacle reste commun et cela est écrit.
+
 ## Lot 3 bis : équipements interactifs et physique (tous les véhicules, présents et futurs)
 
 Les listes sont des exemples : inventorier d'abord les équipements réels de chaque modèle. Une commande sans

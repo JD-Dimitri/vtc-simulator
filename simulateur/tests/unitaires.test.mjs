@@ -8,6 +8,7 @@ const ctx = vm.createContext({ window: {}, console, document: { createElement: (
 ctx.window = ctx;
 const executer = (code) => vm.runInContext(code, ctx);
 executer(lire('panneaux.js'));
+executer(lire('donnees/marques.js') + ';globalThis.MARQUES_REELLES=MARQUES_REELLES;');
 executer(lire('voitures.js'));
 executer(lire('donnees/cours.js'));
 executer(lire('donnees/fiches.js') + ';globalThis.FICHES=FICHES;');
@@ -88,8 +89,17 @@ test('réglementation : la peine en vigueur depuis le 27/06/2026 est la bonne r�
 
 test('voitures : vitesse maximale, accélération et freinage issus du calcul', () => {
   const V = ctx.VOITURES; const essai = (v) => { let x = 0; const r = {}; for (let t = 0; t < 200; t += 0.01) { const f = V.forces(v, { throttle: 1, brake: 0 }, x); x = Math.min(v.vmax, x + (f.Fd - f.drag - 0.011 * v.m * 9.81) / v.m * 0.01); if (x * 3.6 >= 100 && !r.t100) r.t100 = t; } r.max = x * 3.6; return r; };
-  for (const v of V.liste.slice(1)) { const r = essai(v); assert.ok(Math.abs(r.max - v.vmax * 3.6) < 1, `${v.id} ${r.max}`); assert.ok(r.t100 > (v.rapide ? 2 : 6) && r.t100 < (v.rapide ? 5 : 14), `${v.id} ${r.t100}`); }
+  // 28/12/2026 : les modèles de marque ont un temps publié ; il est contrôlé au plus près, au lieu de la fourchette large des voitures inventées
+  for (const v of V.liste.filter((x) => x.marque)) { const r = essai(v); assert.ok(Math.abs(r.max - v.vmax * 3.6) < 1, `${v.id} ${r.max}`); assert.ok(Math.abs(r.t100 - v.t100) < v.t100 * 0.06, `${v.id} ${r.t100} au lieu de ${v.t100}`); }
+  for (const v of V.liste.slice(1).filter((x) => !x.marque)) { const r = essai(v); assert.ok(Math.abs(r.max - v.vmax * 3.6) < 1, `${v.id} ${r.max}`); assert.ok(r.t100 > (v.rapide ? 2 : 6) && r.t100 < (v.rapide ? 5 : 14), `${v.id} ${r.t100}`); }
   const h = V.trouver('seize'); const sec = V.forces(h, { throttle: 0, brake: 1 }, 30, false).Fb; assert.ok(V.forces(h, { throttle: 0, brake: 1 }, 30, true).Fb < sec * 0.7);
+});
+
+test('modèles de marque : effectifs par énergie, critères VTC, source et valeurs plausibles', () => {
+  const V = ctx.VOITURES, M = V.liste.filter((v) => v.marque), n = (k) => M.filter((v) => v.en === k).length;
+  assert.deepEqual([n('e'), n('d'), n('h'), n('g'), n('x')], [10, 10, 10, 2, 4]); assert.equal(new Set(V.liste.map((v) => v.id)).size, V.liste.length);
+  for (const v of M) { const d = v.dim; assert.match(v.src, /^https:\/\//, v.id); assert.ok(v.places >= 2 && v.m > 1200 && v.SCx > 0.4 && v.SCx < 1.2 && d.R > 0.29 && d.R < 0.42, v.id); assert.ok(d.L - d.emp - d.po > 0.5 && d.L - d.emp - d.po < 1.4, `${v.id} porte-à-faux arrière`); assert.equal(V.vtc(v).ok, v.forme !== 'hyper', v.id); }
+  assert.ok(V.vtc({ ...V.trouver('jogger'), P: 74000 }).non.includes('84 kW')); assert.equal(V.service('520d'), '520d'); assert.equal(V.service('chiron'), 'hybride'); assert.equal(V.service('seize'), 'hybride');
 });
 
 test('langues : chaque texte existe dans les cinq langues', () => {
