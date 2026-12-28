@@ -8,7 +8,8 @@
     "build": "node scripts/construire.mjs",
     "lint": "node scripts/verifier-syntaxe.mjs",
     "test": "node --test tests/unitaires.test.mjs",
-    "test:navigateur": "node tests/navigateur.mjs"
+    "test:navigateur": "node tests/navigateur.mjs",
+    "test:compte": "node tests/compte-telephone.mjs"
   },
   "devDependencies": {
     "@fontsource/barlow-condensed": "5.3.1",

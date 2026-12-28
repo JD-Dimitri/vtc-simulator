@@ -8,7 +8,8 @@ const lisse=x=>{ x=x<0?0:x>1?1:x; return x*x*(3-2*x); }, angle=(a,b)=>Math.atan2
 const porteDe=i=>i===1?1:3, sol=(st,x)=>x>st.api.edgeR(st.T.A[Math.floor(st.car.s)])-st.car.d+.05?.15:0;
 M.actif=st=>!!(st.bord&&st.bord.etat!=='assis');
 M.enMontee=st=>!!(st.bord&&(st.bord.etat==='attend'||st.bord.etat==='monte'));
-M.commencer=function(st){ const n=Object.keys(VIE.equipage(st)).length-1; if(!st.opts.montee||n<1) return; st.bord={etat:'attend',t:0,s0:st.car.s,L:[]}; };
+/* Course acceptée au volant : on roule d'abord jusqu'au client (st.prise, en mètres le long de la route). La montée commence quand la voiture s'arrête à sa hauteur. */
+M.commencer=function(st){ if(st.opts.prise&&st.prise===undefined){ st.prise=st.opts.prise; return; } const n=Object.keys(VIE.equipage(st)).length-1; if(!st.opts.montee||n<1) return; st.bord={etat:'attend',t:0,s0:st.car.s,L:[]}; };
 /* ---------- Placement ---------- */
 /* Place du groupe pour que le bassin assis soit au point voulu, quel que soit le cap */
 function assis(o,x,z,cap){ const p=o.siege.p,k=o.siege.k,c=Math.cos(cap),s=Math.sin(cap); return [x-(p.x*c+p.z*s)*k,z-(-p.x*s+p.z*c)*k]; }
@@ -59,7 +60,13 @@ function sortir(st,p,dt){ const o=st.occ[p.i],b=st.bord,d=porteDe(p.i),e=st.eq,f
   else if(p.k==='salue'){ clip(o,'Idle_Loop'); tourner(o,Math.atan2(-o.g.position.x-.37,-o.g.position.z),dt); o.geste=p.t<2.2?['signe',p.t*9,Math.min(lisse(p.t/.5),lisse((2.2-p.t)/.5))]:null; if(p.t>2.3){ o.geste=null; va('part'); } }
   else if(p.k==='part'){ if(vers(o,2.7,6.4,dt,st)||p.t>1.6) va('fini'); } }
 /* ---------- Chaque pas de simulation ---------- */
-M.maj=function(st,dt){ const b=st.bord; if(!b){ return; } b.t+=dt; const c=st.car;
+M.approche=function(st,dt){ const c=st.car,A=st.api,T=st.T,L=st.attente||(st.attente={});
+  if(!L.g&&VIE.pret&&st.prise-c.s<200){ const p=VIE.equipage(st,true),i=p[4]?4:Object.keys(p).find(k=>k!=='0'),h=i&&VIE.creer(p[i]); if(h){ L.g=new T3.Group(); L.g.add(h.obj); L.g.userData.h=h; h.play('Idle_Loop',0); st.scene.add(L.g); } }
+  if(L.g){ const i=Math.floor(st.prise),w=A.wpos(T,st.prise,A.edgeR(T.A[i])+.8,.15),v=A.wpos(T,c.s,c.d,0),h=L.g.userData.h; L.g.position.set(w[0],w[1],w[2]); L.g.rotation.y=Math.atan2(v[0]-w[0],v[2]-w[2]); L.t=(L.t||0)+dt; if(st.prise-c.s<70) POSTURES.appliquer(h,'signe',L.t*9,1,Math.min(1,L.t/.8)); else L.t=0; }
+  if(Math.abs(c.s-st.prise)<14&&Math.abs(c.v)<.3){ M.finApproche(st); M.commencer(st); A.toast(st,'Client rejoint : la montée commence','ok'); }
+  else if(c.s>st.prise+22){ const s=Math.min(st.endS-400,c.s+160); if(s>c.s+40){ st.prise=s; A.toast(st,'Point de prise en charge dépassé : le client vous rejoint 160 m plus loin','warn'); } else { M.finApproche(st); M.commencer(st); } } };
+M.finApproche=function(st){ st.prise=null; const L=st.attente; if(L&&L.g) VIE.oter(st,L.g); st.attente=null; };
+M.maj=function(st,dt){ if(st.prise!=null) return M.approche(st,dt); const b=st.bord; if(!b){ return; } b.t+=dt; const c=st.car;
   if(M.enMontee(st)&&(Math.abs(c.s-b.s0)>2||Math.abs(c.v)>1.2)){ if(b.etat==='attend'){ b.etat='assis'; return; } M.asseoir(st); return; }
   if(b.etat==='attend'){ const O=st.occ,i=O?Object.keys(O):[]; if(i.length>1&&i.every(k=>O[k].h)&&O[i[1]].siege&&st.eq) preparer(st); else if(b.t>9) b.etat='assis'; return; }
   if(b.etat==='monte'){ b.L.forEach(p=>monter(st,p,dt)); if(b.L.every(p=>p.k==='assis')&&st.eq.porte.every(x=>x<.02)){ b.etat='assis'; regarder(st,'av'); st.api.toast(st,b.L.length>1?'Tout le monde est installé et attaché':'Passager installé et attaché','ok'); } else if(b.t>75) M.asseoir(st); }

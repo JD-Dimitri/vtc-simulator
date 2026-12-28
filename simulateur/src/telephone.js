@@ -16,18 +16,20 @@ T.plan=function(g,tr,x,y,w,h,o){
   const rond=(q,col)=>{ g.fillStyle='#0c1116'; g.beginPath(); g.arc(q[0],q[1],e*2.1,0,7); g.fill(); g.fillStyle=col; g.beginPath(); g.arc(q[0],q[1],e*1.4,0,7); g.fill(); };
   g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip(); g.fillStyle='#10171d'; g.fillRect(x,y,w,h); g.lineCap='round'; g.lineJoin='round';
   ligne(0,fin,'#36424c',e*2); ligne(0,s,'#4c5963',e*1.3); ligne(s,fin,'#5fd0e6',e); rond(P(tr.X[0],tr.Z[0]),'#3ddc84'); rond(P(tr.X[fin],tr.Z[fin]),'#e8322a');
+  if(o.prise!=null){ const q=P(tr.X[o.prise|0],tr.Z[o.prise|0]); rond(q,'#f1ece2'); }
   let v=null; if(o.pos){ v=P(o.pos.x,o.pos.z); g.save(); g.translate(v[0],v[1]); g.rotate(o.pos.cap*Math.PI/180); g.fillStyle='#ffb300'; g.strokeStyle='#0c1116'; g.lineWidth=2; g.beginPath(); g.moveTo(0,-e*2.6); g.lineTo(e*1.8,e*2); g.lineTo(0,e); g.lineTo(-e*1.8,e*2); g.closePath(); g.fill(); g.stroke(); g.restore(); }
   g.restore(); return {P,vehicule:v}; };
 /* Aperçu dans la liste des demandes */
-T.apercu=(cv,o)=>T.plan(cv.getContext('2d'),T.trajet(o),0,0,cv.width,cv.height,{});
-T.etat=st=>{ if(!AIDES.avecClient(st)) return 'Hors course'; if(MONTEE.enMontee(st)) return 'Prise en charge'; if(st.arrivalZone) return 'Point de dépose'; return Math.abs(st.car.v)<.3&&st.car.s<40?'Client à bord':'Course en cours'; };
+T.apercu=(cv,o)=>T.plan(cv.getContext('2d'),T.trajet(o),0,0,cv.width,cv.height,{prise:o.prise});
+T.etat=st=>{ if(!AIDES.avecClient(st)) return st.opts.service?'En service, disponible':'Hors course'; if(st.prise!=null) return 'En route vers le client'; if(MONTEE.enMontee(st)) return 'Prise en charge'; if(st.arrivalZone) return 'Point de dépose'; return Math.abs(st.car.v)<.3&&st.car.s<40?'Client à bord':'Course en cours'; };
 /* Une seule fonction de dessin : écran posé sur le support et vue agrandie */
 T.dessiner=function(st){
+  if(window.APPLI&&APPLI.ecran(st)) { if(st.texT) st.texT.needsUpdate=true; return; } // onglet Courses ou Compte : le support montre la même page que la vue agrandie
   const cv=st.cvT,g=cv.getContext('2d'),W=cv.width,H=cv.height,p=GEO.position(st),o=st.opts,client=AIDES.avecClient(st);
   const ligne=(y,a,b)=>{ g.fillStyle='#a39a8a'; g.font='600 24px '+C; g.fillText(a,28,y); g.fillStyle='#f1ece2'; g.font='600 36px '+C; g.fillText(b,28,y+38,W-56); };
   g.fillStyle='#14171a'; g.fillRect(0,0,W,H); g.textAlign='left'; g.textBaseline='alphabetic'; g.fillStyle='#ff6a5e'; g.font='600 32px '+C; g.fillText(T.etat(st),28,52); g.fillStyle='#f1ece2'; g.textAlign='right'; g.fillText(HABITACLE.heure(st),W-28,52); g.textAlign='left';
-  st.telPlan=T.plan(g,st.T,0,110,W,432,{s:st.car.s,fin:st.endS,pos:p}); g.fillStyle='rgba(8,10,12,.86)'; g.fillRect(0,72,W,38); g.fillStyle='#ffb300'; g.font='600 24px '+C; g.fillText((p.fictive?'Carte fictive · ':'')+p.lieu,28,99,W-56);
-  g.fillStyle='#5fd0e6'; g.font='600 62px '+C; g.fillText(km(p.reste),28,612); g.fillStyle='#a39a8a'; g.font='600 26px '+C; g.textAlign='right'; g.fillText('env. '+Math.max(1,Math.ceil(p.reste/9/60))+' min',W-28,612); g.textAlign='left';
+  st.telPlan=T.plan(g,st.T,0,110,W,432,{s:st.car.s,fin:st.endS,pos:p,prise:st.prise}); g.fillStyle='rgba(8,10,12,.86)'; g.fillRect(0,72,W,38); g.fillStyle='#ffb300'; g.font='600 24px '+C; g.fillText((p.fictive?'Carte fictive · ':'')+p.lieu,28,99,W-56);
+  g.fillStyle='#5fd0e6'; g.font='600 62px '+C; g.fillText(km(p.jusque),28,612); g.fillStyle='#a39a8a'; g.font='600 26px '+C; g.textAlign='right'; g.fillText((st.prise!=null?'client · ':'')+'env. '+Math.max(1,Math.ceil(p.jusque/9/60))+' min',W-28,612); g.textAlign='left';
   ligne(660,'DÉPART',o.depart||'Gare centrale'); ligne(742,'ARRIVÉE',o.arrivee||'Hôtel du Parc');
   if(client){ ligne(824,'CLIENT',(o.clientName||'Mme Laurent')+(o.passagers>1?' · '+o.passagers+' passagers':'')); ligne(906,o.prix?'BAGAGES · PRIX CONVENU':'BAGAGES',(o.bagages||'Aucun')+(o.prix?' · '+o.prix.toFixed(2).replace('.',',')+' €':'')); }
   if(st.texT) st.texT.needsUpdate=true; };
@@ -39,11 +41,13 @@ T.poser=function(st,o,x,y,z,ry){
   A(o.arrondi(.05,.05,.012,.008,.003),m.noir,0,0,-.010); const b=A(new THREE.CylinderGeometry(.006,.008,.08,16),m.noir,0,-.045,-.035); b.rotation.x=.75;
   const q=A(new THREE.BoxGeometry(.085,.165,.03),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),0,0,0); q.userData.nom='Téléphone du chauffeur'; q.userData.act=()=>st.montreTel(st.pTel.hidden); st.zones.push(q);
   g.position.set(x,y,z); g.rotation.set(-.24,ry,0); o.G.add(g); st.tel3=g; };
-/* Vue agrandie : à l'arrêt seulement, le téléphone reste sur son support en roulant */
+/* Vue agrandie : à l'arrêt seulement, le téléphone reste sur son support en roulant.
+   Le contenu (application du chauffeur) est dans appchauffeur.js. Fermer le téléphone ne détruit rien : la page, la saisie et le défilement restent. */
 T.panneau=function(st,E,croix,avant){
-  const p=E('section','p-tel vis','<div class="ecr"></div><p>Même route et même position que l’écran de la voiture.</p>'); p.hidden=true; p.setAttribute('aria-label','Téléphone du chauffeur'); st.pTel=p;
-  st.montreTel=o=>{ if(o&&Math.abs(st.car.v)>.4){ st.api.toast(st,'Le téléphone reste sur son support : arrêtez-vous pour l’agrandir','warn'); return; } avant(o); p.hidden=!o; if(o){ st.cvT.setAttribute('role','img'); p.querySelector('.ecr').append(st.cvT); T.maj(st); } st.root.querySelectorAll('[data-a="tel"]').forEach(b=>b.setAttribute('aria-expanded',!!o)); };
+  const p=E('section','p-tel vis','<div class="ecr"></div>'); p.hidden=true; p.setAttribute('aria-label','Téléphone du chauffeur'); st.pTel=p;
+  st.montreTel=o=>{ if(o&&Math.abs(st.car.v)>.4){ st.api.toast(st,'Le téléphone reste sur son support : arrêtez-vous pour l’agrandir','warn'); return; } avant(o); p.hidden=!o; if(o){ st.cvT.setAttribute('role','img'); APPLI.ouvrir(st); T.maj(st); } st.root.querySelectorAll('[data-a="tel"]').forEach(b=>b.setAttribute('aria-expanded',!!o)); };
   croix(p,()=>st.montreTel(false)); };
-T.maj=function(st){ if(!st.cvT) return; T.dessiner(st); if(st.pTel.hidden) return; if(Math.abs(st.car.v)>.4){ st.montreTel(false); return; } st.cvT.setAttribute('aria-label',T.etat(st)+', reste '+km(GEO.position(st).reste)); };
+T.maj=function(st){ if(!st.cvT) return; T.dessiner(st); if(st.pTel.hidden) return; if(Math.abs(st.car.v)>.4){ st.montreTel(false); return; } APPLI.maj(st); st.cvT.setAttribute('aria-label',T.etat(st)+', reste '+km(GEO.position(st).jusque)); };
+T.km=km;
 window.TELEPHONE=T;
 })();

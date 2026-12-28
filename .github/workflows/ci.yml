@@ -104,6 +104,13 @@ jobs:
           VTC_ESSAI_DSN: mysql:host=127.0.0.1;dbname=vtc;charset=utf8mb4
           VTC_ESSAI_UTILISATEUR: vtc
           VTC_ESSAI_MDP: essai
+      - name: Compte dans le téléphone du chauffeur (navigateur et serveur réels)
+        working-directory: simulateur
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run test:compte
 
   backend:
     needs: socle

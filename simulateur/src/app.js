@@ -348,7 +348,7 @@ VIEWS.chauffeur=function(){
   <div class="card" style="margin-top:12px"><div class="row"><b>Conditions :</b>
    <select id="sm" style="max-width:140px"><option value="sec">Temps sec</option><option value="pluie" ${SHIFT.meteo==='pluie'?'selected':''}>Pluie</option></select>
    <label class="row small"><input type="checkbox" id="sn" ${SHIFT.nuit?'checked':''}> Nuit</label><label class="row small"><input type="checkbox" id="sh" ${SHIFT.hiver?'checked':''}> Hiver (loi Montagne)</label>
-   ${VEHICULES.bouton()}<button class="sec sm" onclick="OFFERS=genOffers();route()">Actualiser les demandes</button><button class="sec sm" onclick="S.day++;OFFERS=null;save();route()">Terminer la journée</button></div></div>
+   ${VEHICULES.bouton()}<button class="sm" onclick="prendreService()">Attendre une course au volant</button><button class="sec sm" onclick="OFFERS=genOffers();route()">Actualiser les demandes</button><button class="sec sm" onclick="S.day++;OFFERS=null;save();route()">Terminer la journée</button></div></div>
   <h2>Demandes de course</h2>
   ${OFFERS.map((o,i)=>`<div class="card offer" style="margin-bottom:10px"><canvas class="plan" width="300" height="200" data-plan="${i}" role="img" aria-label="Trajet de la course, du départ en vert à l’arrivée en rouge"></canvas><div><b>${esc(o.nom)}</b> ${o.direct?'<span class="tag ok">Client direct (sans commission)</span>':'<span class="tag">Plateforme · '+S.params.commission+' %</span>'}${o.night?' <span class="tag warn">Nuit</span>':''}<br><span class="small muted">${esc(o.client)} · <span class="stars">★</span> ${num(o.rating,1)} · approche ${num(o.approche,1)} km à vide · course ≈ ${num(o.km,1)} km, ${Math.round(o.min)} min · ${(o.pers||1)>1?o.pers+' passagers':'1 passager'} · bagages : ${o.bagages.toLowerCase()}</span></div><div style="text-align:right"><div class="big" style="font-size:22px">${eur(o.prix)}</div><div class="small muted">${o.direct?'sans commission':eur(o.net)+' après commission'}</div><button class="sm" onclick="acceptOffer(${i})">Accepter</button></div></div>`).join('')}
   <p class="small muted">Chaque course alimente automatiquement la <a href="#gestion">plateforme de gestion</a> : livre des recettes, charges, tableau de bord et notes.</p>`;
@@ -356,13 +356,16 @@ VIEWS.chauffeur=function(){
   $('#sm').onchange=e=>SHIFT.meteo=e.target.value; $('#sn').onchange=e=>SHIFT.nuit=e.target.checked; $('#sh').onchange=e=>{ SHIFT.hiver=e.target.checked; OFFERS=genOffers(); route(); }; // l'hiver change la route : nouvelles demandes
 };
 function priceFor(km,min){ const p=S.params; return r2(Math.max(p.minimum,p.priseEnCharge+p.parKm*km+p.parMin*min)); }
+/* Une course reçue au volant commence par un vrai trajet d'approche : 300 m de route, puis le client. La route complète est calculée une seule fois, avec la demande. */
+const APPROCHE=300;
+function avecApproche(o){ if(!o.prise){ const z=o.zones[0]; o.zones=[Object.assign({},z,{len:APPROCHE}),...o.zones]; o.prise=APPROCHE; o.trace=null; } return o; }
 function genOffers(){
   return shuffle(RIDES).slice(0,3).map(r=>{ const zones=r.zones(), graine=1+(Math.random()*1e9|0); const len=zones.reduce((s,z)=>s+z.len,0); const km=len/1000; const min=km/r.speed*60+2; const direct=Math.random()<0.2;
     const prix=direct?Math.ceil(priceFor(km,min)*1.1):priceFor(km,min); const net=direct?prix:prix*(1-S.params.commission/100);
     return {pers:pick(r.k==='aero'||r.k==='ski'?[1,2,2,3,4]:[1,1,1,2,2,3]),bagages:r.k==='aero'||r.k==='ski'?pick(['2 valises','3 valises']):r.k==='village'?'1 valise':'Aucun',k:r.k,nom:r.nom,zones,graine,hiver:SHIFT.hiver,km,min,prix,net,direct,night:!!r.night||SHIFT.nuit,client:pick(CLIENTS),rating:4.2+Math.random()*0.8,approche:0.5+Math.random()*4}; });
 }
 function acceptOffer(i){
-  const o=OFFERS[i]; const night=o.night, rain=SHIFT.meteo==='pluie';
+  const o=OFFERS[i]; o.volant=Drive.isRunning(); const night=o.night, rain=SHIFT.meteo==='pluie';
   const english=o.client.startsWith('Mr')||o.client.startsWith('Mrs');
   modal(`<h3>Prise en charge : ${esc(o.client)}</h3><p class="small muted">${esc(o.nom)} · ${eur(o.prix)}</p>
   <div class="q"><div class="qt">Accueil</div>${optList('w1',[english?'« Good '+(night?'evening':'morning')+', I’m your driver. '+(o.bagages==='Aucun'?'Where are we going? »':'May I help you with your luggage? »'):o.bagages==='Aucun'?'« Bonjour, je suis votre chauffeur. Vous avez bien réservé pour '+o.nom.split(' → ')[1]+' ? »':'« Bonjour, je suis votre chauffeur. Puis-je vous aider avec vos bagages ? »','Je fais signe au client de monter, sans descendre'],'radio')}</div>
@@ -377,13 +380,13 @@ function acceptOffer(i){
       {who:o.client,text:'C’est une hybride ? Elle est vraiment silencieuse !',choices:[{t:'Oui, c’est une hybride : en ville, elle roule souvent en électrique.',pts:1,fb:'Échange agréable'},{t:'(Vous ne répondez pas.)',pts:0,fb:'Manque de courtoisie'}]}
     ];
     const events=shuffle(evPool).slice(0,2).map((e,k)=>Object.assign({at:0.25+k*0.35},e));
-    Drive.start({root:$('#drive'),montee:true,mode:'work',zones:o.zones,seed:o.graine,prix:o.prix,events,clientName:o.client,passagers:o.pers||1,bagages:o.bagages,depart:o.nom.split(' → ')[0],arrivee:o.nom.split(' → ')[1],signHints:false,weather:SHIFT.meteo,night,winter:o.hiver,clockStart:night?22.6:(8+Math.random()*9),temp:SHIFT.hiver?-2:14,onEnd:res=>finishRide(o,res,acc)});
+    APPLI.va('trajet'); $('#drive').style.display=''; Drive.start({root:$('#drive'),montee:true,mode:'work',prise:o.prise,zones:o.zones,seed:o.graine,prix:o.prix,events,clientName:o.client,passagers:o.pers||1,bagages:o.bagages,depart:o.nom.split(' → ')[0],arrivee:o.nom.split(' → ')[1],signHints:false,weather:SHIFT.meteo,night,winter:o.hiver,clockStart:night?22.6:(8+Math.random()*9),temp:SHIFT.hiver?-2:14,onEnd:res=>finishRide(o,res,acc)});
   };
 }
 function finishRide(o,res,acc){
   const p=S.params;
-  const kmC=res.dist/1000, kmV=o.approche;
-  const fuelL=res.fuelL+kmV*p.conso/100;
+  const kmV=o.prise?Math.min(res.dist,o.prise)/1000:o.approche, kmC=Math.max(0,res.dist/1000-(o.prise?kmV:0)); // l'approche roulée est à vide
+  const fuelL=res.fuelL+(o.prise?0:kmV*p.conso/100);
   const done=res.arrived;
   let note=5; note-=Math.min(2,res.harsh*0.3); note-=Math.min(2,res.faults.filter(f=>!f.elim).length*0.15); note-=res.faults.filter(f=>f.elim).length*0.8;
   const dl=res.dialogs||[]; note-=dl.filter(x=>x.pts<0.5).length*0.4; note+=(acc-1)*0.3; note=Math.max(1,Math.min(5,Math.round(note*10)/10));
@@ -405,7 +408,7 @@ function finishRide(o,res,acc){
   <table class="tbl"><tr><td>Prix payé par le client, TTC</td><td>${eur(prix)}</td></tr><tr><td>Chiffre d’affaires HT</td><td>${eur(hx(prix,S.ent.franchise?0:10))}</td></tr><tr><td>Commission${S.ent.franchise?'':' HT'}</td><td>− ${eur(hx(com,S.ent.franchise?0:20))}</td></tr><tr><td>Carburant${S.ent.franchise?'':' HT'} (${num(fuelL,2)} L, ${num(kmC+kmV,1)} km dont ${num(kmV,1)} à vide)</td><td>− ${eur(hx(course.fuelCost,S.ent.franchise?0:20))}</td></tr><tr><th>Marge de la course sur ses coûts variables</th><th>${eur(hx(prix,S.ent.franchise?0:10)-hx(com,S.ent.franchise?0:20)-hx(course.fuelCost,S.ent.franchise?0:20))}</th></tr>${fines.map(f=>`<tr><td>${esc(f.type)}${f.points?' (−'+f.points+' pt)':''}</td><td>− ${eur(f.amende)}</td></tr>`).join('')}</table><p class="small muted">Ce n’est pas encore votre bénéfice : cette marge doit payer l’assurance, le véhicule, le téléphone et les cotisations. Tarifs et contrôles simulés.</p>
   ${INFRACTIONS.bilan(res.infr)}
   ${res.faults.length?`<details><summary class="small">Fautes relevées (${res.faults.length})</summary><ul class="small">${res.faults.map(f=>`<li>${esc(f.txt)}</li>`).join('')}</ul></details>`:''}
-  <div class="row" style="margin-top:10px"><button onclick="closeModal();go('chauffeur')">Course suivante</button>${done?`<button class="sec" onclick="closeModal();showInvoice('${id}')">Éditer la note</button>`:''}</div>`);
+  <div class="row" style="margin-top:10px"><button onclick="closeModal();go('chauffeur')">Course suivante</button>${o.volant?'<button class="sec" onclick="closeModal();prendreService()">Reprendre le volant</button>':''}${done?`<button class="sec" onclick="closeModal();showInvoice('${id}')">Éditer la note</button>`:''}</div>`);
   route();
 }
 function dateSim(){ const d=new Date(); d.setDate(d.getDate()-(30-S.day%30)); return d.toISOString().slice(0,10); }

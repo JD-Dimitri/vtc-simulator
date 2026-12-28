@@ -305,7 +305,7 @@ function resize(st){
 
 /* ---------------- Entrées ---------------- */
 function setupInput(st){
-  st.kd=e=>{ if(!R) return; const k=e.key.toLowerCase(); st.keys[k]=true;
+  st.kd=e=>{ if(!R) return; if(e.target.closest&&e.target.closest('.p-tel')){ if(e.key==='Escape') st.montreTel(false); return; } /* saisie dans le téléphone : aucune commande de la voiture */ const k=e.key.toLowerCase(); st.keys[k]=true;
     if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
     if(k==='a') toggleBlink(st,'L'); if(k==='e') toggleBlink(st,'R'); if(k==='w') toggleBlink(st,'W');
     if(window.HABITACLE.touche&&!e.repeat) HABITACLE.touche(st,k);
@@ -907,6 +907,7 @@ function physics(st,dt){
 /* ---------------- Dialogues client ---------------- */
 function dialogs(st){
   if(st.dialog){ if(st.t-st.dialog.t0>(st.dialog.timeout||18)){ answer(st,-1); } return; }
+  if(st.prise!=null) return; // personne à bord pendant l'approche
   const frac=st.car.s/st.endS;
   const nx=st.dialogQ.find(d=>!d.done && frac>=d.at);
   if(nx){ nx.done=true; st.dialog=Object.assign({t0:st.t},nx); renderDialog(st); if(st.audio) st.audio.ding(); }
