@@ -6,7 +6,7 @@ const TEL_COURSES=['Proposition','Acceptation','Approche','Prise en charge','Tra
 const APPLI=window.APPLI={vue:'courses',pile:[],info:'',derniere:null};
 APPLI.va=(v,retour)=>{ if(!retour&&v!==APPLI.vue) APPLI.pile.push(APPLI.vue); APPLI.vue=v; const st=Drive.getState(); if(st&&st.pTel&&!st.pTel.hidden) APPLI.dessine(st); };
 /* Peut-on recevoir une course ? Mêmes conditions que la page « Activité de chauffeur ». */
-APPLI.blocage=st=>!(S.cp||CARTE_STEPS.every(x=>S.carte[x.id]))?'Carte professionnelle et inscription au registre d’abord : page Métier.':S.points<=0?'Permis invalidé : votre solde de points est nul.':AIDES.avecClient(st)?'Une course est en cours. Les demandes reviennent après la dépose.':!st.opts.service&&st.opts.clientName!=='Sans client'?'Terminez d’abord cet exercice.':'';
+APPLI.blocage=st=>!(S.cp||CARTE_STEPS.every(x=>S.carte[x.id]))?'Carte professionnelle et inscription au registre d’abord : page Outils VTC.':S.points<=0?'Permis invalidé : votre solde de points est nul.':AIDES.avecClient(st)?'Une course est en cours. Les demandes reviennent après la dépose.':!st.opts.service&&st.opts.clientName!=='Sans client'?'Terminez d’abord cet exercice.':'';
 APPLI.offres=()=>{ if(!OFFERS) OFFERS=genOffers(); OFFERS.forEach(avecApproche); return OFFERS; };
 APPLI.refuser=i=>{ const o=OFFERS[i]; OFFERS.splice(i,1); OFFERS.push(avecApproche(genOffers()[0])); APPLI.info='Demande refusée : '+o.nom+'.'; };
 /* Avancement : de 1 à 7, déduit de la course réelle, jamais compté à part */

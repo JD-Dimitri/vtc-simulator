@@ -16,7 +16,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 
 ## Ajouts du 28/12/2026 (branche de travail)
 
-- Nouveau design, sept onglets courts, poste de conduite à trois écrans.
+- Nouveau design, cinq rubriques, poste de conduite à trois écrans.
 - Véhicules de la circulation et des secours redessinés ; bouton « Marques fictives » (J3DS, Velocity VTC Coopt).
 - Rotation des personnages corrigée ; cause dans `docs/suivi/DIAGNOSTICS.md`.
 - Téléphone du chauffeur interactif : demandes, course en sept étapes, activité, compte.
@@ -31,7 +31,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
   notes, révisions, recherche, cartes mémoire, reprise de la progression du guide autonome.
 - Sécurité routière : 124 panneaux dessinés, entraînement, 14 situations de conduite, examen blanc,
   révision des erreurs.
-- Sept onglets : Entrée, Histoire de l'automobile, Formation, Examens, Outils, Contact, Connexion ; Administration en pied de page.
+- Cinq rubriques : Entrée, Formation VTC, Examens, Outils VTC, Car History ; Contact et Connexion en liens de service ; Administration en pied de page.
 - Accueil avec présentation du site ; français, anglais (US), japonais, italien, arabe et ourdou (cours en français).
 - Comptes : connexion par mot de passe et code (e-mail ou SMS), réinitialisation, administration limitée au prénom et à l'e-mail.
 - Cinq voitures au choix et mode fantaisiste sur circuit fermé.
@@ -95,7 +95,7 @@ Mise à jour : 28/12/2026 (Europe/Paris)
 
 ## Décisions attendues
 
-- Navigation : garder les sept onglets courts validés, ou passer aux cinq rubriques de la directive (section 06).
+- Navigation : cinq rubriques en place, avec libellés courts dans le menu ; à confirmer.
 - Fusion de `feature/design-habitacle` dans `develop`.
 - Images de panneaux : droits, ou abandon des images d'origine.
 - Modèles 3D de voitures de marque : ressources sous licence à fournir ou à choisir.

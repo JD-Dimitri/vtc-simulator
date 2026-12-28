@@ -8,6 +8,7 @@ Mise à jour : 28/12/2026. Formats : ordinateur 1366 × 768 et téléphone 390 �
 | Premier lot : téléphones, vues, approche, étapes | 14 sur 14 sur ordinateur, 14 sur 14 sur téléphone | version `87a2b97` |
 | Compte sur le téléphone du chauffeur, avec le vrai serveur PHP local | 15 sur 15 | version `87a2b97` |
 | Route réelle et berline de référence | 10 sur 10 sur ordinateur, 10 sur 10 sur téléphone | version de ce lot |
+| Navigation, toutes les pages, langues | 140 sur 140 sur ordinateur, 141 sur 141 sur téléphone | version de ce lot |
 | Suite complète | exécutée par GitHub Actions à chaque envoi : lire le résultat du dernier envoi | https://github.com/JD-Dimitri/vtc-simulator/actions |
 
 ## Mesures sur la D 10

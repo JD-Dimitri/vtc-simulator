@@ -22,7 +22,7 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 | 03 Téléphone du chauffeur | partiel | Voir lot 1 | Téléphone tenu en main ; saisie directement dans la scène (elle passe par la vue agrandie) |
 | 04 Téléphones des passagers | partiel | Réservation, destination et trajet | Notifications liées au scénario, gestes variés |
 | 05 Vues | partiel | Cinq places, regard libre, passagers, passants, vue extérieure | Occupants des autres véhicules |
-| 06 Navigation | décision | Sept onglets courts, validés le 28/12/2026 au matin | La directive demande cinq rubriques aux noms longs : les deux demandes se contredisent |
+| 06 Navigation | fait | Cinq rubriques : libellés courts dans le menu, titre complet dans la page. Contact et Connexion en liens de service. Anciennes adresses conservées | Choix des libellés courts à confirmer par le propriétaire |
 | 07 Formation, panneaux, calculs | partiel | Panneaux dans Route 1, calculs dans Gestion et depuis les outils, 46 fiches | Famille « Réglementation » réunissant A et G ; fiches incomplètes listées dans le bilan |
 | 08 Pédagogie | partiel | Étapes, « Compris », jauges, exercices corrigés, notes | Schémas et animations de toutes les fiches |
 | 09 Comptes | partiel | Serveur, rôles, administrateur limité au prénom et à l'e-mail, contrôles d'accès | Mise en ligne ; réglage de l'envoi des e-mails |

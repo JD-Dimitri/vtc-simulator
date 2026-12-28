@@ -5,6 +5,12 @@ let LANG='fr'; const TR={};
 `Entrée|Home|ホーム|Inizio|الرئيسية|سرورق
 Cours|Lessons|講座|Corsi|الدروس|اسباق
 Simulateur|Simulator|シミュレーター|Simulatore|المحاكي|سمیولیٹر
+Formation VTC|VTC training|VTC講座|Formazione VTC|تكوين VTC|VTC تربیت
+Outils VTC|VTC tools|VTCツール|Strumenti VTC|أدوات VTC|VTC ٹولز
+Outils VTC numériques interactifs|Interactive digital VTC tools|VTCインタラクティブ・デジタルツール|Strumenti digitali interattivi VTC|أدوات VTC الرقمية التفاعلية|VTC کے انٹرایکٹو ڈیجیٹل ٹولز
+Car History|Car History|自動車の歴史|Storia dell’auto|تاريخ السيارات|گاڑیوں کی تاریخ
+Prenez le volant, faites des courses et gérez votre activité, sans danger.|Take the wheel, do rides and run your business, safely.|安全に運転し、乗務し、事業を管理しましょう。|Mettiti al volante, fai corse e gestisci la tua attività, senza pericolo.|تولَّ القيادة وأنجز الرحلات وأدر نشاطك دون خطر.|بغیر خطرے کے گاڑی چلائیں، سواریاں لیں اور اپنا کام سنبھالیں۔
+Pour aller plus loin|Go further|さらに進む|Per approfondire|للمزيد|مزید آگے
 Examens|Exams|試験|Esami|الامتحانات|امتحانات
 Métier|Business|仕事|Professione|المهنة|پیشہ
 Marques fictives|Fictional brands|架空ブランド|Marchi di fantasia|علامات تجارية خيالية|فرضی برانڈز

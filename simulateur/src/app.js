@@ -85,9 +85,10 @@ function renderGauge(){
 const VIEWS={};
 function go(v){ if(location.hash==='#'+v) route(); else location.hash=v; }
 /* Page vers onglet. Les anciennes adresses (outils, histoire, conduite…) restent valables. */
-const ESPACE={fiche:'formation',parcours:'formation',cartes:'formation',revisions:'formation',panneaux:'formation',infractions:'formation',histoire:'formation',conduite:'simulateur',chauffeur:'simulateur',passagers:'simulateur',planete:'simulateur',theorique:'examens',pratique:'examens',outils:'metier',carte:'metier',gestion:'metier',calculs:'metier',limites:'accueil',admin:'connexion'};
-const SOUS={formation:[['formation','Formation'],['panneaux','Code de la route'],['histoire','Histoire de l’automobile']],simulateur:[['conduite','Conduite'],['chauffeur','Courses'],['passagers','Passagers'],['planete','Planète']],examens:[['theorique','Théorique'],['pratique','Pratique d’admission']],metier:[['carte','Carte pro'],['gestion','Gestion'],['calculs','Calculs']]};
-function sousMenu(tv,v){ const n=$('#sous'), L=SOUS[tv]; n.hidden=!L; n.innerHTML=L?L.map(([k,t])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${t}</a>`).join(''):''; }
+const ESPACE={fiche:'formation',parcours:'formation',cartes:'formation',revisions:'formation',panneaux:'formation',infractions:'formation',conduite:'outils',chauffeur:'outils',passagers:'outils',planete:'outils',simulateur:'outils',metier:'outils',theorique:'examens',pratique:'examens',carte:'outils',gestion:'outils',calculs:'outils',limites:'accueil',admin:'connexion'};
+const SOUS={formation:[['formation','Formation'],['panneaux','Code de la route']],examens:[['theorique','Théorique'],['pratique','Pratique']],outils:[['carte','Carte pro'],['chauffeur','Courses'],['gestion','Gestion'],['conduite','Conduite']]};
+const SOUS_DE={calculs:'gestion',passagers:'conduite',planete:'conduite'}; // pages rangées sous une rubrique, sans entrée propre dans le menu
+function sousMenu(tv,v){ const n=$('#sous'), L=SOUS[tv]; n.hidden=!L; n.innerHTML=L?L.map(([k,t])=>`<a href="#${k}" ${k===(SOUS_DE[v]||v)?'aria-current="page"':''}>${t}</a>`).join(''):''; }
 function route(){
   if(window.Drive && Drive.isRunning()) return;
   stopExamTimer();
