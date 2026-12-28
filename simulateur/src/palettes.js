@@ -7,7 +7,9 @@ const P={},cl=(v,a,b)=>v<a?a:v>b?b:v,poste=st=>st.voiture.poste||{},kmh=st=>Math
 const dire=(st,t,k)=>st.api.toast(st,t,k||'info'),non=(st,t)=>{ if(st.audio) st.audio.tick(); setTimeout(()=>{ if(st.audio) st.audio.tick(); },140); dire(st,t,'warn'); return false; };
 /* Vitesse maximale de chaque plage S1 à S6, en km/h */
 const PLAGES=[35,60,90,125,155,999];
-P.sorte=v=>(v.poste||{}).pal||null;
+P.sorte=v=>(v.poste||{}).ou==='ecran'?null:(v.poste||{}).pal||null;
+P.ecran=st=>poste(st).ou==='ecran';
+P.nomNiveau=st=>{ const n=P.niveau(st); return n<0?'Auto':P.niveaux(st)[n][0]; };
 P.niveaux=st=>poste(st).niv||[];
 /* Niveau de récupération : -1 = D Auto */
 P.niveau=st=>{ const c=st.car; return c.niv==null?(poste(st).dep||0):c.niv; };
@@ -16,7 +18,7 @@ P.marche=g=>g==='D'||g==='B'||g==='S'||g==='M';
 
 /* Véhicule qui précède dans la même file, pour D Auto */
 P.devant=st=>{ const c=st.car; let m=null; st.ai.forEach(a=>{ if(Math.abs(a.d-c.d)>1.7||a.dir===-1) return; const d=a.s-c.s-(a.len||4.4)/2-(c.dim?c.dim.av:2.3); if(d>0&&d<90&&(!m||d<m.d)) m={d,v:a.v||0}; }); return m; };
-P.auto=st=>{ const m=P.devant(st),v=st.car.v; if(!m||v<=m.v+.2) return 0; return cl((v-m.v)*(v-m.v)/(2*Math.max(2,m.d-6)),0,3); };
+P.auto=st=>{ const m=P.devant(st),v=st.car.v; if(!m||v<=m.v+.2) return 0; return cl((v-m.v)*(v-m.v)/(2*Math.max(2,m.d-6)),0,poste(st).max||3); };
 
 /* Conduite à une pédale : la récupération va jusqu'à l'arrêt, puis la voiture reste à l'arrêt */
 P.arret=st=>{ const p=poste(st); return !!(p.arret||p.pal==='recup'&&P.niveau(st)>=0&&p.niv[P.niveau(st)][2]); };
@@ -45,6 +47,10 @@ P.changer=(st,d)=>{ const c=st.car,p=poste(st),V=st.voiture; if(!p.pal) return n
   c.plage=n; c.plageT=st.t; if(st.audio) st.audio.tick(); };
 P.depart=st=>kmh(st)>70?5:4; // S5 ou S4 selon la vitesse ; le seuil est estimé
 P.autoBasculer=st=>{ const c=st.car,p=poste(st); if(!p.auto) return; if(c.gear!=='D') return non(st,'D Auto se choisit en position D'); c.niv=P.niveau(st)<0?(p.ou==='unique'?0:p.dep):-1; if(st.audio) st.audio.tick(); dire(st,c.niv<0?'D Auto : la voiture ralentit seule derrière un véhicule. Restez prêt à freiner.':'Récupération '+p.niv[c.niv][0]); };
+/* Récupération choisie à l'écran central : Off, On, Auto, puis de nouveau Off */
+P.recupEcran=st=>{ const c=st.car,p=poste(st),n=P.niveau(st); if(!st.eq.contact) return non(st,'Mettez le contact pour utiliser cette commande'); c.niv=n<0?0:n+1>=p.niv.length?-1:n+1; if(st.audio) st.audio.tick(); dire(st,c.niv<0?'Récupération Auto : la voiture ralentit seule derrière un véhicule. Restez prêt à freiner.':c.niv?'Récupération On : légère décélération quand vous levez le pied':'Récupération Off : la voiture roule librement quand vous levez le pied'); };
+/* Second cran du levier : descend d'un coup au rapport le plus court que le régime permet, celui qui accélère le plus */
+P.upod=st=>{ const c=st.car,p=poste(st),V=st.voiture; if(st.eq.contact<2) return non(st,'Démarrez pour utiliser le levier'); if(!P.marche(c.gear)) return non(st,'Placez d’abord le sélecteur sur D'); const cur=c.plage!=null?c.plage:VOITURES.boite(V,c.v,c.throttle).rapport; let n=1; while(n<p.rap&&regimeA(st,n)>V.rouge*.95) n+=1; if(n>=cur) return non(st,'Déjà sur le meilleur rapport : '+cur); c.plage=n; c.plageT=st.t; if(st.audio) st.audio.tick(); dire(st,'Du rapport '+cur+' au rapport '+n+' d’un seul coup'); };
 P.boost=st=>{ const c=st.car; if(st.eq.contact<2) return non(st,'Démarrez pour utiliser cette commande'); c.boost=!c.boost; if(st.audio) st.audio.tick(); dire(st,c.boost?'Récupération renforcée : la voiture ralentit davantage quand vous levez le pied':'Récupération normale'); };
 
 /* À chaque pas : entrée et sortie du mode manuel, passages imposés */
@@ -53,7 +59,7 @@ P.temps=st=>{ const c=st.car,p=poste(st),V=st.voiture; /* i-Pedal n'est pas gard
   if(p.pal==='plages'){ while(c.plage<5&&kmh(st)>PLAGES[c.plage-1]+4) c.plage+=1; if(!tenu&&(Math.abs(c.v)<.3&&st.t-c.plageT>1||c.throttle>.5&&st.t-c.plageT>4)) c.plage=null; }
   else { if(c.plage<p.rap&&regimeA(st,c.plage)>V.rouge*1.02) c.plage+=1; while(c.plage>1&&regimeA(st,c.plage)<V.rouge*.14) c.plage-=1; if(!tenu&&st.t-c.plageT>8) c.plage=null; } };
 /* Lettre affichée au compteur pour la position choisie */
-P.lettre=(st,g)=>{ const c=st.car,p=poste(st); if(c.gear!==g||p.bvm) return g; if(g==='D'&&p.pal==='recup'){ const n=P.niveau(st); return n<0?'D Auto':p.niv[n][0]; } if(c.plage!=null&&P.marche(g)) return g+c.plage; if(g==='D'&&c.boost) return 'D ↓'; return g; };
+P.lettre=(st,g)=>{ const c=st.car,p=poste(st); if(c.gear!==g||p.bvm) return g; if(g==='D'&&P.ecran(st)){ const n=P.niveau(st); return n<0?'D Auto':n?'D':'D Off'; } if(g==='D'&&p.pal==='recup'){ const n=P.niveau(st); return n<0?'D Auto':p.niv[n][0]; } if(c.plage!=null&&P.marche(g)) return g+c.plage; if(g==='D'&&c.boost) return 'D ↓'; return g; };
 
 /* Pièces : palettes derrière les branches du volant, touches du levier et bouton sur la console */
 const signeDe=(toile,T3)=>(t,w,h)=>{ const q=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({map:new T3.CanvasTexture(toile(128,64,(g,a,b)=>{ g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#f1ece2'; g.font='600 '+(t.length>2?38:58)+"px 'Barlow Condensed','Arial Narrow',sans-serif"; g.fillText(t,a/2,b/2+2); })),transparent:true,depthWrite:false})); return q; };
@@ -64,13 +70,14 @@ P.construire=(st,o)=>{ const p=poste(st),{m,arrondi,zone,toile}=o,T3=THREE,signe
   if(p.ou==='volant'){ const r=p.pal==='recup'; lame(-.124,-.052,.050,'−','Palette gauche : '+(r?'plus de récupération':p.pal==='plages'?'plage inférieure':'rapport inférieur'),()=>P.changer(st,-1)); lame(.124,-.052,.050,'+','Palette droite : '+(r?'moins de récupération':p.pal==='plages'?'plage supérieure':'rapport supérieur'),()=>P.changer(st,1)); if(p.auto) lame(-.080,-.098,.024,'AUTO','Palettes : D Auto',()=>P.autoBasculer(st)); }
   if(p.ou==='unique'){ lame(.124,-.036,.022,'−','Palette : tirer, plus de récupération',()=>P.changer(st,-1)); lame(.124,-.060,.022,'AUTO','Palette : appuyer, D Auto',()=>P.autoBasculer(st)); lame(.124,-.084,.022,'+','Palette : pousser, moins de récupération',()=>P.changer(st,1)); }
   if(p.ou==='levier'){ touche(-.285,'+','Levier : plage supérieure',()=>P.changer(st,1)); touche(-.240,'−','Levier : plage inférieure',()=>P.changer(st,-1)); }
+  if(p.upod){ touche(-.285,'+','Levier : rapport supérieur',()=>P.changer(st,1)); touche(-.240,'−','Levier : rapport inférieur',()=>P.changer(st,-1)); touche(-.195,'UPOD','Levier : second cran, meilleur rapport',()=>P.upod(st)); }
   if(p.boost) touche(-.270,'RÉCUP','Récupération renforcée',()=>P.boost(st)); };
 P.rendu=(st,dt)=>{ st.palettes=(st.palettes||[]).filter(q=>{ q[0].rotation.x*=Math.max(0,1-dt*7); return Math.abs(q[0].rotation.x)>.004||(q[0].rotation.x=0); }); };
 /* Boutons du panneau « Équipements », pour le clavier et le toucher */
-P.section=(st,B)=>{ const p=poste(st); return (p.pal?B('palette:-1',p.pal==='recup'?'Plus de récupération':'Palette ou levier −')+B('palette:1',p.pal==='recup'?'Moins de récupération':'Palette ou levier +'):'')+(p.auto?B('palAuto','D Auto'):'')+(p.boost?B('palBoost','Récupération renforcée'):''); };
+P.section=(st,B)=>{ const p=poste(st); return (p.ou==='ecran'?B('recupEcran','Récupération : Off, On, Auto'):p.pal?B('palette:-1',p.pal==='recup'?'Plus de récupération':'Palette ou levier −')+B('palette:1',p.pal==='recup'?'Moins de récupération':'Palette ou levier +'):'')+(p.upod?B('upod','Levier : second cran'):'')+(p.auto&&p.ou!=='ecran'?B('palAuto','D Auto'):'')+(p.boost?B('palBoost','Récupération renforcée'):''); };
 P.maj=(st,on)=>{ if(poste(st).auto) on('palAuto',P.niveau(st)<0); if(poste(st).boost) on('palBoost',st.car.boost); };
 /* Résumé en une phrase pour la fiche du modèle */
-P.resume=v=>{ const p=v.poste; if(!p) return ''; const cote={g:'à gauche',d:'à droite'}; return (p.bvm?'Levier ':'Sélecteur ')+p.pos.split('').join(' ')+(p.pal?' ; '+({recup:'récupération réglable',plages:'plages S1 à S6',rapports:p.rap+' rapports'}[p.pal])+(p.ou==='levier'?' au levier':' au volant'):'')+(p.boost?' ; bouton de récupération renforcée':'')+(p.arret?' ; forte récupération, jusqu’à l’arrêt':'')+(p.bvm?' ; boîte manuelle à '+p.rap+' rapports':'')+(p.sport?' ; programme S':'')+(p.res?' ; réservoir '+(p.gpl?'d’essence ':'')+p.res+' L':'')+(p.gpl?', réservoir de GPL '+p.gpl+' L':'')+(p.bat?' ; batterie '+String(p.bat).replace('.',',')+' kWh':'')+(p.prise?', prise '+cote[p.prise[0]]+' à l’'+(p.prise[1]==='av'?'avant':'arrière'):'')+'.'+(p.est.length?' Estimé : '+p.est.join(', ')+'.':''); };
-EQUIP.actions.palette=(st,d)=>P.changer(st,+d); EQUIP.actions.palAuto=st=>P.autoBasculer(st); EQUIP.actions.palBoost=st=>P.boost(st);
+P.resume=v=>{ const p=v.poste; if(!p) return ''; const cote={g:'à gauche',d:'à droite'}; return (p.bvm?'Levier ':'Sélecteur ')+p.pos.split('').join(' ')+(p.pal?' ; '+({recup:'récupération réglable',plages:'plages S1 à S6',rapports:p.rap+' rapports'}[p.pal])+(p.ou==='levier'?' au levier':p.ou==='ecran'?' à l’écran (Off, On, Auto)':' au volant')+(p.upod?' et au levier, avec un second cran vers le meilleur rapport':''):'')+(p.boost?' ; bouton de récupération renforcée':'')+(p.arret?' ; forte récupération, jusqu’à l’arrêt':'')+(p.bvm?' ; boîte manuelle à '+p.rap+' rapports':'')+(p.sport?' ; programme S':'')+(p.res?' ; réservoir '+(p.gpl?'d’essence ':'')+p.res+' L':'')+(p.gpl?', réservoir de GPL '+p.gpl+' L':'')+(p.bat?' ; batterie '+String(p.bat).replace('.',',')+' kWh':'')+(p.prise?', prise '+cote[p.prise[0]]+' à l’'+(p.prise[1]==='av'?'avant':'arrière'):'')+'.'+(p.est.length?' Estimé : '+p.est.join(', ')+'.':''); };
+EQUIP.actions.palette=(st,d)=>P.changer(st,+d); EQUIP.actions.palAuto=st=>P.autoBasculer(st); EQUIP.actions.recupEcran=st=>P.recupEcran(st); EQUIP.actions.upod=st=>P.upod(st); EQUIP.actions.palBoost=st=>P.boost(st);
 window.PALETTES=P;
 })();

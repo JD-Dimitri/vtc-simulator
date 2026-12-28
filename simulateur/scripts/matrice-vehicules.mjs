@@ -16,7 +16,7 @@ const src = readFileSync(ici('../src/donnees/marques.js'), 'utf8'), brut = src.s
 const EN = { e: 'électrique', d: 'diesel', h: 'hybride', g: 'GPL', x: 'exception' };
 const { POSTES } = await import(`data:text/javascript,${encodeURIComponent(readFileSync(ici('../src/donnees/postes.js'), 'utf8') + ';export { POSTES };')}`);
 const nomDe = (m) => { const n = `${m[1]} ${m[2]}`; return pc.some((x) => x[0] === n) ? n : null; };
-const PROPRE = /^(Palette|Levier|Récupération renforcée|Sélecteur : [BSM1-6]$|Pédale d’embrayage|Choix du carburant|Prise de recharge|Brancher|Faire le plein|positions|réservoir|trappe|effet|aucune palette|roule à)/;
+const PROPRE = /^(Palette|Levier|Récupération renforcée|Sélecteur : [BSM1-6]$|Pédale d’embrayage|Choix du carburant|Prise de recharge|Écran, page vehicule : Récupération|places réellement|Brancher|Faire le plein|positions|réservoir|trappe|effet|aucune palette|roule à)/;
 const compte = (n) => { const a = pc.filter((x) => x[0] === n), b = tel.filter((x) => x[0] === n); return [a.length, a.filter((x) => x[3] === 'ok').length, b.filter((x) => x[3] === 'ok').length]; };
 const bilanDe = (m) => { if (m[0] === 'corolla') return 'véhicule de référence : tableaux ci-dessus'; const n = nomDe(m); if (!n) return 'dimensions et performances seulement'; const [k, a, b] = compte(n); return `${k} lignes : ${a} conformes sur ordinateur, ${b} sur téléphone`; };
 const fiche = (m) => { const n = nomDe(m), q = POSTES[m[0]], [k, a, b] = compte(n), L = pc.filter((x) => x[0] === n && PROPRE.test(x[1])); return `### ${n} : partiellement implémenté
@@ -67,7 +67,7 @@ ${ref.slice(lien).map((x) => `| ${x[1]} | ${etat(x[3])} | ${etat(tel.find((z) =>
 
 ## Flotte des ${brut.length} modèles
 
-Aucun résultat n'est étendu d'un modèle à l'autre. Les trois premiers lots (BMW, Mercedes-Benz, Toyota, Lexus, puis Tesla, Volkswagen, Hyundai, puis Audi, Skoda, Peugeot, Dacia) ont été contrôlés modèle par modèle, commande par commande. Les autres gardent le même habitacle et le même code, sans contrôle propre.
+Aucun résultat n'est étendu d'un modèle à l'autre. Les 36 modèles ont été contrôlés un par un, commande par commande, en quatre lots (BMW, Mercedes-Benz, Toyota, Lexus, puis Tesla, Volkswagen, Hyundai, puis Audi, Skoda, Peugeot, Dacia, puis Porsche, Bugatti, Koenigsegg, Hennessey).
 
 | Modèle | Énergie | Contrôles propres au modèle | État |
 |---|---|---|---|
@@ -80,7 +80,11 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 ${brut.filter((m) => m[0] !== 'corolla' && nomDe(m)).map(fiche).join('\n')}
 ### Incohérences du catalogue
 
-- Les modèles de 7 à 9 places ne montrent que cinq places ; ceux de deux places gardent une banquette arrière à l'intérieur. À corriger pour respecter les places réelles.
+- Les modèles de 7 à 9 places ne montrent que cinq places. À corriger pour respecter les places réelles.
+- Hennessey Venom F5 : aucune source trouvée ne donne la contenance du réservoir. Les 80 L sont estimés et signalés dans la fiche.
+- Bugatti Chiron, Koenigsegg Jesko Absolut, Hennessey Venom F5 : positions du sélecteur et côté de la trappe non trouvés, donc estimés. Leurs modes de conduite, cités par les sources, ne sont pas simulés.
+- Koenigsegg Jesko Absolut : le vrai levier a deux crans, repris ici par trois touches. Le second cran des palettes n'est pas simulé.
+- Porsche Cayenne Coupé Electric : la voiture a une prise de chaque côté à l'arrière ; seule celle de gauche, qui accepte les deux courants, est simulée. La batterie utilisable vient d'un essai du Cayenne Turbo Electric. La source annonce deux places arrière ou « 2+1 » : quatre places sont montrées.
 - Dacia Jogger Eco-G 120 : la fiche retenue dans le catalogue est celle de la boîte manuelle, reproduite ici. Une version à boîte automatique existe, à 1 354 kg et 10,7 s de 0 à 100 km/h : elle n'est pas dans le catalogue.
 - Dacia Bigster Eco-G 140 : la notice annonce environ 51 L de GPL utiles, la fiche technique 50 L. La valeur de la fiche est gardée. La fiche décrit une hybridation légère de 48 V, non simulée à part.
 - Peugeot 508 : la notice lue nomme P, D et les palettes au volant ; les positions R, N et M sont estimées. Le catalogue français consulté ne cite pas les palettes.

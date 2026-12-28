@@ -24,7 +24,7 @@ MARQUES_REELLES.split('\n').forEach((ligne,i)=>{ const [id,marque,modele,gen,an,
     SCx:id==='cayenne'?cx*2.85:cx*.85*la*ha/1e6}; // surface frontale : 85 % du rectangle largeur × hauteur [ESTIMÉ], sauf Cayenne (2,85 m², Porsche)
   if(type==='thermique'){ v.rouge=hyper?(id==='chiron'?6700:id==='jesko'?8500:8200):en==='d'?4600:6000; v.rap=(hyper?[.25,.38,.52,.66,.82,.96,1.05]:[.17,.27,.40,.54,.70,.88,1.08]).map(k=>Math.round(k*vm)); } // étagement [ESTIMÉ]
   /* Poste de conduite propre au modèle (donnees/postes.js). Avec un nombre de rapports publié, les vitesses maxi suivent une progression régulière [ESTIMÉ]. */
-  const p=v.poste=POSTES[id]||null; if(p&&p.rap){ v.rouge=v.rouge||6500; v.rap=Array.from({length:p.rap},(_,k)=>Math.round(vm*(p.bvm?.24:.15)*Math.pow(1.12/(p.bvm?.24:.15),k/(p.rap-1)))); }
+  const p=v.poste=POSTES[id]||null,q1=p&&(p.bvm||hyper)?.24:.15; if(p&&p.rap){ v.rouge=v.rouge||6500; v.rap=Array.from({length:p.rap},(_,k)=>Math.round(vm*q1*Math.pow(1.12/q1,k/(p.rap-1)))); }
   /* Effort de démarrage : celui qui donne le 0 à 100 km/h publié, dans la limite de l'adhérence. Calculé au premier usage. */
   let F=0; Object.defineProperty(v,'F',{enumerable:true,get(){ if(F) return F; let a=1500,b=mu*m*g*1.05; for(let k=0;k<18;k++){ F=(a+b)/2; let u=0,t=0; while(u<27.78&&t<30){ const f=V.forces(v,{throttle:1,brake:0},u); u+=(f.Fd-f.drag-.011*m*g)/m*.02; t+=.02; } if(t>t100) a=F; else b=F; } return F=(a+b)/2; }});
   L.push(v); });
@@ -33,7 +33,7 @@ const V={liste:L,ENERGIES,trouver:id=>L.find(x=>x.id===id)||L[0]};
    L'âge (7 ans au plus) dépend de l'exemplaire, pas du modèle : il est rappelé à l'écran, pas calculé. */
 V.vtc=v=>{ const non=[]; if(!v.dim) return {ok:true,non}; if(v.places<4||v.places>9) non.push('de 4 à 9 places'); if(v.portes<4) non.push('4 portes au moins'); const exempt=v.type!=='thermique'; if(!exempt){ if(v.dim.L<4.5) non.push('4,50 m de long'); if(v.dim.W<1.7) non.push('1,70 m de large'); if(v.P<84000) non.push('84 kW'); } return {ok:!non.length,non,exempt}; };
 /* Voiture utilisée pour les courses : le modèle choisi s'il remplit les critères, sinon la berline hybride des cours. */
-V.service=id=>{ const v=V.trouver(id); return v.marque&&V.vtc(v).ok?v.id:'hybride'; };
+V.service=(id,clients)=>{ const v=V.trouver(id); return v.marque&&V.vtc(v).ok&&PLACES.clients(v)>=(clients||1)?v.id:'hybride'; };
 /* Forces d'une voiture autre que l'hybride : adhérence, puissance, air, freins. Tout le reste (compteur, son, scène) lit la même vitesse. */
 V.forces=(v,c,vit,pluie)=>{ const a=Math.abs(vit),mu=v.mu*(pluie?.62:1),N=v.m*g+.6*v.app*a*a, moteur=a>=v.vmax?0:c.throttle*Math.min(v.F,mu*N*v.mot,.9*v.P/Math.max(a,3)); return {Fd:moteur,Fb:c.brake*mu*N*.95,drag:.6*v.SCx*vit*a,lat:v.lat*(pluie?.62:1)*(1+.6*v.app*a*a/(v.m*g))}; };
 /* Échelle de la batterie, en kWh : la jauge va de 0,15 à 0,82. Sans donnée propre au modèle : 38 kWh pour une électrique, 1,3 kWh pour une hybride [ESTIMÉ]. */

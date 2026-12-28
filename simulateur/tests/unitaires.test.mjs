@@ -11,6 +11,7 @@ executer(lire('panneaux.js'));
 executer(lire('donnees/marques.js') + ';globalThis.MARQUES_REELLES=MARQUES_REELLES;');
 executer(lire('donnees/postes.js') + ';globalThis.POSTES=POSTES;');
 executer(lire('voitures.js'));
+executer(lire('places.js')); // le choix de la voiture d'une course dépend du nombre de places depuis le 28/12/2026
 executer(lire('donnees/cours.js'));
 executer(lire('donnees/fiches.js') + ';globalThis.FICHES=FICHES;');
 executer(lire('donnees/explications.js'));
@@ -100,7 +101,7 @@ test('modèles de marque : effectifs par énergie, critères VTC, source et vale
   const V = ctx.VOITURES, M = V.liste.filter((v) => v.marque), n = (k) => M.filter((v) => v.en === k).length;
   assert.deepEqual([n('e'), n('d'), n('h'), n('g'), n('x')], [10, 10, 10, 2, 4]); assert.equal(new Set(V.liste.map((v) => v.id)).size, V.liste.length);
   for (const v of M) { const d = v.dim; assert.match(v.src, /^https:\/\//, v.id); assert.ok(v.places >= 2 && v.m > 1200 && v.SCx > 0.4 && v.SCx < 1.2 && d.R > 0.29 && d.R < 0.42, v.id); assert.ok(d.L - d.emp - d.po > 0.5 && d.L - d.emp - d.po < 1.4, `${v.id} porte-à-faux arrière`); assert.equal(V.vtc(v).ok, v.forme !== 'hyper', v.id); }
-  assert.ok(V.vtc({ ...V.trouver('jogger'), P: 74000 }).non.includes('84 kW')); assert.equal(V.service('520d'), '520d'); assert.equal(V.service('chiron'), 'hybride'); assert.equal(V.service('seize'), 'hybride');
+  assert.ok(V.vtc({ ...V.trouver('jogger'), P: 74000 }).non.includes('84 kW')); assert.equal(V.service('520d'), '520d'); assert.equal(V.service('chiron'), 'hybride'); assert.equal(V.service('cayenne', 3), 'cayenne'); assert.equal(V.service('cayenne', 4), 'hybride'); assert.equal(V.service('520d', 4), '520d'); assert.equal(V.service('seize'), 'hybride');
 });
 
 test('langues : chaque texte existe dans les cinq langues', () => {

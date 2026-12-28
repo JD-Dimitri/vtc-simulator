@@ -136,7 +136,7 @@ Ces lignes mesurent le calcul de conduite, sans clic.
 
 ## Flotte des 36 modèles
 
-Aucun résultat n'est étendu d'un modèle à l'autre. Les trois premiers lots (BMW, Mercedes-Benz, Toyota, Lexus, puis Tesla, Volkswagen, Hyundai, puis Audi, Skoda, Peugeot, Dacia) ont été contrôlés modèle par modèle, commande par commande. Les autres gardent le même habitacle et le même code, sans contrôle propre.
+Aucun résultat n'est étendu d'un modèle à l'autre. Les 36 modèles ont été contrôlés un par un, commande par commande, en quatre lots (BMW, Mercedes-Benz, Toyota, Lexus, puis Tesla, Volkswagen, Hyundai, puis Audi, Skoda, Peugeot, Dacia, puis Porsche, Bugatti, Koenigsegg, Hennessey).
 
 | Modèle | Énergie | Contrôles propres au modèle | État |
 |---|---|---|---|
@@ -172,10 +172,10 @@ Aucun résultat n'est étendu d'un modèle à l'autre. Les trois premiers lots (
 | Mercedes-Benz E 300 e | hybride | 96 lignes : 96 conformes sur ordinateur, 96 sur téléphone | partiellement implémenté |
 | Dacia Jogger Eco-G 120 | GPL | 99 lignes : 99 conformes sur ordinateur, 99 sur téléphone | partiellement implémenté |
 | Dacia Bigster Eco-G 140 | GPL | 99 lignes : 99 conformes sur ordinateur, 99 sur téléphone | partiellement implémenté |
-| Porsche Cayenne Coupé Electric | exception | dimensions et performances seulement | partiellement implémenté |
-| Bugatti Chiron | exception | dimensions et performances seulement | partiellement implémenté |
-| Koenigsegg Jesko Absolut | exception | dimensions et performances seulement | partiellement implémenté |
-| Hennessey Venom F5 | exception | dimensions et performances seulement | partiellement implémenté |
+| Porsche Cayenne Coupé Electric | exception | 96 lignes : 96 conformes sur ordinateur, 96 sur téléphone | partiellement implémenté |
+| Bugatti Chiron | exception | 90 lignes : 90 conformes sur ordinateur, 90 sur téléphone | partiellement implémenté |
+| Koenigsegg Jesko Absolut | exception | 93 lignes : 93 conformes sur ordinateur, 93 sur téléphone | partiellement implémenté |
+| Hennessey Venom F5 | exception | 90 lignes : 90 conformes sur ordinateur, 90 sur téléphone | partiellement implémenté |
 
 ## Commandes propres aux modèles contrôlés
 
@@ -751,9 +751,93 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 - Cherché sans source suffisante, ou pas encore fait : rien de relevé, hors planche de bord.
 - Sources : https://www.user-manual.dacia.com/ja/node/3875 ; https://www.user-manual.dacia.com/sr/node/3934 ; https://www.user-manual.dacia.com/ru/node/3876 ; https://www.auto-data.net/en/dacia-bigster-1.2-tce-eco-g-140hp-mild-hybrid-lpg-53508
 
+### Porsche Cayenne Coupé Electric : partiellement implémenté
+
+96 lignes, 96 conformes sur ordinateur, 96 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Brancher la recharge | la batterie se charge, contact coupé | conforme | conforme |
+| Écran, page vehicule : Récupération | valeur ou effet relu dans le calcul | conforme | conforme |
+| Écran, page vehicule : Récupération | valeur ou effet relu dans le calcul | conforme | conforme |
+| Écran, page vehicule : Récupération | valeur ou effet relu dans le calcul | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+| places réellement présentes | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : positions du sélecteur, batterie utilisable, d’après un essai du Cayenne Turbo Electric.
+- Cherché sans source suffisante, ou pas encore fait : seconde prise, à droite, pour le courant alternatif seulement, modes de conduite, sélecteur à droite du volant : ici, celui du simulateur.
+- Sources : https://newsroom.porsche.com/dam/jcr:32d35762-fd67-415e-88da-ef4d66422c8b/PAG_Cayenne_Electric%20and%20Cayenne%20Coup%C3%A9%20Electric_EN_V05-ld.pdf.PDF ; https://ask.porsche.com/us/en-US/charging-flap-cayenne-electric/ ; https://www.topgear.com/car-reviews/porsche/cayenne-electric
+
+### Bugatti Chiron : partiellement implémenté
+
+90 lignes, 90 conformes sur ordinateur, 90 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Palette gauche : rapport inférieur | tient un rapport plus court | conforme | conforme |
+| Palette droite : rapport supérieur | tient un rapport plus long | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+| places réellement présentes | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, positions du sélecteur.
+- Cherché sans source suffisante, ou pas encore fait : molette des modes de conduite au volant.
+- Sources : https://www.auto-data.net/en/bugatti-chiron-8.0-w16-1500hp-awd-dsg-23587 ; https://practicalmotoring.com.au/car-reviews/2018-bugatti-chiron-review/ ; https://www.thedrive.com/new-cars/41031/2021-bugatti-chiron-pur-sport-first-drive-review-the-absolute-pinnacle-of-internal-combustion.md
+
+### Koenigsegg Jesko Absolut : partiellement implémenté
+
+93 lignes, 93 conformes sur ordinateur, 93 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Palette gauche : rapport inférieur | tient un rapport plus court | conforme | conforme |
+| Palette droite : rapport supérieur | tient un rapport plus long | conforme | conforme |
+| Levier : rapport inférieur | tient un rapport plus court | conforme | conforme |
+| Levier : rapport supérieur | tient un rapport plus long | conforme | conforme |
+| Levier : second cran, meilleur rapport | saute plusieurs rapports d’un coup | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+| places réellement présentes | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, positions du sélecteur, trois touches à la place du levier à deux crans.
+- Cherché sans source suffisante, ou pas encore fait : second cran des palettes au volant, modes de conduite.
+- Sources : https://www.koenigsegg.com/technical-specifications-jesko-absolut ; https://www.koenigsegg.com/lst ; https://news.cision.com/koenigsegg/r/all-new-koenigsegg-jesko-announced-at-geneva-2019,c3630153 ; https://www.topgear.com/car-reviews/koenigsegg/jesko/driving
+
+### Hennessey Venom F5 : partiellement implémenté
+
+90 lignes, 90 conformes sur ordinateur, 90 sur téléphone. Ci-dessous, celles qui lui sont propres ; les autres sont les commandes communes, touchées une par une sur ce modèle.
+
+| Équipement ou mesure | Conséquence attendue | Ordinateur | Téléphone |
+|---|---|---|---|
+| Palette gauche : rapport inférieur | tient un rapport plus court | conforme | conforme |
+| Palette droite : rapport supérieur | tient un rapport plus long | conforme | conforme |
+| Faire le plein | le niveau remonte, contact coupé | conforme | conforme |
+| positions du sélecteur | valeur ou effet relu dans le calcul | conforme | conforme |
+| réservoir et batterie du modèle | valeur ou effet relu dans le calcul | conforme | conforme |
+| trappe et prise du bon côté | valeur ou effet relu dans le calcul | conforme | conforme |
+| effet mesuré sur la route au lever de pied | valeur ou effet relu dans le calcul | conforme | conforme |
+| places réellement présentes | valeur ou effet relu dans le calcul | conforme | conforme |
+
+- Estimé : côté de la trappe, positions du sélecteur, contenance du réservoir.
+- Cherché sans source suffisante, ou pas encore fait : cinq modes de conduite : Sport, Wet, Drag, Track et F5.
+- Sources : https://www.hennesseyspecialvehicles.com/venom-f5/full-specifications/ ; https://www.topgear.com/car-reviews/venom-f5/first-drive
+
 ### Incohérences du catalogue
 
-- Les modèles de 7 à 9 places ne montrent que cinq places ; ceux de deux places gardent une banquette arrière à l'intérieur. À corriger pour respecter les places réelles.
+- Les modèles de 7 à 9 places ne montrent que cinq places. À corriger pour respecter les places réelles.
+- Hennessey Venom F5 : aucune source trouvée ne donne la contenance du réservoir. Les 80 L sont estimés et signalés dans la fiche.
+- Bugatti Chiron, Koenigsegg Jesko Absolut, Hennessey Venom F5 : positions du sélecteur et côté de la trappe non trouvés, donc estimés. Leurs modes de conduite, cités par les sources, ne sont pas simulés.
+- Koenigsegg Jesko Absolut : le vrai levier a deux crans, repris ici par trois touches. Le second cran des palettes n'est pas simulé.
+- Porsche Cayenne Coupé Electric : la voiture a une prise de chaque côté à l'arrière ; seule celle de gauche, qui accepte les deux courants, est simulée. La batterie utilisable vient d'un essai du Cayenne Turbo Electric. La source annonce deux places arrière ou « 2+1 » : quatre places sont montrées.
 - Dacia Jogger Eco-G 120 : la fiche retenue dans le catalogue est celle de la boîte manuelle, reproduite ici. Une version à boîte automatique existe, à 1 354 kg et 10,7 s de 0 à 100 km/h : elle n'est pas dans le catalogue.
 - Dacia Bigster Eco-G 140 : la notice annonce environ 51 L de GPL utiles, la fiche technique 50 L. La valeur de la fiche est gardée. La fiche décrit une hybridation légère de 48 V, non simulée à part.
 - Peugeot 508 : la notice lue nomme P, D et les palettes au volant ; les positions R, N et M sont estimées. Le catalogue français consulté ne cite pas les palettes.
