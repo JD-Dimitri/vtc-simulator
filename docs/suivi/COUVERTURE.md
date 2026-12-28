@@ -1,0 +1,45 @@
+# Matrices de couverture
+
+Mise à jour : 28/12/2026. **C** : contrôle automatique. **V** : regardé sur une capture. **–** : présent, non vérifié séparément. **absent** : n'existe pas. Rien n'est étendu d'un véhicule à un autre.
+
+## Véhicules
+
+| Véhicule | Extérieur | Habitacle | Équipements | Conduite | Route réelle |
+|---|---|---|---|---|---|
+| Berline hybride (référence) | V | V | C, voir ci-dessous | C | C |
+| Citadine électrique | – | celui de la berline, annoncé | – | – | possible, non vérifiée |
+| GT huit cylindres | – | celui de la berline, annoncé | – | – | possible, non vérifiée |
+| Hypercar seize cylindres | – | celui de la berline, annoncé | – | C sur circuit : vitesse, freinage, sortie de route | possible, non vérifiée |
+| Hypercar ultralégère | – | celui de la berline, annoncé | – | – | possible, non vérifiée |
+| Circulation : berline, citadine, SUV, van, utilitaire, autobus, porteur | C pour longueur, largeur, sol et masse | absent | feux | C pour les chocs avec la berline | – |
+| Police, pompiers, ambulance | C pour les dimensions et les gyrophares | absent | feux | C pour la police | – |
+
+## Berline : équipement × place × caméra
+
+| Équipement | État | Conducteur | Passagers | Extérieur |
+|---|---|---|---|---|
+| Direction, accélérateur, frein, sélecteur, frein de stationnement | C | C | – | – |
+| Contact, compteur, témoins | C | V | – | absent |
+| Clignotants, feux, avertisseur | C | V | – | – |
+| Essuie-glaces, lave-glace, désembuage | C | V | – | – |
+| Vitres, portes, verrouillage, alarme | C | – | – | – |
+| Limiteur et régulateur | C | V | – | absent |
+| Rétroviseurs | C | V | – | – |
+| GPS de bord | C | V | – | absent |
+| Téléphone du chauffeur | C | V | V | absent |
+| Coffre, capot, boîte à gants | C | – | – | – |
+| Appuie-têtes réglables, prise accessoires, antibrouillards | absent | | | |
+
+## Personnages
+
+| Personnage | Animation | Objet porté | Terrain | Caméra | État |
+|---|---|---|---|---|---|
+| Passant | marche, pauses | sac ou aucun | trottoir plat | conducteur, extérieur | C |
+| Passant | marche | – | trottoir en pente | – | non vérifié |
+| Passant | arrêt, reprise | – | plat | – | C pour les rotations, non mesuré pour les pieds |
+| Coureur | course | aucun | plat | – | C pour les rotations |
+| Chauffeur | assis, mains au volant | téléphone sur support | voiture | conducteur | V |
+| Passager | assis | téléphone en main droite | voiture | ses yeux, conducteur | C |
+| Passager | montée et descente | valise | trottoir plat | conducteur, extérieur | C |
+| Policier, gendarme | contrôle | documents | bord de route | conducteur | C |
+| Livreur, éboueur, chien, chat, oiseau | absent | | | | à faire |

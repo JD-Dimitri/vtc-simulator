@@ -275,7 +275,7 @@ Citadine électrique|Electric city car|電動シティカー|Citycar elettrica|�
 GT huit cylindres|Eight-cylinder GT|8気筒GT|GT otto cilindri|جي تي بثماني أسطوانات|آٹھ سلنڈر جی ٹی
 Hypercar seize cylindres|Sixteen-cylinder hypercar|16気筒ハイパーカー|Hypercar sedici cilindri|سيارة خارقة بست عشرة أسطوانة|سولہ سلنڈر ہائپر کار
 Hypercar ultralégère|Ultralight hypercar|超軽量ハイパーカー|Hypercar ultraleggera|سيارة خارقة فائقة الخفة|انتہائی ہلکی ہائپر کار
-Mode fantaisiste : très grande vitesse|Fantasy mode: very high speed|ファンタジーモード：超高速|Modalità fantasia: altissima velocità|الوضع الخيالي: سرعة عالية جدًا|تصوراتی موڈ: انتہائی تیز رفتار
+Simulation fantaisiste — à ne pas reproduire|Fantasy simulation — do not reproduce|ファンタジーシミュレーション — まねしないでください|Simulazione di fantasia — da non riprodurre|محاكاة خيالية — لا تقلدها|خیالی نقلی — اس کی نقل نہ کریں
 Simulation fantaisiste|Fantasy simulation|ファンタジー走行|Simulazione di fantasia|محاكاة خيالية|تصوراتی سمیولیشن
 Dehors|Outside|車外|Fuori|الخارج|باہر`.split('\n').forEach(l=>{ const [k,...v]=l.split('|'); TR[k]=v; });
 const plat=s=>s.replace(/\s+/g,' ').trim(), SRC=new WeakMap(), ATTR=['aria-label','placeholder','title','alt'];

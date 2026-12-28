@@ -2,15 +2,28 @@
 
 Document de passation : il doit suffire pour reprendre le projet sans les conversations précédentes.
 
-Mise à jour : 25/12/2026 (Europe/Paris)
+Mise à jour : 28/12/2026 (Europe/Paris)
 
 | Élément | Valeur |
 |---|---|
 | Projet | VTC Simulator |
 | Dépôt | https://github.com/JD-Dimitri/vtc-simulator |
-| Branche | `develop` |
-| Dernier commit | `git log -1 origin/develop` |
+| Branche de travail | `feature/design-habitacle`, partie de `develop` (`46fbfaa`), non fusionnée |
+| Dernier commit | `git log -1 origin/feature/design-habitacle` |
+| État Git | tout est envoyé sur GitHub ; aucune fusion, aucun déploiement |
+| Suivi détaillé | `docs/suivi/README.md` |
 | Application | `simulateur/` (voir `simulateur/README.md`) |
+
+## Ajouts du 28/12/2026 (branche de travail)
+
+- Nouveau design, sept onglets courts, poste de conduite à trois écrans.
+- Véhicules de la circulation et des secours redessinés ; bouton « Marques fictives » (J3DS, Velocity VTC Coopt).
+- Rotation des personnages corrigée ; cause dans `docs/suivi/DIAGNOSTICS.md`.
+- Téléphone du chauffeur interactif : demandes, course en sept étapes, activité, compte.
+- Téléphones des passagers tenus en main ; vue depuis un passager ou un passant.
+- Approche du client conduite avant la prise en charge ; même position sur tous les écrans.
+- Première route réelle : D 10 de Cuis à Avize, 6,6 km (`simulateur/scripts/lieu-reel.py`).
+- Chargement de la voiture pris en compte (passagers et valises).
 
 ## Fonctionnalités réunies dans une seule application
 
@@ -63,9 +76,9 @@ Mise à jour : 25/12/2026 (Europe/Paris)
 ## Tests et CI
 
 - `bash scripts/verifier-socle.sh`
-- Dans `serveur/` : `node --test serveur/tests/api.test.mjs` (15 contrôles ; SQLite, et MySQL en CI).
-- Dans `simulateur/` : `npm run lint`, `npm test` (9), `npm run build`, `npm run test:navigateur` (669 contrôles).
-- Exécutés localement sous Chromium, formats 1366 × 768 et 390 × 844. Pas encore essayé sur un vrai téléphone.
+- Dans `serveur/` : `node --test serveur/tests/api.test.mjs` (SQLite, et MySQL en CI).
+- Dans `simulateur/` : `npm run lint`, `npm test`, `npm run build`, `npm run test:navigateur`, `npm run test:compte`.
+- Résultats et limites : `docs/suivi/VALIDATION.md`. Pas encore essayé sur un vrai téléphone.
 - CI : https://github.com/JD-Dimitri/vtc-simulator/actions
 
 ## Travaux restants
@@ -82,16 +95,23 @@ Mise à jour : 25/12/2026 (Europe/Paris)
 
 ## Décisions attendues
 
+- Navigation : garder les sept onglets courts validés, ou passer aux cinq rubriques de la directive (section 06).
+- Fusion de `feature/design-habitacle` dans `develop`.
 - Images de panneaux : droits, ou abandon des images d'origine.
 - Modèles 3D de voitures de marque : ressources sous licence à fournir ou à choisir.
 - Architecture : garder l'application autonome ou la porter en React.
 - Licence du projet ; hébergement.
 
+## Blocages
+
+- Modèles 3D de marque : fichiers avec licence de publication nécessaires.
+- `data.geopf.fr` (IGN) : non accessible depuis l'environnement de travail ; contourné par Overture et Copernicus.
+
 ## Prochaine action concrète
 
-Mettre en ligne sur o2switch (`bash deploiement/preparer.sh`, puis `deploiement/LISEZ-MOI.txt`). Ensuite : carrosseries propres à chaque voiture, puis routes propres à chaque pays.
+Marche sur trottoir en pente et variété des passants, puis réseau routier à la place de la route unique (voir l'architecture dans `docs/suivi/EXIGENCES.md`).
 
 ## Progression
 
-- JP (monde 3D) : montée, ceintures, collisions, police, villes et régions, chocs détaillés et infractions ajoutés ; environ 52 %.
-- JPGLOB : environ 55 % (application autonome faite ; monde vivant, serveur, comptes et mise en ligne à faire).
+- JP (premier lot de la directive, section 27) : 8 points sur 8 implémentés. Un point est validé quand la CI complète est verte et que le propriétaire l'a essayé.
+- JPGLOB (sections 02 à 21, 24, 25 et § 28 de la directive) : pas de pourcentage. Le décompte par état est dans `docs/suivi/EXIGENCES.md`. L'ancienne estimation de 55 % ne reposait pas sur un périmètre mesurable.

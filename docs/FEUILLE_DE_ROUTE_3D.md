@@ -1,6 +1,6 @@
 # Monde 3D : feuille de route et suivi
 
-Mise à jour : 23/12/2026. États : **fait** (implémenté et testé), **approché**, **à faire**, **décision**.
+Mise à jour : 28/12/2026. Exigences, sources et couverture : `suivi/`. États : **fait** (implémenté et testé), **approché**, **à faire**, **décision**.
 
 
 ## Règle permanente : 100 % du projet respecte les lois physiques
@@ -31,6 +31,7 @@ Situations réelles à ajouter : panne et dépannage, crevaison, animal sur la r
 | Arrière de l'habitacle : banquette, appuie-têtes, montants, lunette, plage | fait | berline générique, aucun modèle réel |
 | Trois rétroviseurs filmant la scène | fait | la carrosserie de la voiture n'y figure pas |
 | Personnages de Cockpit School : modèles, squelettes, animations | fait | Quaternius, CC0 1.0 |
+| Téléphones des passagers, vue depuis un passager ou un passant | fait | `simulateur/src/regards.js` |
 | Conducteur et client visibles | fait | mains posées sur le volant par calcul : approché |
 | Passants, sacs de courses | fait | en ville seulement |
 | Coureurs | approché | animation de marche accélérée ; aucune animation de course disponible |
@@ -63,6 +64,7 @@ effet doit être signalée comme telle, jamais laissée utilisable en apparence.
 | Direction, accélérateur, frein, sélecteur P R D B | fait |
 | Clignotants, détresse, feux de croisement, klaxon, ceinture du conducteur | fait |
 | Batterie, moteur thermique et puissance à l'écran | fait ; pas de compte-tours |
+| Limiteur et régulateur de vitesse | fait |
 | Contact (arrêt, accessoires, prêt), frein de stationnement, régime du moteur affiché | fait |
 | Essuie-glaces (intermittent, lent, rapide), lave-glace, eau essuyée, feux de route | fait |
 | Désembuage, buée, ventilation, climatisation | fait, calcul simplifié |
@@ -73,7 +75,7 @@ effet doit être signalée comme telle, jamais laissée utilisable en apparence.
 | Vue de l'extérieur, états partagés avec les cinq places | fait, carrosserie générique |
 | Montée, ceintures et descente de un à quatre passagers, côté trottoir (`montee.js`) | fait |
 | Appuie-têtes réglables, autres sièges, bagages, oubli de ceinture par un passager | à faire |
-| Antibrouillards, régulateur, prise accessoires, allume-cigare, toit ouvrant | non équipée, indiqué à l'écran |
+| Antibrouillards, prise accessoires, allume-cigare, toit ouvrant | non équipée, indiqué à l'écran |
 
 Code : `simulateur/src/equipements.js`. Les actions `EQUIP.actions` servent au panneau, au clavier et aux éléments
 touchés dans la scène ; un nouveau véhicule fournit sa géométrie et réutilise l'état et les actions.
@@ -128,9 +130,12 @@ conséquences, jamais comment éviter un contrôle.
 | Position unique pour la scène, l'écran embarqué et la vue agrandie | fait | `simulateur/src/geo.js` |
 | Conversion scène ↔ latitude et longitude | fait | nord = +z, est = −x, plan tangent WGS84 ; testée dans les deux sens |
 | Marqueur à la position réelle, sans recalage | fait | sortie de route signalée |
-| Carte fictive annoncée, sans coordonnées | fait | toutes les routes actuelles sont fictives |
+| Carte fictive annoncée, sans coordonnées | fait | toutes les routes sont fictives, sauf la D 10 |
+| D 10 de Cuis à Avize (Marne), 6,6 km | fait | Overture Maps et Copernicus DEM ; `scripts/lieu-reel.py` ; limites dans `suivi/SOURCES_ET_LICENCES.md` |
+| Suite de la route hors zone documentée | fait | 5 km inventés en conduite libre, annoncés par un message et par le GPS |
+| Monde ouvert (§ 28) | à faire | architecture proposée dans `suivi/EXIGENCES.md` |
 | Tronçons réels d'autoroute française et d'Autobahn | à faire | route, tronçon, voies, échangeurs, relief, signalisation, source et date |
-| Fond de carte | à faire | OpenStreetMap (ODbL) envisagé : attribution et obligations de partage à respecter |
+| Fond de carte complet | à faire | OpenStreetMap (ODbL) : attribution et obligations de partage à respecter |
 | Intersections au choix, détour, recalcul, sens inverse | à faire | demande un réseau routier ; le moteur suit aujourd'hui une seule route |
 
 Exigences pour tout tronçon annoncé comme réel, dans tous les modes :

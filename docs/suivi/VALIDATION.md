@@ -1,0 +1,32 @@
+# Résultats de validation
+
+Mise à jour : 28/12/2026. Formats : ordinateur 1366 × 768 et téléphone 390 × 844, sous Chromium avec rendu logiciel.
+
+| Contrôle | Résultat | Portée |
+|---|---|---|
+| Lint, neuf tests unitaires, socle, construction | réussis | version de ce lot |
+| Premier lot : téléphones, vues, approche, étapes | 14 sur 14 sur ordinateur, 14 sur 14 sur téléphone | version `87a2b97` |
+| Compte sur le téléphone du chauffeur, avec le vrai serveur PHP local | 15 sur 15 | version `87a2b97` |
+| Route réelle et berline de référence | 10 sur 10 sur ordinateur, 10 sur 10 sur téléphone | version de ce lot |
+| Suite complète | exécutée par GitHub Actions à chaque envoi : lire le résultat du dernier envoi | https://github.com/JD-Dimitri/vtc-simulator/actions |
+
+## Mesures sur la D 10
+
+| Mesure | Résultat |
+|---|---|
+| Écart du tracé lissé avec la carte | 0,3 m médian, 1,1 m au plus |
+| Écart entre le GPS et la voiture | inférieur à 1 mm |
+| Altitudes | 87 à 204 m ; pente la plus forte 8,2 % |
+| Pesanteur retrouvée sur les pentes | 9,76 m/s² pour 9,81 attendus |
+| Arrêt depuis 50 km/h, sans temps de réaction | 16,3 à 17,1 m de 20 à 120 calculs par seconde |
+| Même arrêt en montant et en descendant | 15,7 m et 19,8 m |
+| Accélération en virage | 7,5 m/s² au plus |
+| Choc contre un bâtiment | voiture arrêtée par le mur à 20, 50 et 80 km/h |
+| Triangles affichés, après la zone documentée | environ 60 000 par image, 132 appels de dessin |
+
+## Non vérifié
+
+- Fluidité sur un vrai téléphone et sur un ordinateur avec carte graphique.
+- Essai à la main du parcours complet par le propriétaire.
+- Marche des passants en pente, contact des pieds pendant les demi-tours.
+- Comparaison de la physique avec un logiciel ou des mesures de référence. Ces contrôles prouvent la cohérence du calcul, pas l'exactitude d'une voiture réelle.

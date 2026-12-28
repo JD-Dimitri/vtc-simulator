@@ -181,17 +181,18 @@ function buildSignTrack(seed){
 
 /* Route réelle : tracé, altitudes, vitesses, rues et bâtiments préparés par scripts/lieu-reel.py à partir de données ouvertes.
    Estimé, faute de donnée : largeur de chaussée (7 m), priorité de la D 10 aux carrefours, place exacte des panneaux d'agglomération, hauteur de la plupart des bâtiments. */
-function buildReel(L){
-  const n=L.y.length,len=(n-1)*L.pas,N=len+300,F=()=>new Float32Array(N),X=F(),Y=F(),Z=F(),TH=F(),K=F(),A=F(),SL=F(),EN=new Uint8Array(N),SOLID=new Uint8Array(N),LIM=new Uint16Array(N);
+/* « suite » : mètres ajoutés après la zone documentée, sans mur ni coupure. Ce prolongement est inventé et annoncé comme tel (T.fin). */
+function buildReel(L,suite){
+  suite=suite||0; const n=L.y.length,len=(n-1)*L.pas,N=len+suite+300,F=()=>new Float32Array(N),X=F(),Y=F(),Z=F(),TH=F(),K=F(),A=F(),SL=F(),EN=new Uint8Array(N),SOLID=new Uint8Array(N),LIM=new Uint16Array(N);
   const cat=(g,i,f)=>{ const q=k=>k<0?2*g(0)-g(1):k>n-1?2*g(n-1)-g(n-2):g(k),a=q(i-1),b=q(i),c=q(i+1),d=q(i+2); return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a))); };
   for(let i=0;i<N;i++){ const m=Math.min(i,len),k=Math.min(n-2,Math.floor(m/L.pas)),f=m/L.pas-k; X[i]=cat(q=>L.xz[q*2]/100,k,f); Z[i]=cat(q=>L.xz[q*2+1]/100,k,f); Y[i]=cat(q=>L.y[q]/100,k,f); }
-  for(let i=0,p=null;i<N;i++){ if(i<len){ let t=Math.atan2(X[i+1]-X[i],Z[i+1]-Z[i]); if(p!==null){ while(t-p>Math.PI) t-=2*Math.PI; while(t-p<-Math.PI) t+=2*Math.PI; } p=TH[i]=t; SL[i]=Y[i+1]-Y[i]; } else { TH[i]=p; if(i>len){ X[i]=X[i-1]+Math.sin(p); Z[i]=Z[i-1]+Math.cos(p); } } } // après l'arrivée : ligne droite plate, hors du parcours
+  for(let i=0,p=null;i<N;i++){ if(i<len){ let t=Math.atan2(X[i+1]-X[i],Z[i+1]-Z[i]); if(p!==null){ while(t-p>Math.PI) t-=2*Math.PI; while(t-p<-Math.PI) t+=2*Math.PI; } p=TH[i]=t; SL[i]=Y[i+1]-Y[i]; } else { if(i>len){ const u=i-len,f=suite?Math.min(1,u/200):0; X[i]=X[i-1]+Math.sin(p); Z[i]=Z[i-1]+Math.cos(p); Y[i]=Y[i-1]+SL[i-1]; p+=f*(.0032*Math.sin(u/110)+.0018*Math.sin(u/43)); SL[i]=f*.025*Math.sin(u/260); } TH[i]=p; } } // après la zone documentée : ligne droite plate, ou campagne inventée en conduite libre
   for(let i=1;i<N-1;i++) K[i]=(TH[i+1]-TH[i-1])/2;
-  const zones=L.zones.map(z=>({env:z[3]<=50?ENV.VILLE:ENV.CAMP,s0:z[0],s1:z[1],name:z[2]})); zones[zones.length-1].s1=N; zones.forEach((z,k)=>{ for(let i=z.s0;i<Math.min(N,z.s1);i++){ EN[i]=z.env; LIM[i]=L.zones[k][3]; } });
-  const T={hiver:false,N,X,Z,Y,TH,K,A,SL,EN,SOLID,LIM,zones,length:len,signs:[],inters:[],cws:[],radars:[],pns:[],humps:[],gantries:[],works:[],lims:L.zones.map(z=>({s:z[0],v:z[3]})),geo:L.geo,reel:L};
+  const zones=L.zones.map(z=>({env:z[3]<=50?ENV.VILLE:ENV.CAMP,s0:z[0],s1:z[1],name:z[2]})); const vit=L.zones.map(z=>z[3]),der=zones[zones.length-1]; der.s1=N; if(suite){ der.s1=len; zones.push({env:ENV.CAMP,s0:len,s1:N,name:'Hors zone documentée : décor inventé'}); vit.push(80); } zones.forEach((z,k)=>{ for(let i=z.s0;i<Math.min(N,z.s1);i++){ EN[i]=z.env; LIM[i]=vit[k]; } });
+  const T={hiver:false,N,X,Z,Y,TH,K,A,SL,EN,SOLID,LIM,zones,length:len+suite,fin:len,signs:[],inters:[],cws:[],radars:[],pns:[],humps:[],gantries:[],works:[],lims:zones.map((z,k)=>({s:z.s0,v:vit[k]})),geo:L.geo,reel:L};
   L.inter.forEach(q=>{ T.inters.push({s:q[0],kind:'ab2',sides:q[1],off:0,env:EN[q[0]],crossers:[],spawnT:{}}); for(let i=q[0]-28;i<q[0]+8;i++) SOLID[i]=1; });
   for(let i=40;i<len-40;i++) if(Math.abs(K[i])>1/260) SOLID[i]=1; // virage serré : ligne continue [ESTIMÉ]
-  const pan=(s,code,nm,x)=>{ const i=window.SIGNS.find(code,nm); if(i>=0&&s>5&&s<len) T.signs.push(Object.assign({s,idx:i,code,name:window.SIGNS.list[i].name},x||{})); };
+  const pan=(s,code,nm,x)=>{ const i=window.SIGNS.find(code,nm); if(i>=0&&s>5&&s<len+suite) T.signs.push(Object.assign({s,idx:i,code,name:window.SIGNS.list[i].name},x||{})); };
   zones.forEach((z,i)=>{ if(z.env===ENV.VILLE){ pan(z.s0+2,'EB10','',{townName:z.name}); pan(z.s1-2,'EB20','',{townName:z.name}); } }); T.signs.sort((a,b)=>a.s-b.s);
   return T;
 }
@@ -253,7 +254,7 @@ Drive.start=function(opts){
   R=st; st.voiture=VOITURES.trouver(opts.voiture);
   paysage(st);
   const seed=opts.seed||((Math.random()*1e9)|0);
-  st.T = opts.lieu ? buildReel(LIEUX_REELS[opts.lieu]) : opts.signTrack ? buildSignTrack(seed) : buildTrack(opts.zones,seed,{winter:opts.winter});
+  st.T = opts.lieu ? buildReel(LIEUX_REELS[opts.lieu],opts.suite) : opts.signTrack ? buildSignTrack(seed) : buildTrack(opts.zones,seed,{winter:opts.winter});
   st.rnd=RNG(seed^0x5bd1e995);
   st.weather=opts.weather||'sec'; st.night=!!opts.night;
   // DOM
@@ -976,6 +977,7 @@ function pas1(st,dt){
   if(st.audio) st.audio.update(st.car);
   // arrivée
   const c=st.car;
+  if(st.T.fin&&c.s>st.T.fin&&!st.horsZone){ st.horsZone=true; toast(st,'Fin de la zone documentée. La route continue dans un décor inventé, moins détaillé.','warn'); } else if(st.horsZone&&c.s<st.T.fin-20) st.horsZone=false;
   if(c.s>=st.endS-60 && !st.arrivalZone){ st.arrivalZone=true; toast(st,st.mode==='free'?'Fin du parcours : arrêtez-vous à droite':'📍 Point de dépose : arrêtez-vous sur la droite','info'); }
   if(st.arrivalZone && Math.abs(c.v)<0.3 && c.s>st.endS-70){ st.arrT=(st.arrT||0)+dt; if(st.arrT>1.2&&!MONTEE.descendre(st,()=>endRun(st,'arrive'))) endRun(st,'arrive'); } else st.arrT=0;
   if(c.s>=st.endS+40){ fault(st,'Point de dépose dépassé',1,'overshoot'); endRun(st,'arrive'); }

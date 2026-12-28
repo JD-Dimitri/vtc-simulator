@@ -1,0 +1,82 @@
+# Inventaire des exigences
+
+Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne vaut que pour ce qui est écrit dans sa ligne.
+
+## Premier lot
+
+| N° | Exigence | État | Précision |
+|---|---|---|---|
+| 1, 2 | Rotation des personnages « en roue de vélo » | fait | Reproduite, cause mesurée, corrigée, contrôlée : `DIAGNOSTICS.md`. Le contrôle couvre la marche, la course et les pauses des passants. Pentes, demi-tours et reprises : voir `COUVERTURE.md` |
+| 3 | Téléphone interactif du chauffeur | fait | Demandes, accepter ou refuser, course en sept étapes, activité, compte, vue agrandie. Connexion réelle avec le serveur local |
+| 4 | Téléphones des passagers tenus en main | fait | Main droite, données fictives. L'écran se regarde ; il ne se manipule pas encore |
+| 5 | Voir depuis un personnage, revenir au chauffeur | fait | Occupants et passants proches. Pas encore les occupants des autres voitures |
+| 6 | Course et GPS synchronisés | fait | Une seule position (`geo.js`) pour la voiture, le GPS et les téléphones |
+| 7 | Première zone géographique documentée | fait | D 10, de Cuis à Avize (Marne), 6,6 km |
+| 8 | Tests, suivi, enregistrement et envoi | fait | `VALIDATION.md` donne le détail et ce qui reste à confirmer |
+
+## Autres sections
+
+| Section | État | Ce qui existe | Ce qui manque |
+|---|---|---|---|
+| 02 Personnages | partiel | Rotations sans accumulation, os propres à chaque personnage | Passants sur un trottoir en pente, livreurs, éboueurs ; variété des visages |
+| 03 Téléphone du chauffeur | partiel | Voir lot 1 | Téléphone tenu en main ; saisie directement dans la scène (elle passe par la vue agrandie) |
+| 04 Téléphones des passagers | partiel | Réservation, destination et trajet | Notifications liées au scénario, gestes variés |
+| 05 Vues | partiel | Cinq places, regard libre, passagers, passants, vue extérieure | Occupants des autres véhicules |
+| 06 Navigation | décision | Sept onglets courts, validés le 28/12/2026 au matin | La directive demande cinq rubriques aux noms longs : les deux demandes se contredisent |
+| 07 Formation, panneaux, calculs | partiel | Panneaux dans Route 1, calculs dans Gestion et depuis les outils, 46 fiches | Famille « Réglementation » réunissant A et G ; fiches incomplètes listées dans le bilan |
+| 08 Pédagogie | partiel | Étapes, « Compris », jauges, exercices corrigés, notes | Schémas et animations de toutes les fiches |
+| 09 Comptes | partiel | Serveur, rôles, administrateur limité au prénom et à l'e-mail, contrôles d'accès | Mise en ligne ; réglage de l'envoi des e-mails |
+| 10 Identité Cockpit School | fait | Couleurs, polices, panneaux et boutons | Relecture sur un vrai téléphone et une tablette |
+| 11 Véhicules et marques | partiel | Neuf carrosseries originales sans marque, marques fictives J3DS et Velocity VTC Coopt | Aucun modèle réel : modèles 3D sous licence nécessaires. Porsche : modèle à confirmer |
+| 12 Équipements interactifs | partiel | Berline : voir `COUVERTURE.md` | Autres voitures : habitacle partagé ; appuie-têtes, prise accessoires, antibrouillards |
+| 13 Monde habité | partiel | Passants, coureurs, sacs, passagers | Chariots, livreurs, éboueurs, oiseaux, chiens, chats, occupants des autres voitures |
+| 14 Météo et son | partiel | Pluie, neige, vent sur la végétation, essuie-glaces, adhérence | Effet du vent sur la trajectoire, réglage séparé des volumes |
+| 15 Physique et chocs | partiel | Voir § 28 D | Moteur 3D complet, tonneaux, contacts avec une porte ouverte |
+| 16 Routes et reliefs réels | partiel | Une route réelle avec terrain | Réseau, échangeurs, ponts, tunnels, autoroutes et Autobahn |
+| 17 GPS commun | partiel | Position commune, sortie de route signalée, carte réelle ou inventée annoncée | Détour et nouveau calcul d'itinéraire : le moteur suit une seule route |
+| 18 Situations professionnelles | partiel | Passagers difficiles, dialogues, bilan | Nausées avec nettoyage, avances, guet-apens fictif |
+| 19 Mode fantaisiste | partiel | Titre demandé, cinq voitures, circuit fermé, contrôle et refus d'obtempérer | Poursuite sur autoroute |
+| 20 Car History | partiel | 12 faits sourcés | Marques, modèles, liens avec les voitures |
+| 21 Sources et droits | partiel | `SOURCES_ET_LICENCES.md` | Registre étendu aux ressources les plus anciennes |
+| 23 Monde partagé avec Cockpit School | hors chantier | Coordonnées et temps simulé définis | Aucun développement, comme demandé |
+| 24 Couverture et performance | partiel | `COUVERTURE.md` ; chargement par tronçons de 120 m | Mesure sur un vrai téléphone |
+| 25 Tests d'acceptation | partiel | `VALIDATION.md` | Validation à la main par le propriétaire |
+
+## § 28 : monde ouvert
+
+| Point | État | Précision |
+|---|---|---|
+| Circuler sans limite de ville, de région ou de pays | à faire | Une route réelle existe. Le monde entier n'est **pas** couvert |
+| Pas de mur invisible au bout de la zone | partiel | En conduite libre, la route continue 5 km après Avize dans un décor inventé, puis la conduite se termine. Message et GPS en orange |
+| A. Référence géographique commune | fait sur la zone | Latitude et longitude WGS84, plan tangent local |
+| A. Courbure de la Terre, précision sur de longues distances | à faire | Le plan tangent convient sur quelques dizaines de kilomètres ; au-delà, l'origine doit se déplacer |
+| A. Chargement et déchargement progressifs | fait sur la zone | Dix tronçons de 120 m au plus en mémoire |
+| A. Niveaux de détail, tuiles, frontières, règles par pays | à faire | |
+| B. Données réelles, reconstituées et inventées distinguées | fait sur la zone | Page « Sources et limites » |
+| C. Projets et données ouverts | fait | `SOURCES_ET_LICENCES.md`, avec adresses, licences et limites |
+| D. Physique : masse, inertie, transfert de charge, adhérence, air, roulement, pente | partiel | Voir ci-dessous |
+| E. Zone réelle et voiture de référence vérifiées ensemble | partiel | Tout est contrôlé sauf la fluidité sur la machine visée |
+
+### Physique, point par point
+
+| Phénomène | État |
+|---|---|
+| Pesanteur sur la pente | fait : 9,81 m/s² retrouvés à 0,1 m/s² près sur la D 10 |
+| Masse et chargement | fait : 75 kg par passager, 18 kg par valise ; accélération et freinage en dépendent |
+| Freinage, adhérence, limite en virage | approché : adhérence globale, sans modèle de pneu roue par roue |
+| Traînée de l'air, roulement | approché : coefficients constants |
+| Suspension, transfert de charge | approché : effet visible sur la caisse, sans calcul par roue |
+| Vent sur la voiture | à faire |
+| Chocs | approché : énergie, angle et résistance de l'obstacle ; pas de déformation par éléments finis |
+| Pression des pneus, pression hydraulique, pression de l'air | les pneus ont une pression simulée affichée ; aucun paramètre « pression » commun, comme demandé |
+
+## Architecture proposée pour la suite du monde ouvert
+
+1. **Réseau** : remplacer la route unique par un graphe de tronçons (Overture ou BD TOPO), avec niveaux pour les ponts et les tunnels.
+2. **Tuiles** : préparer par carreau le terrain, les routes et les bâtiments, avec le script `scripts/lieu-reel.py` généralisé.
+3. **Origine mobile** : positions en latitude, longitude et altitude ; la scène garde des coordonnées locales recentrées sur la voiture.
+4. **Qualité annoncée** : chaque carreau porte son niveau (documenté, approché, inventé), affiché par le GPS.
+5. **Itinéraire** : calcul sur le graphe, puis détour et nouveau calcul.
+6. **Hébergement** : le fichier unique hors ligne ne peut pas contenir le monde. Les carreaux doivent être servis par un hébergement, avec un repli hors ligne sur les zones livrées.
+
+Une mer ou un océan ne se traverse pas en voiture. Les traversées en ferry ou en train seront une fonction à part.
