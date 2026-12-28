@@ -1,0 +1,16 @@
+{
+  "id": "cote-des-blancs",
+  "nom": "Côte des Blancs, Marne : de Cuis à Avize par Cramant",
+  "version_overture": "2026-12-16.0",
+  "cadre": [3.93, 48.955, 4.05, 49.06],
+  "origine": [3.98, 48.99],
+  "route": "D 10",
+  "depart": [3.9496, 49.0088],
+  "arrivee": [4.0071, 48.97],
+  "lissage_trace": 6,
+  "lissage_relief": 45,
+  "ecart_carrefours": 45,
+  "retrait": 6.8,
+  "villages": ["Cuis", "Cramant", "Avize"],
+  "campagne": "Route des vignes, D 10"
+}

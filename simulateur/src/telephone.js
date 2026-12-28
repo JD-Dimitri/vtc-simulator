@@ -6,7 +6,7 @@
 'use strict';
 const C="'Barlow Condensed',sans-serif",T={},km=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m/10)*10+' m';
 /* Route d'une demande : calculée une seule fois, gardée avec la demande */
-T.trajet=o=>{ if(!o.trace){ const t=Drive.route(o.zones,o.graine,{winter:!!o.hiver}); o.trace={X:t.X,Z:t.Z,length:t.length}; } return o.trace; };
+T.trajet=o=>{ if(!o.trace){ const t=o.lieu?Drive.lieu(o.lieu):Drive.route(o.zones,o.graine,{winter:!!o.hiver}); o.trace={X:t.X,Z:t.Z,length:t.length}; } return o.trace; };
 /* Plan du trajet entier, nord en haut (est = −x). s : position en mètres le long de la route, absente avant le départ */
 T.plan=function(g,tr,x,y,w,h,o){
   const fin=Math.max(10,(o.fin||tr.length-10)|0); let a=1e9,b=-1e9,c=1e9,d=-1e9;
@@ -28,7 +28,7 @@ T.dessiner=function(st){
   const cv=st.cvT,g=cv.getContext('2d'),W=cv.width,H=cv.height,p=GEO.position(st),o=st.opts,client=AIDES.avecClient(st);
   const ligne=(y,a,b)=>{ g.fillStyle='#a39a8a'; g.font='600 24px '+C; g.fillText(a,28,y); g.fillStyle='#f1ece2'; g.font='600 36px '+C; g.fillText(b,28,y+38,W-56); };
   g.fillStyle='#14171a'; g.fillRect(0,0,W,H); g.textAlign='left'; g.textBaseline='alphabetic'; g.fillStyle='#ff6a5e'; g.font='600 32px '+C; g.fillText(T.etat(st),28,52); g.fillStyle='#f1ece2'; g.textAlign='right'; g.fillText(HABITACLE.heure(st),W-28,52); g.textAlign='left';
-  st.telPlan=T.plan(g,st.T,0,110,W,432,{s:st.car.s,fin:st.endS,pos:p,prise:st.prise}); g.fillStyle='rgba(8,10,12,.86)'; g.fillRect(0,72,W,38); g.fillStyle='#ffb300'; g.font='600 24px '+C; g.fillText((p.fictive?'Carte fictive · ':'')+p.lieu,28,99,W-56);
+  st.telPlan=T.plan(g,st.T,0,110,W,432,{s:st.car.s,fin:st.endS,pos:p,prise:st.prise}); g.fillStyle='rgba(8,10,12,.86)'; g.fillRect(0,72,W,38); g.fillStyle=p.fictive?'#ffb300':'#3ddc84'; g.font='600 24px '+C; g.fillText(p.fictive?'Carte fictive · '+p.lieu:p.lieu+' · © contributeurs OpenStreetMap',28,99,W-56);
   g.fillStyle='#5fd0e6'; g.font='600 62px '+C; g.fillText(km(p.jusque),28,612); g.fillStyle='#a39a8a'; g.font='600 26px '+C; g.textAlign='right'; g.fillText((st.prise!=null?'client · ':'')+'env. '+Math.max(1,Math.ceil(p.jusque/9/60))+' min',W-28,612); g.textAlign='left';
   ligne(660,'DÉPART',o.depart||'Gare centrale'); ligne(742,'ARRIVÉE',o.arrivee||'Hôtel du Parc');
   if(client){ ligne(824,'CLIENT',(o.clientName||'Mme Laurent')+(o.passagers>1?' · '+o.passagers+' passagers':'')); ligne(906,o.prix?'BAGAGES · PRIX CONVENU':'BAGAGES',(o.bagages||'Aucun')+(o.prix?' · '+o.prix.toFixed(2).replace('.',',')+' €':'')); }

@@ -1,6 +1,6 @@
 // Assemble l'application en un seul fichier HTML autonome : dist/VTC_SIMULATOR.html
 // Un fichier prive/prive.js, non versionné, peut ajouter des contenus personnels à une copie locale.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -43,7 +43,7 @@ ${assembleApp()}`)}</body></html>`;
 function monde() {
   const pays = lire('node_modules/world-atlas/countries-110m.json');
   const codes = Object.fromEntries(JSON.parse(lire('node_modules/i18n-iso-countries/codes.json')).map((c) => [c[2], c[0]]));
-  return `const MONDE_RELIEF="data:image/webp;base64,${base64('src/monde/relief-10min.webp')}",MONDE_SOL="data:image/webp;base64,${base64('src/monde/sol-4096.webp')}",MONDE_PAYS=${pays},MONDE_CODES=${JSON.stringify(codes)},MONDE_VILLES=${JSON.stringify(lire('src/monde/villes.txt'))};`;
+  return `const MONDE_RELIEF="data:image/webp;base64,${base64('src/monde/relief-10min.webp')}",MONDE_SOL="data:image/webp;base64,${base64('src/monde/sol-4096.webp')}",MONDE_PAYS=${pays},MONDE_CODES=${JSON.stringify(codes)},MONDE_VILLES=${JSON.stringify(lire('src/monde/villes.txt'))},LIEUX_REELS={${readdirSync(join(racine, 'src/monde/lieux')).filter((x) => x.endsWith('.json')).map((x) => `${JSON.stringify(x.slice(0, -5))}:${lire(`src/monde/lieux/${x}`)}`).join(',')}};`;
 }
 
 // Personnages 3D (CC0) : lus en mémoire au premier besoin, sans réseau.

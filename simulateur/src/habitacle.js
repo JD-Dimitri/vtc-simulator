@@ -245,7 +245,7 @@ function gps(st){
   const reste=p.reste, nx=prochaine(st)[0], dm=d=>d>=1000?(d/1000).toFixed(1).replace('.',',')+' km':Math.round(d/10)*10+' m';
   g.fillStyle='rgba(8,10,12,.93)'; g.fillRect(0,0,mw,104); g.textAlign='left'; g.fillStyle='#5fd0e6'; g.font='600 50px '+MONO; const d0=dm(nx&&(st.prise==null||nx.d<p.jusque)?nx.d:p.jusque); g.fillText(d0,26,68); const dw=g.measureText(d0).width; g.fillStyle='#f1ece2'; g.font='600 36px '+COND; g.fillText(nx&&(st.prise==null||nx.d<p.jusque)?nx.t:st.prise!=null?'Point de prise en charge':'Point de dépose',50+dw,66,mw-dw-70);
   if(!p.surRoute){ g.fillStyle='#3a1512'; g.fillRect(0,0,mw,104); g.fillStyle='#ffc4bd'; g.font='600 38px '+COND; g.fillText('Hors de la route : revenez à '+p.cote,26,66,mw-50); }
-  g.fillStyle='rgba(8,10,12,.88)'; g.fillRect(0,104,mw,46); g.fillStyle=p.fictive?'#ffb300':'#3ddc84'; g.font='600 25px '+COND; g.fillText(p.fictive?'Carte fictive · '+p.lieu:p.lieu+' · '+p.geo.lat.toFixed(5)+', '+p.geo.lon.toFixed(5),22,136,mw-40);
+  g.fillStyle='rgba(8,10,12,.88)'; g.fillRect(0,104,mw,46); g.fillStyle=p.fictive?'#ffb300':'#3ddc84'; g.font='600 25px '+COND; g.fillText(p.fictive?'Carte fictive · '+p.lieu:p.lieu+' · '+p.geo.lat.toFixed(5)+', '+p.geo.lon.toFixed(5)+' · © OpenStreetMap',22,136,mw-40);
   if(compact) return;
   // application chauffeur (fictive)
   const x=mw; g.fillStyle='#14171a'; g.fillRect(x,0,W-x,Hh); g.fillStyle='#c8a45a'; g.fillRect(x,0,3,Hh); g.fillStyle='#e8322a'; g.font='600 24px '+COND; g.fillText(st.prise!=null?'A P P R O C H E':'C O U R S E   E N   C O U R S',x+28,50); g.fillStyle='#f1ece2'; g.font='600 44px '+COND; g.fillText(st.opts.clientName||'Mme Laurent',x+28,104,W-x-48);

@@ -358,6 +358,9 @@ VIEWS.chauffeur=function(){
 function priceFor(km,min){ const p=S.params; return r2(Math.max(p.minimum,p.priseEnCharge+p.parKm*km+p.parMin*min)); }
 /* Une course reçue au volant commence par un vrai trajet d'approche : 300 m de route, puis le client. La route complète est calculée une seule fois, avec la demande. */
 const APPROCHE=300;
+/* Course sur une route réelle : tracé, relief et bâtiments de src/monde/lieux. Le client attend au premier village. */
+function offreReelle(){ const L=LIEUX_REELS['cote-des-blancs'],v=L.zones.filter(z=>z[3]<=50),prise=v[0][0]+260,fin=(L.y.length-1)*L.pas,km=(fin-prise)/1000,min=km/50*60+2,prix=priceFor(km,min);
+  return {pers:2,bagages:'1 valise',k:'reel',lieu:'cote-des-blancs',nom:v[0][2]+' → '+v[v.length-1][2],zones:[],graine:20261228,hiver:false,km,min,prix,net:prix*(1-S.params.commission/100),direct:false,night:SHIFT.nuit,client:pick(CLIENTS),rating:4.8,approche:prise/1000,prise}; }
 function avecApproche(o){ if(!o.prise){ const z=o.zones[0]; o.zones=[Object.assign({},z,{len:APPROCHE}),...o.zones]; o.prise=APPROCHE; o.trace=null; } return o; }
 function genOffers(){
   return shuffle(RIDES).slice(0,3).map(r=>{ const zones=r.zones(), graine=1+(Math.random()*1e9|0); const len=zones.reduce((s,z)=>s+z.len,0); const km=len/1000; const min=km/r.speed*60+2; const direct=Math.random()<0.2;
@@ -380,7 +383,7 @@ function acceptOffer(i){
       {who:o.client,text:'C’est une hybride ? Elle est vraiment silencieuse !',choices:[{t:'Oui, c’est une hybride : en ville, elle roule souvent en électrique.',pts:1,fb:'Échange agréable'},{t:'(Vous ne répondez pas.)',pts:0,fb:'Manque de courtoisie'}]}
     ];
     const events=shuffle(evPool).slice(0,2).map((e,k)=>Object.assign({at:0.25+k*0.35},e));
-    APPLI.va('trajet'); $('#drive').style.display=''; Drive.start({root:$('#drive'),montee:true,mode:'work',prise:o.prise,zones:o.zones,seed:o.graine,prix:o.prix,events,clientName:o.client,passagers:o.pers||1,bagages:o.bagages,depart:o.nom.split(' → ')[0],arrivee:o.nom.split(' → ')[1],signHints:false,weather:SHIFT.meteo,night,winter:o.hiver,clockStart:night?22.6:(8+Math.random()*9),temp:SHIFT.hiver?-2:14,onEnd:res=>finishRide(o,res,acc)});
+    APPLI.va('trajet'); $('#drive').style.display=''; Drive.start({root:$('#drive'),montee:true,mode:'work',prise:o.prise,lieu:o.lieu,zones:o.zones,seed:o.graine,prix:o.prix,events,clientName:o.client,passagers:o.pers||1,bagages:o.bagages,depart:o.nom.split(' → ')[0],arrivee:o.nom.split(' → ')[1],signHints:false,weather:SHIFT.meteo,night,winter:o.hiver,clockStart:night?22.6:(8+Math.random()*9),temp:SHIFT.hiver?-2:14,onEnd:res=>finishRide(o,res,acc)});
   };
 }
 function finishRide(o,res,acc){
@@ -538,6 +541,7 @@ VIEWS.conduite=function(){
    <div><label class="row"><input type="checkbox" id="fn"> Nuit</label></div><div><label class="row"><input type="checkbox" id="fh"> Hiver (chaînes en montagne)</label></div>
    <div><label class="row"><input type="checkbox" id="fs" checked> Afficher le nom des panneaux croisés</label></div>
   </div><button style="margin-top:10px" onclick="startFree({paysage:$('#fp').value,pers:$('#fq').value,z:$('#fz').value,w:$('#fw').value,n:$('#fn').checked,h:$('#fh').checked,s:$('#fs').checked})">Démarrer</button></div>
+  <div class="card" style="margin-top:12px" id="reel"><h3>Route réelle : Côte des Blancs, Marne</h3><p>La D 10, de Cuis à Avize par Cramant : 6,6 km. Le tracé, les vitesses et l’emprise des bâtiments viennent de la carte OpenStreetMap ; les altitudes, du modèle européen Copernicus.</p><p class="small muted">Approximatif : largeur de la chaussée, hauteur et aspect des maisons, vignes, arbres, panneaux et priorités aux carrefours. <a href="#limites">Sources et limites</a></p><button onclick="conduireLieu('cote-des-blancs')">Conduire sur cette route</button></div>
   <div class="card" style="margin-top:12px"><h3>Commandes</h3><p class="small">Clavier : <b>↑/Z</b> accélérer · <b>↓/S</b> freiner · <b>←/Q →/D</b> volant · <b>A / E</b> clignotants · <b>W</b> détresse · <b>L</b> feux · <b>H</b> klaxon · <b>R</b> marche arrière · <b>Maj+D</b> marche avant · <b>B</b> frein moteur · <b>Échap</b> pause.<br>Tactile : volant en bas à gauche, pédales à droite. Glissez sur l’image pour regarder autour de vous.</p></div>`;
   $$('[data-auto]').forEach(b=>b.onclick=()=>{ S.auto=b.dataset.auto; save(); const y=scrollY; VIEWS.conduite(); scrollTo(0,y); $(`[data-auto="${S.auto}"]`).focus(); }); $('#fanta').onclick=()=>conduireVite(auto.rapide?auto.id:'seize',$('#fx1').checked,{code:$('#fx2').checked});
 };
@@ -550,6 +554,8 @@ function courseGuidee(o){
   o=o||{}; Drive.start({root:$('#drive'),montee:true,mode:'free',mode2:'guide',gear:'P',zones:[{env:ENV.VILLE,len:1640,name:'Villebourg'}],seed:20261223,startS:24,signHints:true,weather:o.weather||'sec',night:!!o.night,qualite:o.qualite,vue:o.vue,clockStart:o.night?21.5:14.25,clientName:'Mme Laurent',bagages:'2 valises',depart:'Gare centrale',arrivee:'Hôtel du Parc',relancer:courseGuidee,
     onEnd:res=>{ go('conduite'); const u=[...new Set(res.faults.map(f=>f.txt))]; modal(`<h3>${res.arrived?'Client déposé':'Course interrompue'}</h3><p>${num(res.dist/1000,1)} km en ${Math.max(1,Math.round(res.time/60))} min, dont ${num(res.evPct*100,0)} % en électrique [SIMULÉ].</p>${u.length?`<p><b>À retravailler :</b></p><ul>${u.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>Aucune observation : conduite souple et règles respectées.</p>'}${INFRACTIONS.bilan(res.infr)}<div class="row"><button onclick="closeModal();courseGuidee()">Refaire la course</button><button class="sec" onclick="closeModal()">Fermer</button></div>`); }});
 }
+/* Conduite libre sur une route réelle */
+function conduireLieu(id,o){ const L=LIEUX_REELS[id]; o=o||{}; $('#drive').style.display=''; Drive.start({root:$('#drive'),lieu:id,mode:'free',voiture:S.auto,relancer:n=>conduireLieu(id,{w:n.weather,n:n.night,q:n.qualite,vue:n.vue}),qualite:o.q,vue:o.vue,weather:o.w||'sec',night:!!o.n,clientName:'Sans client',zones:[],signHints:true,depart:L.zones.find(z=>z[3]<=50)[2],arrivee:L.zones[L.zones.length-1][2],clockStart:o.n?21.5:10.5,onEnd:res=>{ route(); modal(`<h3>Fin de la conduite</h3><p>${num(res.dist/1000,1)} km parcourus sur une route réelle.</p><button onclick="closeModal()">Fermer</button>`); }}); }
 function startFree(o){
   o=o||{}; const Z={ville:[{env:ENV.VILLE,len:6000,name:'Villebourg'}],peri:[{env:ENV.PERI,len:6000}],camp:[{env:ENV.CAMP,len:9000}],mont:[{env:ENV.CAMP,len:600},{env:ENV.MONT,len:7000}],auto:[{env:ENV.PERI,len:500},{env:ENV.AUTO,len:12000}],mer:[{env:ENV.CAMP,len:9000,cote:true}],
     mix:[{env:ENV.VILLE,len:2500,name:'Villebourg'},{env:ENV.PERI,len:1000},{env:ENV.CAMP,len:3500},{env:ENV.MONT,len:3500},{env:ENV.CAMP,len:1200},{env:ENV.AUTO,len:5000},{env:ENV.VILLE,len:1500,name:'Bourg-Neuf'}]};
