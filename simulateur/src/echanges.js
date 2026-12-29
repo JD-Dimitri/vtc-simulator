@@ -43,7 +43,7 @@ const voisin=st=>(st.passants||[]).find(q=>!q.scene&&!q.foot&&q.cote>0&&Math.abs
 const feu=st=>{ const i=st.T.inters.find(x=>x.kind==='feu'&&x.s-8.5-st.car.s>-2&&x.s-8.5-st.car.s<16); return i?st.api.lightState(i,st.t):null; };
 const secours=(st,re)=>(st.ai||[]).some(a=>a.urgent&&re.test(a.type||'')&&a.dir>0&&st.car.s-a.s>4&&st.car.s-a.s<45);
 /* Entrées dont la simulation ne constate pas tout ce qu'elles racontent : elles restent sur la page Dialogues */
-const SAUF=['oubli-maison','vol-rate','hopital-urgence','mauvaise-adresse','refus-conductrice','place-avant'];
+const SAUF=['oubli-maison','vol-rate','hopital-urgence','mauvaise-adresse','refus-conductrice','place-avant','age'];
 const roule=st=>AIDES.avecClient(st)&&Math.abs(st.car.v)>3;
 const deux=(st,f)=>(st.ai||[]).some(a=>a.deux&&!a.hs&&f(a));
 const CAT=E.CAT={
