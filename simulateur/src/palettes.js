@@ -29,7 +29,7 @@ P.frein=(st,m)=>{ const c=st.car,v=Math.abs(c.v),p=poste(st),V=st.voiture,ar=P.a
   if(c.gear==='B'&&V.type!=='electrique') return c.throttle<.05&&v>2?900:0;
   if(!st.voiture.poste||AIDES.etat(st).mode==='reg') return 0;
   const pied=cl(1-c.throttle*8,0,1),bas=ar?1:cl(v/3,0,1); let a=0;
-  if(c.gear==='B') a=2.2; else if(p.pal==='recup'){ const n=P.niveau(st); a=n<0?P.auto(st):p.niv[n][1]; } else if(c.gear==='S'&&p.sport) a=.25+.95*cl(regimeA(st,VOITURES.boite(V,c.v,0,true).rapport)/V.rouge,0,1); else if(p.boost) a=c.boost?p.boost:.6; else if(V.type==='electrique') a=p.fixe||.6;
+  if(c.gear==='B') a=2.2; else if(p.pal==='recup'){ const n=P.niveau(st); a=n<0?P.auto(st):p.niv[n][1]&&p.recS&&MODES.sport(st)?p.recS:p.niv[n][1]; } else if(c.gear==='S'&&p.sport) a=.25+.95*cl(regimeA(st,VOITURES.boite(V,c.v,0,true).rapport)/V.rouge,0,1); else if(p.boost) a=c.boost?p.boost:.6; else if(V.type==='electrique') a=p.fixe||.6;
   else if(c.plage!=null) a=p.pal==='plages'?(6-c.plage)*.28:.25+.95*cl(regimeA(st,c.plage)/V.rouge,0,1);
   return a*pied*bas*m*(p.bvm?MANUELLE.prise(st):1); };
 /* Part de la puissance disponible sur le rapport tenu */

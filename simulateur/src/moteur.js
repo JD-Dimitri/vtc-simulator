@@ -311,7 +311,7 @@ Drive.start=function(opts){
   setupAudio(st);
   st.resize=()=>resize(st); window.addEventListener('resize',st.resize); resize(st);
   st.last=performance.now();
-  st.voir=()=>updateChunks(st); st.pas=dt=>step(st,dt); const loop=(now)=>{ if(R!==st) return; st.raf=requestAnimationFrame(loop); let dt=Math.min(0.05,(now-st.last)/1000); st.last=now; if(st.rejeu) RALENTI.jouer(st,dt); if(!st.paused && !st.ended){ dt*=RALENTI.tempo(st); const n=clamp(Math.ceil(Math.abs(st.car.v)*dt/1.5),1,8); for(let i=0;i<n&&!st.ended;i++) step(st,dt/n); } /* à grande vitesse, plusieurs pas : aucun obstacle n'est traversé */ render(st,dt); };
+  st.voir=()=>updateChunks(st); st.pas=dt=>step(st,dt); const loop=(now)=>{ if(R!==st) return; st.raf=requestAnimationFrame(loop); let dt=Math.max(0.001,Math.min(0.05,(now-st.last)/1000)); /* la première image peut porter une heure antérieure à la fin de la préparation : le temps ne recule jamais, et une durée nulle rendrait les vitesses de tête incalculables */ st.last=now; if(st.rejeu) RALENTI.jouer(st,dt); if(!st.paused && !st.ended){ dt*=RALENTI.tempo(st); const n=clamp(Math.ceil(Math.abs(st.car.v)*dt/1.5),1,8); for(let i=0;i<n&&!st.ended;i++) step(st,dt/n); } /* à grande vitesse, plusieurs pas : aucun obstacle n'est traversé */ render(st,dt); };
   st.raf=requestAnimationFrame(loop);
   return st;
 };
@@ -879,7 +879,7 @@ function physics(st,dt){
   const libre=!!c.lib; let thr = (k['arrowup']||k['z']||tc.gas)?1:0, brk=(k['arrowdown']||k['s']||tc.brake)?1:0;
   [thr,brk]=COMMANDES.pedales(st,thr,brk); thr=EQUIP.avant(st,dt,thr); thr=AIDES.gaz(st,dt,thr,brk); if(c.hs){ if(thr&&!c._hs){ c._hs=1; toast(st,'La voiture ne peut plus rouler','warn'); } thr=0; } if(c.urgence){ thr=0; brk=1; }
   // progressivité clavier
-  c.throttle=lerp(c.throttle,thr,clamp(dt*(thr>c.throttle?2.2:6),0,1)); c.brake=lerp(c.brake,brk,clamp(dt*(brk>c.brake?3:8),0,1));
+  thr=MODES.gaz(st,thr,dt); c.throttle=lerp(c.throttle,thr,clamp(dt*(thr>c.throttle?MODES.reponse(st):6),0,1)); c.brake=lerp(c.brake,brk,clamp(dt*(brk>c.brake?3:8),0,1));
   let sIn=0; if(k['arrowleft']||k['q']) sIn-=1; if(k['arrowright']||k['d']&&!k['shift']) sIn+=1;
   const tl=st.tilt; const tiltLive=tl.on && performance.now()-tl.lastEvt<600;
   if(tc.steerId!==null) c.steerIn=tc.steer; else if(tiltLive){ let x=tl.raw*tl.inv; x=Math.abs(x)<1.2?0:x-Math.sign(x)*1.2; c.steerIn=clamp(curve(clamp(x/tl.sens,-1,1)),-1,1); } else if(sIn!==0) c.steerIn=clamp(c.steerIn+sIn*dt*(1.4/(1+Math.abs(c.v)/18)),-1,1); else c.steerIn=c.steerIn*(1-clamp(dt*(tc.steer?2.5:3.5),0,1));
@@ -930,7 +930,7 @@ function physics(st,dt){
   else { const regen = c.brake>0.05||c.throttle<0.02 ? Math.min(30, (c.brake*9800*0.55+Math.max(300,Fp))*Math.abs(c.v)/1000) : 0; c.soc+=regen*0.7/3600/kB*dt; if(Math.abs(c.v)<0.2 && c.soc<0.35){ engine=true; fuelRate=0.00012; c.soc+=4/3600/kB*dt; } }
   c.soc=clamp(c.soc,0.15,0.82);
   if(st.eq.contact<2){ engine=false; fuelRate=0; } c.regime=engine?900+Math.abs(Pkw)*40+Math.abs(c.v)*25:0;
-  if(Vo.type==='thermique'&&engine){ const b=VOITURES.boite(Vo,c.v,c.throttle,c.gear==='S'&&!!(Vo.poste||{}).sport); c.regime=b.regime; c.rapport=b.rapport; }
+  if(Vo.type==='thermique'&&engine){ const b=VOITURES.boite(Vo,c.v,c.throttle,c.gear==='S'&&!!(Vo.poste||{}).sport||MODES.sport(st)); c.regime=b.regime; c.rapport=b.rapport; }
   if(MANUELLE.oui(st)){ c.regime=c.tours||0; c.rapport=c.plage||0; } else if(c.plage!=null&&Vo.poste.pal==='rapports'){ c.rapport=c.plage; if(engine) c.regime=Math.max(900,Vo.rouge*Math.abs(c.v)*3.6/Vo.rap[c.plage-1]); } else if(c.plage!=null&&engine) c.regime+=(6-c.plage)*350;
   c.engineOn=engine; c.fuelL+=fuelRate*dt; if(c.carb==='g') c.gplL=(c.gplL||0)+fuelRate*dt; if(!engine && Math.abs(c.v)>0.5) c.evDist+=Math.abs(ds);
   c.ePower = Pkw>0 ? Pkw : -Math.min(30,(c.brake*9800*0.55+Fp)*Math.abs(c.v)/1000);

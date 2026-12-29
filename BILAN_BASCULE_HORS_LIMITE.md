@@ -51,7 +51,7 @@ Mise à jour : 29/12/2026 (Europe/Paris)
 0. Surveiller l'essai « course réelle » : un arrêt rare avant le client, non expliqué, est décrit à la fin de `docs/suivi/DIAGNOSTICS.md`.
 1. Catalogue de dialogues : 220 situations jouables (`simulateur/src/donnees/catalogue.js`, page `#dialogues` dans `simulateur/src/repliques.js`), 20 déclenchées aussi au volant (`CAT` dans `echanges.js`). Reste : brancher les autres quand la situation existe vraiment en 3D, et dessiner les scènes restantes. Une entrée sur la grande détresse est gardée hors du dépôt jusqu'à relecture par un professionnel.
 2. Séquence enregistrée par véhicule (`simulateur/scripts/sequence.mjs`, enregistreur à terminer).
-3. Modes de conduite, là où une source les décrit.
+3. Modes de conduite : faits sur 14 modèles (`simulateur/src/modes.js`, champ `mod` dans `donnees/postes.js`). Pour un autre modèle, trouver d'abord la page qui nomme ses modes.
 
 ## Fonctionnalités réunies dans une seule application
 

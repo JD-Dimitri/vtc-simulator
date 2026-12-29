@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const T3=THREE,E={},cl=(v,a,b)=>v<a?a:v>b?b:v,PORTES=['avant gauche','avant droite','arrière gauche','arrière droite'];
-E.PORTES=PORTES; E.INVENTAIRE_ABSENT=['prise accessoires','recharge du téléphone sans fil','modes de conduite','toit ouvrant','sièges chauffants'];
+E.PORTES=PORTES; E.INVENTAIRE_ABSENT=['prise accessoires','recharge du téléphone sans fil','toit ouvrant','sièges chauffants'];
 E.etat=st=>st.eq=st.eq||{contact:2,essuie:st.weather==='pluie'?2:0,phaseE:0,attenteE:0,lave:0,vitre:[0,0,0,0],vitreBut:[null,null,null,null],verrouVitres:false,porte:[0,0,0,0],porteBut:[0,0,0,0],verrou:false,alarme:'off',sirene:0,
   coffre:0,coffreBut:0,capot:0,capotBut:0,gant:0,gantBut:0,plafonnier:false,route:false,clim:true,vent:2,desem:false,cons:21,temp:st.opts.temp!=null?Math.max(st.opts.temp,12):19,buee:0,eau:0,miroir:[[0,0],[0,0],[0,0]],siege:{l:0,h:0,t:.02},auto:false,
   aer:[1,1,1,1],soleil:[0,0],soleilBut:[0,0],accoudoir:0,accoudoirBut:0,rabat:0,rabatBut:0,trappe:0,trappeBut:0,remplit:false,prise:0,priseBut:0,charge:false,brouillard:false,page:'carte',camAuto:true,ecran:true,lum:1,son:1,info:0};
@@ -12,7 +12,7 @@ function bruit(st,n){ const a=st.audio; if(!a||a.ctx.state!=='running') return; 
 
 /* ---------- Actions : chacune agit ou explique son refus ---------- */
 const A=E.actions={
-  contact(st){ const e=E.etat(st),c=st.car; if(e.contact===2){ if(!arrete(st)) return non(st,'Arrêtez la voiture avant de couper le contact'); c.gear='P'; c.park=true; e.contact=0; e.route=false; st.ui&&st.ui.maj(); bruit(st,'clic'); return dire(st,'Contact coupé. Écrans, ventilation et vitres ne sont plus alimentés.'); }
+  contact(st){ const e=E.etat(st),c=st.car; if(e.contact===2){ if(!arrete(st)) return non(st,'Arrêtez la voiture avant de couper le contact'); c.gear='P'; c.park=true; e.contact=0; e.route=false; e.mode=null; st.ui&&st.ui.maj(); bruit(st,'clic'); return dire(st,'Contact coupé. Écrans, ventilation et vitres ne sont plus alimentés.'); }
     if(st.car.brake>.05||st.touch.brake||st.keys.arrowdown||st.keys.s){ if(!(MANUELLE.oui(st)?MANUELLE.demarrable(st):c.gear==='P')) return non(st,MANUELLE.oui(st)?'Enfoncez l’embrayage ou revenez au point mort pour démarrer':'Placez le sélecteur sur P pour démarrer'); if(MANUELLE.gpl(st)&&COMMANDES.reserve(st)<=0) return non(st,'Plus d’essence : le moteur ne démarre pas, même avec du GPL'); if(e.alarme!=='off') return non(st,'Désactivez d’abord l’alarme'); e.contact=2; bruit(st,'pret'); return dire(st,{electrique:'Prêt à rouler. Aucun bruit : la voiture est électrique.',thermique:'Moteur en marche.'}[st.voiture.type]||'Prêt à rouler. Le moteur thermique ne tourne pas forcément.','ok'); }
     e.contact=e.contact?0:1; bruit(st,'clic'); dire(st,e.contact?'Accessoires alimentés. Appuyez sur le frein, puis sur Démarrer, pour être prêt à rouler.':'Contact coupé.'); },
   essuie(st,n){ const e=E.etat(st); if(!e.contact) return non(st,'Mettez le contact pour utiliser les essuie-glaces'); e.essuie=n==null?(e.essuie+1)%4:n; bruit(st,'clic'); dire(st,'Essuie-glaces : '+['arrêt','intermittent','lent','rapide'][e.essuie]); },
@@ -62,14 +62,14 @@ E.temps=function(st,dt){ const e=E.etat(st),c=st.car,v=Math.abs(c.v),dehors=st.o
   e.angle=(.5-.5*Math.cos(e.phaseE*Math.PI*2))*1.62;
   const jet=e.lave>0; if(jet) e.lave-=dt; const pluie=st.weather==='pluie'; e.pluieVit=(pluie?.10+v*.004:0)+(jet?1.2:0); const essuye=e.phaseE>0; e.eau=cl(e.eau+(e.pluieVit*.55-(essuye?1.1/per:0)-(pluie?0:.03))*dt,0,1);
   // température et buée
-  const force=e.contact===2&&e.clim?(.006+.008*e.vent)*COMMANDES.debit(e):0; e.temp+=((e.cons-e.temp)*force+(dehors-e.temp)*(.0008+aerer*.03))*dt; const humide=(pluie?1:.35)*cl((20-dehors)/16,0,1.3); e.buee=cl(e.buee+(humide*.02-(e.contact?e.vent*.010+(e.desem?.09:0)+(e.clim&&e.contact===2?.012:0):0)-aerer*.06)*dt,0,1);
+  const force=e.contact===2&&e.clim?(.006+.008*e.vent)*COMMANDES.debit(e)*MODES.clim(st):0; e.temp+=((e.cons-e.temp)*force+(dehors-e.temp)*(.0008+aerer*.03))*dt; const humide=(pluie?1:.35)*cl((20-dehors)/16,0,1.3); e.buee=cl(e.buee+(humide*.02-(e.contact?e.vent*.010+(e.desem?.09:0)+(e.clim&&e.contact===2?.012:0):0)-aerer*.06)*dt,0,1);
   if(e.alarme==='sonne'){ e.sirene+=dt; if(st.audio) st.audio.horn(Math.floor(e.sirene*2)%2===0); if(e.sirene>25){ e.alarme='armee'; if(st.audio) st.audio.horn(false); } e._s=1; } else if(e._s){ e._s=0; if(st.audio) st.audio.horn(false); }
   E.vent(st,v,aerer,pluie); };
 E.vent=function(st,v,a,pluie){ const s=st.audio; if(!s||s.ctx.state!=='running') return; try{ if(!st.souffle){ const c=s.ctx,n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const b=c.createBufferSource(); b.buffer=n; b.loop=true; const f=c.createBiquadFilter(); f.type='lowpass'; const g=c.createGain(); g.gain.value=0; b.connect(f); f.connect(g); g.connect(c.destination); b.start(); st.souffle={f,g}; }
   const e=st.eq,t=s.ctx.currentTime; st.souffle.g.gain.setTargetAtTime(vol(st)*Math.min(.16,v*.0006+v*a*.006+(pluie?.012+a*.03:0)+(e.contact?e.vent*.0035:0)),t,.2); st.souffle.f.frequency.setTargetAtTime(300+v*25+a*900,t,.2); }catch(x){} };
 /* Alimentation des écrans : les dessins d'origine sont recouverts si le contact est coupé. */
 E.ecrans=function(st){ const e=E.etat(st),c=st.car; if(!e.contact){ [st.cvI,st.cvG].forEach(k=>{ const g=k.getContext('2d'); g.fillStyle='#030304'; g.fillRect(0,0,k.width,k.height); }); return; }
-  const g=st.cvI.getContext('2d'); g.save(); g.textAlign='center'; g.font="600 25px 'Barlow Condensed',sans-serif"; g.fillStyle=e.contact===2?'#3ddc84':'#ffb300'; g.fillText(e.contact===2?(st.voiture.type==='thermique'?'MOTEUR':'PRÊT'):'ACCESSOIRES',470,60); g.fillStyle=c.engineOn?'#ff8a2a':'#a39a8a'; if(st.voiture.type!=='electrique') g.fillText(Math.round((c.regime||0)/10)*10+' tr/min',670,60);
+  const g=st.cvI.getContext('2d'); g.save(); g.textAlign='center'; g.font="600 25px 'Barlow Condensed',sans-serif"; g.fillStyle=e.contact===2?'#3ddc84':'#ffb300'; g.fillText(e.contact===2?(st.voiture.type==='thermique'?'MOTEUR':'PRÊT')+(MODES.sorte(st)!=='normal'?' · '+MODES.actuel(st)[0].toUpperCase():''):'ACCESSOIRES',470,60); g.fillStyle=c.engineOn?'#ff8a2a':'#a39a8a'; if(st.voiture.type!=='electrique') g.fillText(Math.round((c.regime||0)/10)*10+' tr/min',670,60);
   if(e.route){ g.fillStyle='#4aa3ff'; g.fillText('ROUTE',1075,56); } if(e.brouillard){ g.fillStyle='#ffb300'; g.fillText('BROUILLARD AR.',1040,92); } const o=e.porte.some(p=>p>.02)?'PORTE OUVERTE':e.capot>.02?'CAPOT OUVERT':e.coffre>.02?'COFFRE OUVERT':e.verrou?'VERROUILLÉ':''; if(o){ g.fillStyle=o==='VERROUILLÉ'?'#a39a8a':'#ff5a50'; g.textAlign='left'; g.fillText(o,250,404); } g.restore(); COMMANDES.voile(st); };
 
 /* ---------- Construction 3D ---------- */

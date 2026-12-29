@@ -128,7 +128,7 @@ Ces lignes mesurent le calcul de conduite, sans clic.
 
 - L'habitacle est celui du simulateur, commun à toutes les voitures. Ce n'est pas la planche de bord de la Corolla ; l'écran central est une interface propre au simulateur.
 - Commandes du guide Toyota absentes : réglage du volant en hauteur et en profondeur, maintien automatique du frein, feux de route automatiques, arrêt du contrôle de stabilité, dégivrage du pare-brise, maintien dans la voie, régulateur à distance, commande vocale, levier du capot, désactivation de l'éclairage du compteur.
-- Selon la finition, donc à confirmer avant tout ajout : sièges chauffants, recharge sans fil, modes de conduite.
+- Selon la finition, donc à confirmer avant tout ajout : sièges chauffants, recharge sans fil. Modes de conduite : voir « Modes de conduite ».
 - Pas de radio, de musique ni de prise 12 volts.
 - Les rétroviseurs rabattus se voient de l'intérieur ; ceux de la carrosserie extérieure restent ouverts.
 - Emplacement de la trappe à carburant et capacité du réservoir estimés.
@@ -857,6 +857,22 @@ Aucun de ces modèles n'est « entièrement interactif » : la planche de bord e
 - Toyota Proace Verso : la notice européenne annonce un réservoir diesel de 50 L, la fiche technique du modèle 69 L. La valeur de la fiche, propre à cette version, est gardée.
 - BMW i4 et i5 : la position B est décrite par des conducteurs et par la notice de la BMW iX, pas par une notice de l'i4 ou de l'i5 consultée ici.
 - Toyota Camry : le guide américain cite des palettes selon la finition ; la notice européenne lue décrit seulement le levier. C'est elle qui est suivie.
+
+## Modes de conduite (29/12/2026)
+
+Bouton « Mode de conduite » dans les réglages de l'écran, présent seulement si une page lue cite les modes du modèle. Effets vérifiés par mesure : réponse de l'accélérateur, consommation de la climatisation, passage tardif des rapports, texte au compteur, retour au mode de départ à la coupure du contact. L'ampleur des effets est estimée.
+
+| Modèle | Modes repris | Contrôle |
+|---|---|---|
+| Toyota Corolla, Toyota Prius, Toyota RAV4, Lexus ES 300h, Hyundai Ioniq 6, Peugeot 508 | ECO, Normal, Sport | conforme |
+| Toyota bZ4X, Dacia Jogger, Dacia Bigster | ECO, Normal | conforme |
+| Volkswagen Passat | Eco, Comfort, Sport | conforme |
+| Skoda Superb | Eco, Comfort, Normal, Sport (notice de la génération précédente) | conforme |
+| Audi A6 | Efficiency, Comfort, Balanced, Dynamic | conforme |
+| BMW i4 | Efficient, Personal, Sport | conforme |
+| Porsche Cayenne | Normal, Sport Plus | conforme |
+
+Contrôle fait sur les 14 modèles au format ordinateur, et au format téléphone pour la Corolla et la Cayenne. Modes cités par les notices mais pas repris : neige, tout-terrain, électrique forcé et individuel. Sans source suffisante, le bouton est absent des 22 autres modèles. Les lignes « pas encore fait » des fiches ci-dessus, pour ces 14 modèles, valent pour les modes non repris seulement.
 
 ## Sources
 

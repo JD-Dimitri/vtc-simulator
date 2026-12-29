@@ -4,6 +4,7 @@
 //   Le calcul peut être plus lent que la vidéo ; le mouvement montré est celui de la simulation, à sa vitesse réelle.
 //   Les gestes sont de vrais clics et de vraies touches du clavier. Seul le regard est tourné par l'enregistreur. Le bandeau du bas est ajouté par lui : il dit le geste, puis la valeur relue.
 //   Conditions : pas d'autre voiture, pas de contrôle de police pour l'arrêt au bord (option « exercice » de la simulation), départ sur la plus longue portion sans carrefour.
+//   Qualité d’image « économique » de l’application, pour un calcul plus court. Mécanismes identiques.
 //   Un geste sans effet reste dans la vidéo, est écrit « sans effet » et fait échouer la commande.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -30,7 +31,7 @@ await p.addInitScript(() => {
   window.HORLOGE = { prendre() { T = vrai.now(); v = true; }, avancer(ms) { T += ms; for (const [i, m] of [...M]) { if (!M.has(i) || m.t > T) continue; if (m.d) m.t = T + m.d; else M.delete(i); m.f(); } const q = R; R = new Map(); q.forEach((f) => f(T)); } };
 });
 await p.goto(new URL('../dist/VTC_SIMULATOR.html', import.meta.url).href);
-await p.evaluate((x) => { Drive.start({ root: document.querySelector('#drive'), mode: 'free', scenario: {}, sansTrafic: true, voiture: x, passagers: 0, clientName: 'Sans client', zones: [{ env: ENV.VILLE, len: 1640, name: 'V' }], seed: 3, startS: 60, gear: 'P', onEnd() {} }); }, id);
+await p.evaluate((x) => { Drive.start({ root: document.querySelector('#drive'), mode: 'free', scenario: {}, sansTrafic: true, qualite: 'eco', voiture: x, passagers: 0, clientName: 'Sans client', zones: [{ env: ENV.VILLE, len: 1640, name: 'V' }], seed: 3, startS: 60, gear: 'P', onEnd() {} }); }, id);
 await p.waitForFunction(() => { const s = Drive.getState(); return s?.sc2 && s.occ?.[0]?.h && s.extC; }, null, { timeout: 90000 });
 const libre = await p.evaluate(() => { const s = Drive.getState(), L = [0, ...s.T.inters.map((i) => i.s), 1640]; let m = 0; for (let i = 1; i < L.length; i += 1) if (L[i] - L[i - 1] > L[m + 1] - L[m]) m = i - 1; s.car.s = Math.max(60, L[m] + 25); return Math.round(L[m + 1] - s.car.s); });
 await p.waitForTimeout(1500);
@@ -52,10 +53,10 @@ const bandeau = (g, r) => p.evaluate(([x, y]) => window.BANDEAU(x, y), [g, r]);
 const jusqua = async (f, s, a) => { for (let i = 0; i < s * IPS; i += 1) { if (await lire(f, a)) return true; await image(); } return !!(await lire(f, a)); };
 const regard = async (y, h, s = 0.6) => { const [y0, p0] = await lire('[s.vue.y,s.vue.p]'), k = Math.max(2, Math.round(s * IPS)); for (let i = 1; i <= k; i += 1) { const u = i / k, l = u * u * (3 - 2 * u); await image('s.vue.but=null;s.vue.t=performance.now()+1e6;s.vue.y=a[0];s.vue.p=a[1]', [y0 + (y - y0) * l, p0 + (h - p0) * l]); } };
 /* Note le résultat relu dans l'état du véhicule, et l'affiche */
-const noter = async (geste, bon, texte) => { journal.push({ geste, effet: texte, resultat: bon ? 'ok' : 'sans effet', t: +(images / IPS).toFixed(1) }); await bandeau(null, bon ? `✓ ${texte}` : `✗ sans effet : ${texte}`); await attendre(0.5); };
-const doigt = async (X, Y) => { const [x0, y0] = await p.evaluate(() => window.OU ?? [innerWidth / 2, innerHeight / 2]); for (let i = 1; i <= 6; i += 1) await image('window.DOIGT(a[0],a[1],false);window.OU=a', [x0 + (X - x0) * i / 6, y0 + (Y - y0) * i / 6]); await p.evaluate(([x, y]) => window.DOIGT(x, y, true), [X, Y]); await p.mouse.click(X, Y); await image(); await image('window.DOIGT(a[0],a[1],false)', [X, Y]); };
+const noter = async (geste, bon, texte) => { journal.push({ geste, effet: texte, resultat: bon ? 'ok' : 'sans effet', t: +(images / IPS).toFixed(1) }); console.error(`${(images / IPS).toFixed(1)} s · ${bon ? 'ok' : 'SANS EFFET'} · ${geste}`); await bandeau(null, bon ? `✓ ${texte}` : `✗ sans effet : ${texte}`); await attendre(0.5); };
+const doigt = async (X, Y, relire) => { const [x0, y0] = await p.evaluate(() => window.OU ?? [innerWidth / 2, innerHeight / 2]); for (let i = 1; i <= 6; i += 1) await image('window.DOIGT(a[0],a[1],false);window.OU=a', [x0 + (X - x0) * i / 6, y0 + (Y - y0) * i / 6]); for (let i = 0; relire && i < 12; i += 1) { const q = await relire(); if (q && q[0] === X && q[1] === Y) break; if (q) [X, Y] = q; await image('window.DOIGT(a[0],a[1],false);window.OU=a', [X, Y]); } /* la tête finit de tourner : on vise ce qui est réellement sous le doigt */ await p.evaluate(([x, y]) => window.DOIGT(x, y, true), [X, Y]); await p.mouse.click(X, Y); await image(); await image('window.DOIGT(a[0],a[1],false)', [X, Y]); };
 /* Bouton de l'interface */
-const bouton = async (css) => { const b = await p.locator(css).first().boundingBox(); if (!b) return false; await doigt(b.x + b.width / 2, b.y + b.height / 2); return true; };
+const bouton = async (css) => { if (!(await p.locator(css).first().isVisible())) return false; const b = await p.locator(css).first().boundingBox(); if (!b) return false; await doigt(b.x + b.width / 2, b.y + b.height / 2); return true; };
 /* Direction du regard qui amène une zone devant les yeux, puis pixel où elle répond */
 const vers = (zone, rang) => p.evaluate(([z0, k]) => { const s = Drive.getState(); s.sc2.updateMatrixWorld(true); const z = z0.startsWith('touche:') ? s.dalleT : s.zones.filter((o) => o.userData.nom === z0)[k]; if (!z) return null; if (s.pres) return [s.vue.y, s.vue.p]; const w = z.getWorldPosition(new THREE.Vector3()), o = s.cam2.position; return [Math.max(-3.05, Math.min(3.05, Math.atan2(-(w.x - o.x), -(w.z - o.z)))), Math.max(-0.95, Math.min(1, Math.atan2(w.y - o.y, Math.hypot(w.x - o.x, w.z - o.z)) - s.incl * (s.siege ? 0.45 : 1))), z.position.x]; }, [zone, rang]);
 const pixel = (zone, rang) => p.evaluate(([z0, r]) => { const s = Drive.getState(), b = s.renderer.domElement.getBoundingClientRect(); s.sc2.updateMatrixWorld(true); s.cam2.updateMatrixWorld();
@@ -68,8 +69,8 @@ const agir = async (geste, zone, test, effet, { rang = 0, dehors = null, delai =
   await bandeau(geste, ''); const avant = a ? await lire(a) : null, vues = dehors ? [dehors, [dehors[0] + 0.3, dehors[1]], [dehors[0] - 0.3, dehors[1]], [dehors[0] + 0.7, dehors[1]], [dehors[0] - 0.7, dehors[1]]] : [[0, 0], [0, 0.18], [0, -0.18], [0.25, 0], [-0.25, 0]]; let q = null;
   for (const d of vues) { const o = dehors ? d : await vers(zone, rang); if (!o) break; const [y, h] = dehors ? d : [o[0] + d[0], o[1] + d[1]]; await regard(y, h, d === vues[0] ? 0.6 : 0.3); q = await pixel(zone, rang); if (q) break; }
   if (!q) { await noter(geste, false, `${zone} introuvable à l’écran`); return false; }
-  await doigt(...q); const bon = await jusqua(test, delai, avant); await noter(geste, bon, effet); return bon; };
-const place = async (i, texte) => { await bandeau(`changer de place : ${texte}`, ''); if (!(await p.locator(`[data-s="${i}"]`).first().isVisible())) { await bouton('#drive [data-a="siege"]'); } await bouton(`[data-s="${i}"]`); await bouton('.p-places:has([data-s]) .p-x'); const bon = await jusqua(i === 5 ? 's.dehors' : `!s.dehors&&s.siege===${i}`, 1); await noter(`place : ${texte}`, bon, i === 5 ? 'vue de l’extérieur' : `assis : ${texte}`); };
+  await doigt(...q, () => pixel(zone, rang)); const bon = await jusqua(test, delai, avant); await noter(geste, bon, effet); return bon; };
+const place = async (i, texte) => { await bandeau(`changer de place : ${texte}`, ''); if (!(await p.locator(`[data-s="${i}"]`).first().isVisible())) { await bouton('#drive [data-a="siege"]'); } await bouton(`[data-s="${i}"]`); await bouton('.p-places:has([data-s]) .croix'); const bon = await jusqua(i === 5 ? 's.dehors' : `!s.dehors&&s.siege===${i}`, 1); await noter(`place : ${texte}`, bon, i === 5 ? 'vue de l’extérieur' : `assis : ${texte}`); };
 const touche = async (k, bas) => { await (bas ? p.keyboard.down(k) : p.keyboard.up(k)); };
 /* Roule jusqu'à une vitesse, puis lâche l'accélérateur */
 const lancer = async (kmh, s = 14) => { await bandeau(`accélérer jusqu’à ${kmh} km/h`, ''); await regard(0, -0.12, 0.4); await touche('ArrowUp', true); const bon = await jusqua(`c.v*3.6>=${kmh}`, s); await touche('ArrowUp', false); await noter(`accélérer jusqu’à ${kmh} km/h`, bon, `vitesse affichée : ${Math.round(await lire('c.v*3.6'))} km/h`); };

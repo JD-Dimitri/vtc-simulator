@@ -160,3 +160,9 @@ Défaut trouvé par ces essais : l'agent de police, ou le client qui attend, res
 - Page : les 220 situations sont jouées une par une avec toutes leurs réponses ; chacune a une explication, un personnage nommé et au moins une bonne réponse.
 - Au volant : 20 répliques, vérifiées par famille de fait (freinage brusque, ralentisseur, feu orange, piéton, vélo dépassé de trop près, virage, pluie, arrêt long, moto, vélo à droite, conversation). Sans fait constaté, rien ne se dit.
 - Clignement des yeux : le contrôle en intégration continue a échoué une fois, car il attendait encore un passant sorti de la rue. Le contrôle ne compte plus que les personnes présentes ; raison écrite dans le test.
+
+## Modes de conduite et heure de la première image (29/12/2026)
+
+- Modes de conduite : 14 modèles contrôlés un par un au format ordinateur, aucun échec ; Corolla et Cayenne aussi au format téléphone. Un modèle sans source (Chiron, Série 3) ne montre pas le bouton.
+- Défaut trouvé en intégration continue : sur une machine lente, la première image portait une heure antérieure à la fin de la préparation. Le temps reculait et une erreur survenait dans les échanges. La durée d'une image est maintenant toujours positive ; un contrôle le vérifie.
+- Regard vers la passagère : le contrôle attend trois images calculées au lieu d'une durée fixe, trop courte sur une machine lente.
