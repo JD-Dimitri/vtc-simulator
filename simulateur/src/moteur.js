@@ -859,7 +859,7 @@ function rules(st,dt){
   for(const p of st.peds){
     const ds=p.s-(c.s+2.2);
     if(p._prev!==undefined && p._prev>0 && ds<=0){ // l'avant franchit le passage
-      if(p.state==='crossing' || (p.state==='wait' && p.t<0.4)) fault(st,'Refus de priorité à un piéton engagé ou manifestant l’intention de traverser',0,'ped',true);
+      if(p.state==='crossing' || (p.state==='wait' && p.t<0.4) || p.passe) fault(st,'Refus de priorité à un piéton engagé ou manifestant l’intention de traverser',0,'ped',true);
     }
     p._prev=ds;
     // le contact lui-même est calculé par CHOCS

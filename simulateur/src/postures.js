@@ -18,6 +18,8 @@ const G=PO.gestes={
  velo(s,c){ [s,-s].forEach((k,i)=>{ J.legs[i].rotation.x=-1.08-.38*k; J.legs[i].rotation.z=i?-.04:.04; J.knees[i].rotation.x=1.22+.50*k; J.ankles[i].rotation.x=-.05-.12*k; }); bras(0,-1.15,.05,-.25); bras(1,-1.15,-.05,-.25); J.headX=-.42; return .52; },
  moto(){ [0,1].forEach(i=>{ J.legs[i].rotation.x=-1.12; J.legs[i].rotation.z=i?-.24:.24; J.knees[i].rotation.x=1.30; J.ankles[i].rotation.x=-.15; }); bras(0,-1.05,.12,-.5); bras(1,-1.05,-.12,-.5); J.headX=-.18; return .22; },
  accordeon(s){ debout(); bras(0,-.75,.35,-1.05); bras(1,-.75,-.35,-1.05); J.headX=.12; J.headY=.10*s; return .02; },
+ porte(s,c){ debout(); bras(0,-.62,-.10,-.95); bras(1,-.62,.10,-.95); return -.05; },
+ guidon(){ debout(.12); bras(0,-.80,.02,-.62); bras(1,-.80,-.02,-.62); return .06; },
  photo(s,c,a){ debout(); bras(0,-1.25*a,-.22,-1.45*a); bras(1,-1.25*a,.22,-1.45*a); J.headX=-.10*a; return -.03*a; },
  montre(s,c,a){ debout(); bras(0,.04,.07,-.12); bras(1,-1.45*a,-.15,-.12); J.headY=-.2*a; return .02; },
  surpris(s,c,a){ debout(.1); bras(0,-1.9*a,-.25,-1.7*a); bras(1,-1.9*a,.25,-1.7*a); J.headX=-.12*a; return -.08*a; }};
