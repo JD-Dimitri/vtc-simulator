@@ -1,10 +1,10 @@
 # Dialogues sans déclencheur au volant
 
-État au 29/12/2026. Le catalogue contient 220 situations : 137 peuvent arriver au volant, 83 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
+État au 29/12/2026. Le catalogue contient 220 situations : 139 peuvent arriver au volant, 81 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
 
-## Le fait n’existe pas dans le simulateur : état ou geste du client (11)
+## Le fait n’existe pas dans le simulateur : état ou geste du client (9)
 
-Le simulateur ne montre ni la surdité, le bégaiement ou les troubles de la mémoire, ni une grossesse, une dispute, ni une langue étrangère, ni un bébé. Manger, boire, dormir, téléphoner, fumer, voyager avec un chien, en fauteuil pliant ou avec une canne blanche existent, eux, depuis le 29/12/2026. La réplique arriverait sans rien à voir. Il faudrait d’abord animer ces gestes ou ces objets.
+Le simulateur ne montre ni la surdité, le bégaiement ou les troubles de la mémoire, ni une dispute, ni une langue étrangère. Manger, boire, dormir, téléphoner, fumer, voyager avec un chien, en fauteuil pliant, avec une canne blanche, enceinte ou avec un bébé et sa poussette existent, eux, depuis le 29/12/2026. La réplique arriverait sans rien à voir. Il faudrait d’abord animer ces gestes ou ces objets.
 
 - « On va au cimetière, pour l’enterrement de mon père. » (`conv-deuil`)
 - « Vous m’avez reconnue, n’est-ce pas ? » (`conv-celebrite`)
@@ -15,8 +15,6 @@ Le simulateur ne montre ni la surdité, le bégaiement ou les troubles de la mé
 - « Je v-v-vais à la b-bi… » (`begaiement`)
 - « Vous êtes mon fils ? On va à la maison ? » (`memoire`)
 - « Excusez-moi, je ne suis plus très rapide. » (`age`)
-- « Je suis à huit mois, je mets la ceinture comment ? » (`enceinte`)
-- « Vous pouvez m’aider avec la poussette ? J’ai le bébé dans les bras. » (`poussette`)
 
 ## Le client est toujours là, et c’est toujours le bon (8)
 
@@ -122,5 +120,5 @@ Santé, violence, accident, alcool ou accueil d’une victime. Ces situations ne
 
 ## Ce qui en débloquerait le plus
 
-1. Une grossesse, un bébé et une poussette visibles.
-2. La relecture par un professionnel des situations de santé et de violence.
+1. La relecture par un professionnel des situations de santé et de violence.
+2. Une attente au point de prise en charge : client en retard, introuvable, ou mauvaise personne.

@@ -996,7 +996,7 @@ function endRun(st,reason){
   const c=st.car;
   const res={reason,elim:st.elim,faults:st.faults.slice(),ded:st.ded,conduite:Math.max(0,10-st.ded),harsh:st.harsh,dist:c.dist,time:st.t,fuelL:c.fuelL,gplL:MANUELLE.gpl(st)?c.gplL||0:null,kWh:c.kWh||0,voiture:st.voiture.id,evPct:c.dist>0?c.evDist/c.dist:0,
     l100:c.dist>200?c.fuelL/(c.dist/100000):0,fines:st.fines,points:st.points,infr:st.infr||[],dialogs:st.dialogLog,signsSeen:[...st.signsSeen],arrived:reason==='arrive',soc:c.soc,odo:c.odo,prix:st.opts.prix,arrivee:st.opts.arrivee,modif:st.modif||null,fdc:APRES.resultat(st),attente:st.attenteS||0}; if(st.T.reseau){ res.point=RESEAU.ici(st); res.distPrise=st.distPrise; }
-  Drive.mes=st.mes; Drive.choc=st.choc||null; setTimeout(()=>{ const cb=st.opts.onEnd; Drive.stop(true); cb && cb(res); },reason==='elim'?0:600);
+  Drive.mes=st.mes; Drive.choc=st.choc||null; setTimeout(()=>{ const cb=st.opts.onEnd; if(!R||R===st) Drive.stop(true); /* une autre course a pu commencer entre-temps : elle continue */ cb && cb(res); },reason==='elim'?0:600);
 }
 Drive.getState=()=>R;
 

@@ -43,7 +43,7 @@ const voisin=st=>(st.passants||[]).find(q=>!q.scene&&!q.foot&&q.cote>0&&Math.abs
 const feu=st=>{ const i=st.T.inters.find(x=>x.kind==='feu'&&x.s-8.5-st.car.s>-2&&x.s-8.5-st.car.s<16); return i?st.api.lightState(i,st.t):null; };
 const secours=(st,re)=>(st.ai||[]).some(a=>a.urgent&&re.test(a.type||'')&&a.dir>0&&st.car.s-a.s>4&&st.car.s-a.s<45);
 /* Entrées dont la simulation ne constate pas tout ce qu'elles racontent : elles restent sur la page Dialogues */
-const SAUF=['oubli-maison','vol-rate','hopital-urgence','mauvaise-adresse','refus-conductrice','place-avant','poussette'];
+const SAUF=['oubli-maison','vol-rate','hopital-urgence','mauvaise-adresse','refus-conductrice','place-avant'];
 const roule=st=>AIDES.avecClient(st)&&Math.abs(st.car.v)>3;
 const deux=(st,f)=>(st.ai||[]).some(a=>a.deux&&!a.hs&&f(a));
 const CAT=E.CAT={
@@ -72,7 +72,7 @@ const CAT=E.CAT={
   // À la portière, avant de monter : posées par E.accueil
   'client ajoute un arret':(st,dt)=>tient(st,'halte',roule(st),dt,75)&&HALTES.possible(st,'arret'), 'client change de destination':(st,dt)=>tient(st,'halte2',roule(st),dt,75)&&HALTES.possible(st,'destination'), 'client demande attente':(st,dt)=>tient(st,'halte3',roule(st),dt,75)&&HALTES.possible(st,'attente'),
   'client veut suivre une voiture':(st,dt)=>tient(st,'suivre',roule(st)&&(st.ai||[]).some(a=>a.dir>0&&!a.deux&&a.s-st.car.s>6&&a.s-st.car.s<45),dt,40),
-  'client approche voiture':()=>false, 'client animal':()=>false, 'enfant monte sans siege':()=>false, 'client chien guide':()=>false, 'client fauteuil roulant':()=>false, 'client aveugle':()=>false,
+  'client approche voiture':()=>false, 'client animal':()=>false, 'enfant monte sans siege':()=>false, 'client chien guide':()=>false, 'client fauteuil roulant':()=>false, 'client aveugle':()=>false, 'client monte lentement':()=>false,
   // Fin de course jouée dans la voiture : posées par apres.js
   'paiement echoue':()=>false, 'client fuit sans payer':()=>false, 'objet oublie apres course':()=>false,
   // Le geste est déjà visible dans la voiture (gestes.js)

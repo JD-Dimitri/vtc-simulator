@@ -1,7 +1,7 @@
 /* VTC SIMULATOR : enfants à bord. Un enfant de quatre ou huit ans avec son parent, ou un mineur de douze ans seul.
    Règles [OFFICIEL], consultées le 28/12/2026 : moins de 10 ans, dispositif homologué adapté et place arrière (justice.fr, fiche « Ceinture de sécurité, siège auto ») ;
    harnais jusqu'à 1 m, réhausseur avec dossier au-delà et jusqu'à 10 ans, tailles à vérifier sur l'étiquette du siège (dépliant de la Sécurité routière, novembre 2024). La dispense citée vise les taxis et les transports en commun, pas les VTC.
-   Tailles des enfants, sièges de démonstration et fréquence des courses avec enfant : [ESTIMÉ]. Aucun bébé : le siège dos à la route n'est pas représenté. */
+   Tailles des enfants, sièges de démonstration et fréquence des courses avec enfant : [ESTIMÉ]. Le bébé et sa coque dos à la route sont dans bebe.js. */
 (function(){
 'use strict';
 const T3=THREE,F={prochain:null},V=(x,y,z)=>new T3.Vector3(x,y,z),li=x=>{ x=x<0?0:x>1?1:x; return x*x*(3-2*x); };
