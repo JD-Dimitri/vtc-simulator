@@ -170,6 +170,8 @@ Défaut trouvé par ces essais : l'agent de police, ou le client qui attend, res
 ## Scènes de rue du catalogue et dialogues au volant (29/12/2026)
 
 - Contrôle en ligne de 374cb1d : 7 parties réussies ; ordinateur 3, 681 réussis et 1 échec (la réplique du regard trop long attendait 80 images en deux minutes, trop pour une machine lente ; non reproduit ailleurs). Contrôle réécrit par pas de temps, avec la durée de quatre secondes vérifiée.
+- Contrôle en ligne de c96db59 : toutes les parties réussies (ordinateur et téléphone).
+- Dernière question du client à l'arrivée, client installé : essais par blocs, ordinateur et téléphone, aucun échec ; suite complète laissée au contrôle en ligne.
 - 31 scènes jouées une par une aux formats ordinateur et téléphone : placement, dialogue du catalogue, aucune personne heurtée quand le chauffeur s'arrête, puis tout est retiré et les feux reviennent.
 - Garde-fous vérifiés : aucune scène à l'examen ni sans circulation, aucune scène sensible au hasard, six scènes différentes d'affilée.
 - Au volant : 40 répliques déclenchées par un fait relu, avec pour plusieurs un contrôle du cas contraire (feu rouge sans passant, retard au vert sans voiture derrière, portière fermée, véhicule de secours sans sirène).
