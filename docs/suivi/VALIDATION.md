@@ -140,7 +140,7 @@ Voitures à deux places : banquette, portes et vitres arrière retirées, avec l
 
 Boîte manuelle et deux carburants, mesurés en roulant sur les deux Dacia : retenue de chaque rapport, force en première et en troisième, refus d'un rapport trop court ou de la marche arrière en roulant, refus sans pédale d'embrayage, calage puis redémarrage, passage au GPL à la première accélération, consommations séparées, retour à l'essence quand le GPL est vide, arrêt et refus de démarrer sans essence. Mesure à part, en passant les rapports près du régime maximal : 0 à 100 km/h en 14,2 s (Jogger) et 13,0 s (Bigster), pour 11 à 12 s et 10 s publiés ; l'écart vient des passages de rapport simulés, assez lents.
 
-Non validé : essai à la main par le propriétaire ; vrai téléphone ; séquence filmée par véhicule ; fidélité des planches de bord ; valeurs signalées comme estimées.
+Non validé : essai à la main par le propriétaire ; vrai téléphone ; fidélité des planches de bord ; valeurs signalées comme estimées.
 
 ## Personnages, échanges et scènes de rue (29/12/2026)
 
@@ -173,6 +173,7 @@ Défaut trouvé par ces essais : l'agent de police, ou le client qui attend, res
 - Contrôle en ligne de c96db59 : toutes les parties réussies (ordinateur et téléphone).
 - Dernière question du client à l'arrivée, client installé : essais par blocs, ordinateur et téléphone, aucun échec ; suite complète laissée au contrôle en ligne.
 - Contrôle en ligne de 8b3495b, téléphone 1 : 1 échec sur 313 (grand trajet de 300 km). L'essai roulait 1,6 km d'une traite sans laisser la carte se charger ; la voiture s'arrêtait à la fin de la carte lue, ce qui est le comportement voulu. Essai refait par étapes de 200 m, 37 contrôles réussis dans chaque format.
+- Séquences filmées : 36 véhicules sur 36, chaque geste avec son effet relu, 0 erreur de console (`SEQUENCES.md`). Regardées par planches d'images, pas encore par le propriétaire.
 - 31 scènes jouées une par une aux formats ordinateur et téléphone : placement, dialogue du catalogue, aucune personne heurtée quand le chauffeur s'arrête, puis tout est retiré et les feux reviennent.
 - Garde-fous vérifiés : aucune scène à l'examen ni sans circulation, aucune scène sensible au hasard, six scènes différentes d'affilée.
 - Au volant : 40 répliques déclenchées par un fait relu, avec pour plusieurs un contrôle du cas contraire (feu rouge sans passant, retard au vert sans voiture derrière, portière fermée, véhicule de secours sans sirène).

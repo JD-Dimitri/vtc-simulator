@@ -9,6 +9,7 @@ Mise à jour : 28/12/2026 (Europe/Paris). Branche : `feature/design-habitacle`.
 | `DIAGNOSTICS.md` | Défauts reproduits, cause mesurée, correction, contrôle |
 | `COUVERTURE.md` | Véhicule × équipement × siège × caméra ; personnage × animation × objet × terrain × caméra |
 | `MATRICE_VEHICULES.md` | Chaque commande du véhicule de référence : condition, conséquence, résultat ; état des 36 modèles et incohérences du catalogue |
+| `SEQUENCES.md` | Séquence filmée de chacun des 36 véhicules : gestes, effets, limites |
 | `VALIDATION.md` | Contrôles exécutés, résultats, ce qui n'a pas été vérifié |
 | `../../BILAN_BASCULE_HORS_LIMITE.md` | Passation |
 
