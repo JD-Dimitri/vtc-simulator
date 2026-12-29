@@ -1,6 +1,6 @@
 # Dialogues sans déclencheur au volant
 
-État au 29/12/2026. Le catalogue contient 220 situations : 139 peuvent arriver au volant, 81 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
+État au 29/12/2026. Le catalogue contient 220 situations : 142 peuvent arriver au volant, 78 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
 
 ## Le fait n’existe pas dans le simulateur : état ou geste du client (9)
 
@@ -16,13 +16,10 @@ Le simulateur ne montre ni la surdité, le bégaiement ou les troubles de la mé
 - « Vous êtes mon fils ? On va à la maison ? » (`memoire`)
 - « Excusez-moi, je ne suis plus très rapide. » (`age`)
 
-## Le client est toujours là, et c’est toujours le bon (8)
+## Groupe, bagages ou places qui ne varient pas (5)
 
-Il n’y a ni attente, ni erreur de personne, ni passagers ou bagages en trop. Le chauffeur et l’occupation des places ne varient pas.
+Il n’y a ni passagers ni bagages en trop. Le client en retard, introuvable et la mauvaise personne existent, eux, depuis le 29/12/2026. Le chauffeur et l’occupation des places ne varient pas.
 
-- « Bonsoir ! Au théâtre, s’il vous plaît. Comment ça, Morel ? Moi, c’est Garnier. » (`mauvais-client`)
-- « J’arrive ! Je suis encore dans l’ascenseur, vous pouvez attendre ? » (`client-retard`)
-- « Je suis devant l’entrée, je ne vous vois pas ! » (`client-introuvable`)
 - « On a six valises, un vélo pliant et une guitare. Ça rentre, non ? » (`trop-bagages`)
 - « On est cinq, mais on se serre, c’est à côté ! » (`trop-passagers`)
 - « Ah, c’est une femme qui conduit ? Je préférerais un homme. » (`refus-conductrice`)
@@ -121,4 +118,4 @@ Santé, violence, accident, alcool ou accueil d’une victime. Ces situations ne
 ## Ce qui en débloquerait le plus
 
 1. La relecture par un professionnel des situations de santé et de violence.
-2. Une attente au point de prise en charge : client en retard, introuvable, ou mauvaise personne.
+2. Un groupe trop nombreux ou trop chargé au point de prise en charge, et un client âgé qui monte lentement.

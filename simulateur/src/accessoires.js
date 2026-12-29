@@ -31,7 +31,7 @@ X.sac=function(st,i){ const s=X.etat(st).sacs[i],o=st.occ&&st.occ[i]; if(!s||!o|
 X.tenue=function(st,i,k){ const o=st.occ&&st.occ[i],t=X.etat(st).tenue[i]; if(!t) return; if(!o||!o.h){ st.api.toast(st,'Tenue modifiable avec les personnages détaillés seulement','warn'); return; } const c=COL[k][t.c[k]++%COL[k].length]; o.h.mat.userData.cols[k===2?3:k].setHex(c);
   if(k===2) o.h.obj.traverse(x=>{ if(!x.isMesh||x.isSkinnedMesh||x.userData.semelle) return; let p=x.parent,pied=false; while(p&&!pied){ pied=/^(foot|ball)_/i.test(p.name); p=p.parent; } if(!pied||!x.material.color) return; const y=x.material.color; if(x.userData.dessus==null) x.userData.dessus=y.getHex()!==0x1a1a1a&&y.getHex()!==0x2a2622; if(x.userData.dessus) y.setHex(c); }); };
 /* ---------- À chaque image ---------- */
-X.maj=function(st,dt){ const e=X.etat(st),c=st.car; if(st.prise!=null){ e.val.forEach(v=>{ v.g.visible=false; v.zone.position.y=-50; }); return; } // approche : les bagages attendent avec le client
+X.maj=function(st,dt){ const e=X.etat(st),c=st.car; if(st.prise!=null||RENCONTRE.absent(st)){ e.val.forEach(v=>{ v.g.visible=false; v.zone.position.y=-50; }); return; } // approche : les bagages attendent avec le client
   if(!e.val.length&&!Object.keys(e.tenue).length) return;
   const monte=MONTEE.enMontee(st); if(e.monte&&!monte&&st.opts.mode2==='guide') ranger(st); if(e.monte&&!monte&&e.val.some(v=>v.ou==='trottoir')) st.api.toast(st,'Bagages sur le trottoir : ouvrez le coffre, puis chargez-les','info'); e.monte=monte;
   if(st.arrivalZone&&st.bord&&st.bord.etat==='descend'&&!e.rendu){ e.rendu=true; if(e.val.some(v=>v.ou==='coffre')){ st.eq.coffreBut=1; e.aRendre=1; } }
