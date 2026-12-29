@@ -1,29 +1,18 @@
 # Dialogues sans déclencheur au volant
 
-État au 29/12/2026. Le catalogue contient 220 situations : 109 peuvent arriver au volant, 111 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
+État au 29/12/2026. Le catalogue contient 220 situations : 122 peuvent arriver au volant, 98 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
 
-## Le fait n’existe pas dans le simulateur : état ou geste du client (24)
+## Le fait n’existe pas dans le simulateur : état ou geste du client (13)
 
-Le simulateur ne montre ni le client qui mange, dort ou pleure, ni un handicap, un animal ou une dispute. La réplique arriverait sans rien à voir. Il faudrait d’abord animer ces gestes ou ces objets.
+Le simulateur ne montre ni un handicap, une grossesse, une dispute, ni une langue étrangère. Manger, boire, dormir, téléphoner, fumer et voyager avec un chien existent, eux, depuis le 29/12/2026. La réplique arriverait sans rien à voir. Il faudrait d’abord animer ces gestes ou ces objets.
 
-- « Ça vous gêne si je mange mon sandwich ? Je n’ai rien avalé. » (`manger`)
-- « Oups, la salade est partie partout… » (`miettes`)
-- « Je peux fumer si j’ouvre la fenêtre ? » (`fumer`)
-- « C’est juste de la vapeur, ça ne sent rien. » (`vapoter`)
-- « Excusez-moi, j’ai la gorge sèche. » (`eau`)
-- « Je vais fermer les yeux un moment, vous me réveillez ? » (`dormir`)
-- « Excusez-moi… J’ai reçu une mauvaise nouvelle. » (`conv-triste`)
 - « On va au cimetière, pour l’enterrement de mon père. » (`conv-deuil`)
-- « Devinez quoi ? J’ai eu le poste ! » (`conv-heureux`)
-- « Vous n’avez rien entendu, hein ? » (`conv-secret`)
 - « Vous m’avez reconnue, n’est-ce pas ? » (`conv-celebrite`)
 - « Hello! Do you speak English? » (`conv-langue`)
 - « Mmh. » (`conv-muet`)
 - « Non mais dis-lui, toi, chauffeur, que j’ai raison ! » (`conv-dispute`)
 - « Bonjour, j’ai un fauteuil pliant. » (`fauteuil`)
 - « Bonjour, je suis non-voyant. Vous êtes le chauffeur ? » (`aveugle`)
-- « C’est Oslo, mon chien guide. Il se couchera à mes pieds. » (`chien-guide`)
-- « Mon petit chien peut venir ? Il est adorable. » (`chien-compagnie`)
 - « (Elle montre son oreille, puis son téléphone : « Je suis sourde. ») » (`sourd`)
 - « Je v-v-vais à la b-bi… » (`begaiement`)
 - « Vous êtes mon fils ? On va à la maison ? » (`memoire`)
@@ -81,12 +70,10 @@ La conduite se termine quand le client est descendu.
 - « Salut, et merci pour la balade ! » (`part-sans-payer`)
 - « Allô ? Je crois que j’ai laissé mon portefeuille chez vous ! » (`objet-oublie`)
 
-## La voiture ou le chauffeur ne connaissent pas cet état (4)
+## La voiture ou le chauffeur ne connaissent pas cet état (2)
 
-Propreté, odeur et fatigue ne sont pas mesurées. Le téléphone du chauffeur se ferme dès que la voiture roule, il ne peut donc pas être en main.
+La fatigue du chauffeur n’est pas mesurée. Le téléphone du chauffeur se ferme dès que la voiture roule, il ne peut donc pas être en main.
 
-- « Il y a des miettes sur le siège. » (`voiture-sale`)
-- « Ça sent le tabac, non ? » (`odeur-voiture`)
 - « Vous avez l’air épuisé. Ça va ? » (`fatigue`)
 - « Vous pouvez poser votre téléphone pendant que vous conduisez ? » (`telephone-main`)
 
@@ -165,6 +152,6 @@ Santé, violence, accident, alcool ou accueil d’une victime. Ces situations ne
 
 ## Ce qui en débloquerait le plus
 
-1. Des gestes de passager : manger, dormir, téléphoner, animal, fauteuil pliant.
-2. Des enfants à bord avec leur siège.
+1. Des enfants à bord avec leur siège.
+2. Un fauteuil pliant et une personne non voyante, avec une aide dehors.
 3. La relecture par un professionnel des situations de santé et de violence.
