@@ -1,6 +1,6 @@
 # Dialogues sans déclencheur au volant
 
-État au 29/12/2026. Le catalogue contient 220 situations : 130 peuvent arriver au volant, 90 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
+État au 29/12/2026. Le catalogue contient 220 situations : 133 peuvent arriver au volant, 87 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
 
 ## Le fait n’existe pas dans le simulateur : état ou geste du client (11)
 
@@ -48,14 +48,6 @@ Il faudrait un demi-tour, une route coupée, un aéroport ou une route au-delà 
 - « Mince, mes clés ! Je les ai laissées au restaurant ! » (`oubli-maison`)
 - « Ce n’est pas le chemin habituel. Vous faites un détour ? » (`detour-soupcon`)
 - « Mais… ce n’est pas ici ! C’est la rue Pasteur, pas l’avenue ! » (`mauvaise-adresse`)
-
-## Paiement et après-course non simulés (3)
-
-La conduite se termine quand le client est descendu.
-
-- « Ma carte ne passe pas… Je suis très gênée. » (`carte-refusee`)
-- « Salut, et merci pour la balade ! » (`part-sans-payer`)
-- « Allô ? Je crois que j’ai laissé mon portefeuille chez vous ! » (`objet-oublie`)
 
 ## La voiture ou le chauffeur ne connaissent pas cet état (2)
 
@@ -139,5 +131,5 @@ Santé, violence, accident, alcool ou accueil d’une victime. Ces situations ne
 
 ## Ce qui en débloquerait le plus
 
-1. Un paiement et un après-course joués dans la voiture.
+1. Une radio et de la musique à bord, puis une grossesse visible.
 2. La relecture par un professionnel des situations de santé et de violence.
