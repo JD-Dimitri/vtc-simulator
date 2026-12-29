@@ -154,3 +154,9 @@ Non validé : essai à la main par le propriétaire ; vrai téléphone ; séquen
 Non validé : essai à la main par le propriétaire ; réalisme des répliques auprès de chauffeurs en exercice.
 
 Défaut trouvé par ces essais : l'agent de police, ou le client qui attend, restait en mémoire quand on quittait la conduite pendant sa présence. Corrigé dans `simulateur/src/vie.js` (`V.fin`).
+
+## Dialogues du métier (29/12/2026)
+
+- Page : les 220 situations sont jouées une par une avec toutes leurs réponses ; chacune a une explication, un personnage nommé et au moins une bonne réponse.
+- Au volant : 20 répliques, vérifiées par famille de fait (freinage brusque, ralentisseur, feu orange, piéton, vélo dépassé de trop près, virage, pluie, arrêt long, moto, vélo à droite, conversation). Sans fait constaté, rien ne se dit.
+- Clignement des yeux : le contrôle en intégration continue a échoué une fois, car il attendait encore un passant sorti de la rue. Le contrôle ne compte plus que les personnes présentes ; raison écrite dans le test.

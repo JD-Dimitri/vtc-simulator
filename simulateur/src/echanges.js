@@ -26,9 +26,29 @@ const QUAND=E.QUAND={
   vitre:(st,dt)=>tient(st,'vitre',st.eq.vitre.some(v=>v>.4)&&Math.abs(st.car.v)*3.6>60,dt,4),
   conversation:(st,dt)=>tient(st,'conv',!E.etat(st).calme&&AIDES.avecClient(st)&&Math.abs(st.car.v)>3&&!(st.dialogQ||[]).some(d=>!d.done),dt,75),
   arrivee:st=>{ const r=reste(st); return AIDES.avecClient(st)&&r<700&&r>250&&st.car.dist>600&&Math.abs(st.car.v)>3; } };
+/* ---------- Catalogue au volant ----------
+   Seulement les situations que la simulation constate vraiment. Clé : le « quand » du catalogue. Valeur : la condition, relue à chaque fois.
+   nouvelle(k) : une observation de conduite de la clé k vient d'être relevée par le moteur. */
+const nouvelle=k=>st=>{ const t=st.lastFault&&st.lastFault[k],e=E.etat(st); if(t==null||st.t-t>8||e.t['f'+k]===t) return false; e.t['f'+k]=t; return true; };
+const roule=st=>AIDES.avecClient(st)&&Math.abs(st.car.v)>3;
+const deux=(st,f)=>(st.ai||[]).some(a=>a.deux&&!a.hs&&f(a));
+const CAT=E.CAT={
+  'freinage brusque':nouvelle('harshb'),'choc chaussee':nouvelle('hump'),'feu franchi tardivement':nouvelle('yellow'),'priorite pieton refusee':nouvelle('ped'),'voiture depasse velo trop pres':nouvelle('cycliste'),
+  'virage brusque':(st,dt)=>tient(st,'virage',(st.car.lat||0)>4,dt,.6),
+  'arrêt prolongé':(st,dt)=>tient(st,'arret',AIDES.avecClient(st)&&st.car.dist>60&&Math.abs(st.car.v)<.3&&reste(st)>120,dt,40),
+  'pluie forte':(st,dt)=>tient(st,'pluie',st.weather==='pluie'&&roule(st),dt,15),
+  'moto depasse':st=>deux(st,a=>a.type==='moto'&&a.passe&&Math.abs(a.s-st.car.s)<12),
+  'velo remonte par la droite avant virage':st=>st.car.blinkState==='R'&&deux(st,a=>a.type==='velo'&&a.s<st.car.s&&st.car.s-a.s<18&&Math.abs(st.car.v)<3.2),
+  conversation:(st,dt)=>tient(st,'conv2',!E.etat(st).calme&&roule(st)&&!(st.dialogQ||[]).some(d=>!d.done),dt,75) };
+/* Une situation du catalogue n'est proposée que si elle décrit bien la voiture et les personnes présentes */
+const COLLE={electrique:st=>st.voiture.type==='electrique'};
+const AUTRES={pieton:'Piéton',cycliste:'Cycliste',motard:'Motard'};
+E.auVolant=d=>!!CAT[d.quand]&&!d.relire&&(d.qui==='passager'||!!AUTRES[d.qui]);
+function catalogue(st,dt,i){ const e=E.etat(st),faits={}; const L=CATALOGUE.filter(d=>E.auVolant(d)&&!e.vus[d.id]&&!(d.id==='conv-metier'&&e.vus.metier)&&(!COLLE[d.id]||COLLE[d.id](st))&&(d.qui!=='passager'||!d.genre||(d.genre==='f')===(sexe(st,i)===0)));
+  const ok=L.filter(d=>{ if(!(d.quand in faits)) faits[d.quand]=!!CAT[d.quand](st,dt); return faits[d.quand]; }); if(!ok.length) return false; const d=ok[(Math.random()*ok.length)|0]; E.dire(st,d,AUTRES[d.qui]?null:i,AUTRES[d.qui]); return true; }
 const SI={chaud:st=>st.eq.temp>23.5,froid:st=>st.eq.temp<18.5,calme:st=>!!E.etat(st).calme,pluie:st=>st.weather==='pluie',reserve:(st,i)=>{ const p=((VIE.equipage(st,true)||{})[i]||{}).graine||0; return (p*17)%1<.5; }};
 const cons=(st,d)=>{ st.eq.clim=true; st.eq.vent=Math.max(1,st.eq.vent); st.eq.cons=cl(st.eq.cons+d,16,28); EQUIP.maj(st); };
-const EFFETS=E.EFFETS={frais:st=>cons(st,-2),chaud:st=>cons(st,2),vitres:st=>{ st.eq.vitreBut=[0,0,0,0]; },air:st=>{ st.eq.vent=Math.min(5,st.eq.vent+1); EQUIP.maj(st); },calme:st=>{ E.etat(st).calme=true; },bavard:st=>{ E.etat(st).calme=false; }};
+const EFFETS=E.EFFETS={temperature_moins:st=>cons(st,-2),temperature_plus:st=>cons(st,2),vitre_fermer:st=>{ st.eq.vitreBut=[0,0,0,0]; },frais:st=>cons(st,-2),chaud:st=>cons(st,2),vitres:st=>{ st.eq.vitreBut=[0,0,0,0]; },air:st=>{ st.eq.vent=Math.min(5,st.eq.vent+1); EQUIP.maj(st); },calme:st=>{ E.etat(st).calme=true; },bavard:st=>{ E.etat(st).calme=false; }};
 /* ---------- Dire ---------- */
 const sexe=(st,i)=>((VIE.equipage(st,true)||{})[i]||{}).sexe==='f'?0:1;
 E.ecrire=function(st,x,s){ const r=reste(st),km=r<950?Math.max(50,Math.round(r/50)*50)+' m':(r/1000).toFixed(1).replace('.',',')+' km'; return x.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,f,h)=>s?h:f).replace('[reste]',km).replace('[temperature]',Math.round(st.eq.temp)).replace('[destination]',st.opts.arrivee||'Hôtel du Parc').replace('[chauffeur]','Christophe'); };
@@ -39,8 +59,8 @@ function noter(st,d,texte,ch){ const N=E.etat(st).note; if(N[d.id]) return; N[d.
 const melange=n=>{ const L=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [L[i],L[j]]=[L[j],L[i]]; } return L; };
 const avis=(st,p,x)=>{ if(x) st.api.toast(st,(p>=.5?'👍 ':'👎 ')+x,p>=.5?'info':'warn'); };
 const repondre=(st,qui,siege,texte)=>st.api.dialogue(st,{id:'reponse',who:qui,siege,text:texte,choices:[{t:'Continuer',pts:0}],timeout:7,fin:()=>{}});
-E.dire=function(st,d,siege,autre){ const s=autre?0:sexe(st,siege),qui=autre||nom(st,siege),texte=E.ecrire(st,d.texte,s),e=E.etat(st); e.vus[d.id]=1; e.silence=25;
-  st.api.dialogue(st,{id:d.id,who:qui,siege,bas:d.quand==='scene',ordre:melange(d.choix.length),text:texte,choices:d.choix.map(c=>({t:E.ecrire(st,c.t,s),pts:c.pts})),timeout:18,fin:k=>{ const c=k>=0?d.choix[k]:null; noter(st,d,texte,c); if(!c){ avis(st,0,'Vous n’avez pas répondu. Même au volant, un mot suffit.'); return; } if(c.effet) EFFETS[c.effet](st); avis(st,c.pts,c.retour); if(c.suite) repondre(st,qui,siege,E.ecrire(st,c.suite,s)); }}); };
+E.dire=function(st,d,siege,autre){ const s=autre?0:sexe(st,siege),qui=autre||nom(st,siege),texte=E.ecrire(st,d.texte,s),e=E.etat(st); e.vus[d.id]=1; e.silence=25; e.t.conv=e.t.conv2=0;
+  st.api.dialogue(st,{id:d.id,who:qui,siege,bas:d.quand==='scene',ordre:melange(d.choix.length),text:texte,choices:d.choix.map(c=>({t:E.ecrire(st,c.t,s),pts:c.pts})),timeout:18,fin:k=>{ const c=k>=0?d.choix[k]:null; noter(st,d,texte,c); if(!c){ avis(st,0,'Vous n’avez pas répondu. Même au volant, un mot suffit.'); return; } if(c.effet&&EFFETS[c.effet]) EFFETS[c.effet](st); avis(st,c.pts,c.retour); if(c.suite) repondre(st,qui,siege,E.ecrire(st,c.suite,s)); }}); };
 /* Scène de rue : un passager en parle s'il y en a un, sinon la personne concernée ; sans personne pour parler, un conseil court */
 E.scene=function(st,k,qui){ const d=DIALOGUES.find(x=>x.quand==='scene'&&x.scene===k&&(qui||presents(st).length)); if(!d) return false; if(st.mode==='exam'||st.dialog) return false; const P=presents(st),i=qui?null:P.includes(4)?4:P[0]; if(!qui&&i==null) return false; E.dire(st,d,i,qui); return true; };
 /* Le chauffeur prend la parole : passager choisi dans la voiture, ou passant quand on est à l'arrêt, vitre baissée */
@@ -54,7 +74,7 @@ E.maj=function(st,dt){ if(!st.sc2||!st.occ||!st.eq) return; const e=E.etat(st),l
   if(g&&(e.qui==null||e.qui===g.siege||e.regard<.2)){ e.qui=g.siege; e.regard+=dt*(g.direct?1:.5); } else { e.regard=Math.max(0,e.regard-dt*2); if(!e.regard) e.qui=null; }
   if(e.regard>=4){ e.regard=0; e.n=Math.min(3,e.n+1); const d=DIALOGUES.find(x=>x.quand==='regard'&&x.rang===e.n); E.dire(st,d,g.siege); return; }
   if(st.opts.mode2==='guide'||(e.silence-=dt)>0) return; const P=presents(st),i=P.includes(4)?4:P[0];
-  for(const d of DIALOGUES){ if(d.qui!=='passager'||!QUAND[d.quand]||e.vus[d.id]) continue; if(QUAND[d.quand](st,dt)){ if(d.quand==='secousse') e.harsh=st.harsh; E.dire(st,d,i); return; } } };
+  for(const d of DIALOGUES){ if(d.qui!=='passager'||!QUAND[d.quand]||e.vus[d.id]) continue; if(QUAND[d.quand](st,dt)){ if(d.quand==='secousse') e.harsh=st.harsh; E.dire(st,d,i); return; } } catalogue(st,dt,i); };
 /* La personne regardée, ou qui parle, tourne la tête vers le chauffeur et relève les yeux : 55° au plus, sans accumuler de rotation */
 function tourner(st,dt,cible){ for(const i in st.occ){ if(i==='0') continue; const o=st.occ[i],H=tete(o); if(!H) continue; const but=cible!=null&&+i===+cible?1:0; o.mire=(o.mire||0)+(but-(o.mire||0))*Math.min(1,(dt||.016)*3.5); if(o.mire<.02&&!but){ o.mire=0; continue; } if(!o.mt0){ o.mt0=new T3.Quaternion(); o.mtA=new T3.Quaternion(9,9,9,9); } if(H.quaternion.equals(o.mtA)) H.quaternion.copy(o.mt0); o.mt0.copy(H.quaternion);
     H.updateMatrixWorld(true); H.getWorldPosition(A); const S=HABITACLE.SIEGES[0],a=cl(Math.atan2(-(S.x-A.x),-(S.z-A.z)),-.96,.96); D.set(-Math.sin(a),cl((S.y-A.y-.08)/Math.hypot(S.x-A.x,S.z-A.z),-.35,.35),-Math.cos(a)).normalize(); H.getWorldQuaternion(Q); B.copy(face(o,H)).applyQuaternion(Q); QI.identity().slerp(Q2.setFromUnitVectors(B,D),o.mire); Q2.copy(QI).multiply(Q); H.parent.getWorldQuaternion(Q); H.quaternion.copy(Q.invert()).multiply(Q2); H.updateMatrixWorld(true); o.mtA.copy(H.quaternion); } }

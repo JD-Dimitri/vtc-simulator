@@ -912,7 +912,7 @@ function physics(st,dt){
   const L=Vo.dim?Vo.dim.emp:2.70, dmax=0.58/(1+Math.pow(Math.abs(c.v)/9,1.25));
   const delta=c.steer*dmax;
   let yaw = -c.v*Math.tan(delta)/L; // positif = gauche
-  const ymax=(hyb?7.5:Fo.lat)/Math.max(Math.abs(c.v),1); yaw=clamp(yaw,-ymax,ymax);
+  const ymax=(hyb?7.5:Fo.lat)/Math.max(Math.abs(c.v),1); yaw=clamp(yaw,-ymax,ymax); c.lat=Math.abs(yaw*c.v);
   const ds=c.v*Math.cos(c.psi)*dt;
   c.psi += (yaw - kk*ds/dt)*dt;
   { const pm=Math.max(1.2,Math.abs(c._psi||0)); c.psi=clamp(c.psi,-pm,pm); c._psi=c.psi; } // après un tête-à-queue, la voiture repart dans le sens où elle est

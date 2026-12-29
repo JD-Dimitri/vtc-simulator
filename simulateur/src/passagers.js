@@ -66,6 +66,7 @@ VIEWS.passagers=function(a){
   <div class="calcx"><div><label for="psg">Personne</label><select id="psg"><option value="f">Une passagère</option><option value="m">Un passager</option></select></div><div><label for="psv">Réaction</label><select id="psv"><option value="">Surprise</option>${Object.entries(sc.variantes).map(([k,t])=>`<option value="${k}">${psgTxt(t,'f')}</option>`).join('')}</select></div></div>
   <div class="row" style="margin-top:12px"><button id="psv3">Jouer au volant</button><button class="sec" id="pst">Jouer en texte</button></div><p class="small muted">Vous pouvez arrêter à tout moment. Une bonne réponse ne coche jamais « Compris ».</p></div>
   <div class="card" id="psj" hidden aria-live="polite"></div>
+  <div class="card"><h2 style="margin-top:0">Dialogues du métier</h2><p>Passagers, passants, conducteurs, police, secours : ${CATALOGUE.length} situations courtes, une réponse à choisir.</p><button class="sec" onclick="go('dialogues')">Ouvrir les dialogues</button></div>
   ${L.length?`<h2>Mes derniers essais</h2><div class="card"><ul>${L.slice(-5).reverse().map(x=>`<li>${new Date(x.d).toLocaleDateString('fr-FR')} : ${psgTxt(sc.variantes[x.v],x.g).toLowerCase()}, ${x.log.filter(y=>y.q===2).length} bonne(s) décision(s) sur ${x.log.length}</li>`).join('')}</ul><p class="small muted">Résultats gardés dans ce navigateur seulement.</p></div>`:''}`;
   const lire=()=>[$('#psv').value||pick(Object.keys(sc.variantes)),$('#psg').value];
   $('#psv3').onclick=()=>psgConduire(sc.id,...lire());

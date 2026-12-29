@@ -19,7 +19,7 @@ const polices = [
 const onglets = [['accueil', 'Entrée'], ['formation', 'Formation VTC'], ['examens', 'Examens'], ['outils', 'Outils VTC'], ['histoire', 'Car History'], ['contact', 'Contact'], ['connexion', 'Connexion']];
 const theme = '<button type="button" class="ui" role="switch" aria-checked="false" aria-label="Thème clair"><span aria-hidden="true">☾</span><i></i><span aria-hidden="true">☀</span></button>';
 const prive = process.argv.includes('--prive') && existsSync(join(racine, 'prive/prive.js')) ? script(lire('prive/prive.js')) : '';
-const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'geo.js', 'nature.js', 'postures.js', 'vie.js', 'scenes.js', 'montee.js', 'degats.js', 'corps.js', 'ralenti.js', 'chocs.js', 'infractions.js', 'police.js', 'donnees/marques.js', 'donnees/postes.js', 'voitures.js', 'places.js', 'vehicules.js', 'equipements.js', 'commandes.js', 'palettes.js', 'manuelle.js', 'aides.js', 'telephone.js', 'accessoires.js', 'regards.js', 'donnees/dialogues.js', 'echanges.js', 'habitacle.js', 'moteur.js', 'tuiles.js', 'reseau.js', 'itineraire.js', 'lointain.js', 'decor.js', 'ateliers.js'];
+const sources = ['donnees/cours.js', 'donnees/fiches.js', 'panneaux.js', 'geo.js', 'nature.js', 'postures.js', 'vie.js', 'scenes.js', 'montee.js', 'degats.js', 'corps.js', 'ralenti.js', 'chocs.js', 'infractions.js', 'police.js', 'donnees/marques.js', 'donnees/postes.js', 'voitures.js', 'places.js', 'vehicules.js', 'equipements.js', 'commandes.js', 'palettes.js', 'manuelle.js', 'aides.js', 'telephone.js', 'accessoires.js', 'regards.js', 'donnees/dialogues.js', 'donnees/catalogue.js', 'echanges.js', 'habitacle.js', 'moteur.js', 'tuiles.js', 'reseau.js', 'itineraire.js', 'lointain.js', 'decor.js', 'ateliers.js'];
 
 const html = `<!doctype html>
 <!-- Bibliothèques incluses : Three.js r128 (licence MIT, © 2010-2021 three.js authors). Polices Barlow Condensed, Inter et JetBrains Mono (SIL Open Font License 1.1). -->
@@ -58,7 +58,7 @@ function assembleApp() {
   const app = lire('src/app.js');
   const repere = 'loadLocal(); migrer(S); repriseGuide(); route();';
   if (app.split(repere).length !== 2) throw new Error('Point de démarrage introuvable dans src/app.js');
-  return app.replace(repere, () => `${lire('src/donnees/explications.js')}\n${lire('src/parcours.js')}\n${lire('src/securite.js')}\n${lire('src/examens.js')}\n${lire('src/histoire.js')}\n${lire('src/passagers.js')}\n${lire('src/i18n.js')}\n${lire('src/doc.js').replace('__PROMPT_COURS__', () => JSON.stringify(lire('../docs/PROMPT_COURS_CODER_MES_PROJETS.md').split('\n').slice(2).join('\n')))}\n${lire('src/accueil.js')}\n${lire('src/comptes.js')}\n${lire('src/appchauffeur.js')}\n${lire('src/planete.js')}\n${repere}`);
+  return app.replace(repere, () => `${lire('src/donnees/explications.js')}\n${lire('src/parcours.js')}\n${lire('src/securite.js')}\n${lire('src/examens.js')}\n${lire('src/histoire.js')}\n${lire('src/passagers.js')}\n${lire('src/repliques.js')}\n${lire('src/i18n.js')}\n${lire('src/doc.js').replace('__PROMPT_COURS__', () => JSON.stringify(lire('../docs/PROMPT_COURS_CODER_MES_PROJETS.md').split('\n').slice(2).join('\n')))}\n${lire('src/accueil.js')}\n${lire('src/comptes.js')}\n${lire('src/appchauffeur.js')}\n${lire('src/planete.js')}\n${repere}`);
 }
 
 mkdirSync(join(racine, 'dist'), { recursive: true });
