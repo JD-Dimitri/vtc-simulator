@@ -47,7 +47,7 @@ A.arret=function(st){ const v=Math.abs(st.car.v); return v+v*v/(2*A.decel(st,v))
 A.avecClient=st=>{ const o=st.opts; return !!o.clientName&&o.clientName!=='Sans client'&&!o.fantaisie&&!o.signTrack; };
 A.phase=function(st){
   if(!A.avecClient(st)) return 0;
-  if(st.ended) return 6; if(st.prise!=null) return 2; const b=st.bord; if(st.arrivalZone||b&&(b.etat==='descend'||b.etat==='fini')) return 5;
+  if(st.ended) return 6; if(st.prise!=null) return 2; if(st.halte) return 4; const b=st.bord; if(st.arrivalZone||b&&(b.etat==='descend'||b.etat==='fini')) return 5;
   if(b&&b.etat!=='assis') return 3; if(!st._parti&&kmh(st)>4) st._parti=true; return st._parti?4:3;
 };
 

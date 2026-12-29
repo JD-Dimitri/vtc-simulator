@@ -979,7 +979,7 @@ const T_=st=>st.T.reseau;
 function pas1(st,dt){
   st.t+=dt; st.vAvant=Math.abs(st.car.v);
   physics(st,dt);
-  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) { VIE.passants(st,dt,st.api); SCENES.maj(st,dt); } MONTEE.maj(st,dt); ACCESSOIRES.maj(st,dt); CHOCS.maj(st,dt); INFRACTIONS.maj(st,dt); POLICE.maj(st,dt);
+  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) { VIE.passants(st,dt,st.api); SCENES.maj(st,dt); } MONTEE.maj(st,dt); HALTES.maj(st,dt); ACCESSOIRES.maj(st,dt); CHOCS.maj(st,dt); INFRACTIONS.maj(st,dt); POLICE.maj(st,dt);
   if(st.mode!=='free' || st.opts.rulesInFree!==false) rules(st,dt);
   dialogs(st); if(T_(st)) RESEAU.maj(st,dt);
   if(st.audio) st.audio.update(st.car);
@@ -995,7 +995,7 @@ function endRun(st,reason){
   if(st.ended) return; st.ended=true;
   const c=st.car;
   const res={reason,elim:st.elim,faults:st.faults.slice(),ded:st.ded,conduite:Math.max(0,10-st.ded),harsh:st.harsh,dist:c.dist,time:st.t,fuelL:c.fuelL,gplL:MANUELLE.gpl(st)?c.gplL||0:null,kWh:c.kWh||0,voiture:st.voiture.id,evPct:c.dist>0?c.evDist/c.dist:0,
-    l100:c.dist>200?c.fuelL/(c.dist/100000):0,fines:st.fines,points:st.points,infr:st.infr||[],dialogs:st.dialogLog,signsSeen:[...st.signsSeen],arrived:reason==='arrive',soc:c.soc,odo:c.odo}; if(st.T.reseau){ res.point=RESEAU.ici(st); res.distPrise=st.distPrise; }
+    l100:c.dist>200?c.fuelL/(c.dist/100000):0,fines:st.fines,points:st.points,infr:st.infr||[],dialogs:st.dialogLog,signsSeen:[...st.signsSeen],arrived:reason==='arrive',soc:c.soc,odo:c.odo,prix:st.opts.prix,arrivee:st.opts.arrivee,modif:st.modif||null,attente:st.attenteS||0}; if(st.T.reseau){ res.point=RESEAU.ici(st); res.distPrise=st.distPrise; }
   Drive.mes=st.mes; Drive.choc=st.choc||null; setTimeout(()=>{ const cb=st.opts.onEnd; Drive.stop(true); cb && cb(res); },reason==='elim'?0:600);
 }
 Drive.getState=()=>R;

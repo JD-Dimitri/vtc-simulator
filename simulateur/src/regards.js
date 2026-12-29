@@ -11,8 +11,8 @@ R.nom=(st,i)=>+i===0?'Chauffeur':client(i)&&AIDES.avecClient(st)?st.opts.clientN
 /* ---------- Écran du passager ---------- */
 R.dessiner=function(st,i,t){ const g=t.cv.getContext('2d'),W=t.cv.width,H=t.cv.height,p=GEO.position(st),L=(y,a,b)=>{ g.fillStyle='#5a6570'; g.font='600 20px '+C; g.fillText(a,20,y); g.fillStyle='#14181c'; g.font='600 29px '+C; g.fillText(b,20,y+31,W-40); };
   g.fillStyle='#f3f1ec'; g.fillRect(0,0,W,H); g.textBaseline='alphabetic'; g.textAlign='left'; g.fillStyle='#14181c'; g.font='600 27px '+C; g.fillText(client(i)?'Ma réservation':'Trajet partagé',20,38); g.textAlign='right'; g.fillText(HABITACLE.heure(st),W-20,38); g.textAlign='left';
-  t.plan=TELEPHONE.plan(g,st.T,0,54,W,270,{s:st.car.s,fin:st.endS,pos:p,prise:st.prise,arrivee:st.iti?st.iti.s:null});
-  g.fillStyle='#0b4f63'; g.font='600 46px '+C; g.fillText(p.jusque<40?'Vous êtes arrivé':'Encore '+TELEPHONE.km(p.jusque),20,376,W-40);
+  t.plan=TELEPHONE.plan(g,st.T,0,54,W,270,{s:st.car.s,fin:st.endS,pos:p,prise:HALTES.point(st),arrivee:st.iti?st.iti.s:null});
+  g.fillStyle='#0b4f63'; g.font='600 46px '+C; g.fillText(p.jusque<40?st.halte?HALTES.titre(st):'Vous êtes arrivé':'Encore '+TELEPHONE.km(p.jusque),20,376,W-40);
   L(414,'DESTINATION',st.opts.arrivee||'Hôtel du Parc'); L(482,'VÉHICULE',VEHICULES.nom(st.voiture)); if(client(i)&&st.opts.prix) L(550,'PRIX CONVENU',st.opts.prix.toFixed(2).replace('.',',')+' €');
   const n=p.jusque<300?'Arrivée dans un instant : pensez à vos affaires':Math.floor(st.t/14)%2?'Réservation simulée, aucun paiement réel':'Ceinture bouclée ? Bon trajet'; g.fillStyle='#dfe9ec'; g.fillRect(12,H-62,W-24,48); g.fillStyle='#14181c'; g.font='600 21px '+C; g.fillText(n,24,H-31,W-48); t.tex.needsUpdate=true; };
 function objet(st,i){ const cv=document.createElement('canvas'); cv.width=330; cv.height=680; const tex=new T3.CanvasTexture(cv),g=new T3.Group(),b=new T3.Mesh(new T3.BoxGeometry(.074,.152,.009),new T3.MeshPhongMaterial({color:[0x23272c,0x2c3a4a,0x4a2c30,0x34322e][i%4],shininess:60})),e=new T3.Mesh(new T3.PlaneGeometry(.068,.140),new T3.MeshBasicMaterial({map:tex})); e.position.z=.0051; g.add(b,e);

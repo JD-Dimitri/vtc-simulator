@@ -13,7 +13,7 @@ APPLI.liste=st=>APPLI.monde(st)?st.T.reseau.offres||[]:OFFERS;
 APPLI.offres=st=>{ if(APPLI.monde(st)) return APPLI.liste(st); if(!OFFERS) OFFERS=genOffers(); OFFERS.forEach(avecApproche); return OFFERS; };
 APPLI.refuser=(i,st)=>{ const L=APPLI.liste(st),o=L[i]; L.splice(i,1); if(APPLI.monde(st)) coursesMonde(st); else OFFERS.push(avecApproche(genOffers()[0])); APPLI.info='Demande refusée : '+o.nom+'.'; };
 /* Avancement : de 1 à 7, déduit de la course réelle, jamais compté à part */
-APPLI.etape=st=>!AIDES.avecClient(st)?1:st.ended?7:st.prise!=null?3:st.arrivalZone||st.bord&&['descend','fini'].includes(st.bord.etat)?6:st.bord&&st.bord.etat!=='assis'?4:5;
+APPLI.etape=st=>!AIDES.avecClient(st)?1:st.ended?7:st.prise!=null?3:st.halte?5:st.arrivalZone||st.bord&&['descend','fini'].includes(st.bord.etat)?6:st.bord&&st.bord.etat!=='assis'?4:5;
 
 /* ---------- Pages ---------- */
 const TEL_PAGES={

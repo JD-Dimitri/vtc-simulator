@@ -1,6 +1,6 @@
 # Dialogues sans déclencheur au volant
 
-État au 29/12/2026. Le catalogue contient 220 situations : 105 peuvent arriver au volant, 115 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
+État au 29/12/2026. Le catalogue contient 220 situations : 109 peuvent arriver au volant, 111 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
 
 ## Le fait n’existe pas dans le simulateur : état ou geste du client (24)
 
@@ -64,14 +64,10 @@ Il n’y a ni attente, ni erreur de personne, ni passagers ou bagages en trop. L
 - « Je peux m’asseoir devant ? J’ai de grandes jambes. » (`place-avant`)
 - « Salut, collègue ! Ça roule, aujourd’hui ? » (`vtc-collegue`)
 
-## La course ne peut pas encore changer (8)
+## Changements de course encore impossibles (4)
 
-La demande modifierait l’itinéraire, l’attente ou le prix. Tant que ces suites ne sont pas simulées, la réponse n’aurait aucun effet.
+Il faudrait un demi-tour, une route coupée, un aéroport ou une route au-delà du point de dépose. L’arrêt ajouté, la nouvelle destination et l’attente existent, eux, depuis le 29/12/2026.
 
-- « On peut passer chercher ma sœur en route ? » (`arret-supplementaire`)
-- « Finalement, je ne vais plus à l’hôtel. On va à la plage ! » (`changement-destination`)
-- « J’en ai pour cinq minutes, vous m’attendez devant ? » (`attendre-course`)
-- « Suivez cette voiture ! » (`suivre-voiture`)
 - « Mon avion est annulé… Je fais quoi, maintenant ? » (`vol-rate`)
 - « Mince, mes clés ! Je les ai laissées au restaurant ! » (`oubli-maison`)
 - « Ce n’est pas le chemin habituel. Vous faites un détour ? » (`detour-soupcon`)
@@ -169,7 +165,6 @@ Santé, violence, accident, alcool ou accueil d’une victime. Ces situations ne
 
 ## Ce qui en débloquerait le plus
 
-1. Une course qui change en route : arrêt ajouté, nouvelle destination, attente.
-2. Des gestes de passager : manger, dormir, téléphoner, animal, fauteuil pliant.
-3. Des enfants à bord avec leur siège.
-4. La relecture par un professionnel des situations de santé et de violence.
+1. Des gestes de passager : manger, dormir, téléphoner, animal, fauteuil pliant.
+2. Des enfants à bord avec leur siège.
+3. La relecture par un professionnel des situations de santé et de violence.

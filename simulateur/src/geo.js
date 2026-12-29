@@ -17,7 +17,7 @@ const G={
     const T=st.T,c=st.car,a=st.api,p=a.pose(T,c.s),w=a.wpos(T,c.s,c.d,0),i=a.idx(T,c.s),bord=a.edgeR(T.A[i])+0.9,zone=T.zones.find(z=>c.s>=z.s0&&c.s<z.s1)||T.zones[T.zones.length-1];
     const it=T.reseau&&st.iti?ITI.reste(st):null; // monde réel : distance le long de l'itinéraire calculé, si une adresse est choisie
     return {x:w[0],y:w[1],z:w[2],angle:p.th+c.psi,cap:G.cap(p.th+c.psi),vitesse:Math.abs(c.v),lieu:zone.name,surRoute:Math.abs(c.d)<=bord,cote:c.d>0?'gauche':'droite',reste:Math.max(0,st.endS-c.s),
-      but:st.prise!=null?'prise':'depose',jusque:it!=null?it:Math.max(0,(st.prise!=null?st.prise:st.endS)-c.s), // prochain arrêt : point de prise en charge, puis dépose
+      but:st.prise!=null?'prise':st.halte?'halte':'depose',jusque:it!=null?it:Math.max(0,(st.prise!=null?st.prise:st.halte?st.halte.s:st.endS)-c.s), // prochain arrêt : point de prise en charge, puis dépose
       geo:G.versGeo(T.geo,w[0],w[2]),fictive:!valide(T.geo)||(T.fin>0&&c.s>T.fin)}; // au-delà de la zone documentée, la carte n'est plus réelle
   }
 };
