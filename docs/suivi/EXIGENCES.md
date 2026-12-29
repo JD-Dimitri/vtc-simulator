@@ -34,7 +34,7 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 | 15 Physique et chocs | partiel | Voir § 28 D | Moteur 3D complet, tonneaux, contacts avec une porte ouverte |
 | 16 Routes et reliefs réels | partiel | Réseau réel sur 20 km autour de la voiture, avec relief | Plusieurs voies, structure des ponts, tunnels et échangeurs |
 | 17 GPS commun | partiel | Position commune, sortie de route signalée, carte réelle ou inventée annoncée | Itinéraire vers une adresse et nouveau calcul ; la rue se choisit à chaque carrefour |
-| 18 Situations professionnelles | partiel | Passagers difficiles, dialogues, bilan ; 74 situations du catalogue au volant sur 220, les 220 sur leur page | Nausées avec nettoyage, avances, guet-apens fictif |
+| 18 Situations professionnelles | partiel | Passagers difficiles, dialogues, bilan ; 77 situations du catalogue au volant sur 220, les 220 sur leur page | Nausées avec nettoyage, avances, guet-apens fictif |
 | 19 Mode fantaisiste | partiel | Titre demandé, cinq voitures, circuit fermé, contrôle et refus d'obtempérer | Poursuite sur autoroute |
 | 20 Car History | partiel | 12 faits sourcés | Marques, modèles, liens avec les voitures |
 | 21 Sources et droits | partiel | `SOURCES_ET_LICENCES.md` | Registre étendu aux ressources les plus anciennes |

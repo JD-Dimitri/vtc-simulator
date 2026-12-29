@@ -50,7 +50,7 @@ Mise à jour : 29/12/2026 (Europe/Paris)
 ## Prochaine action
 
 0. Surveiller l'essai « course réelle » : un arrêt rare avant le client, non expliqué, est décrit à la fin de `docs/suivi/DIAGNOSTICS.md`.
-1. Catalogue de dialogues : 220 situations jouables (`simulateur/src/donnees/catalogue.js`, page `#dialogues` dans `simulateur/src/repliques.js`), 40 déclenchées au volant par un fait (`CAT` dans `echanges.js`) et 36 par une scène, 74 au total sans les doublons (`simulateur/src/scenettes.js` et `scenettes2.js`, 31 scènes, `LISTE` et `DITS`). Reste : brancher les autres quand la situation existe vraiment en 3D ; `SAUF` liste celles que la simulation ne constate pas entièrement. Une entrée sur la grande détresse est gardée hors du dépôt jusqu'à relecture par un professionnel.
+1. Catalogue de dialogues : 220 situations jouables (`simulateur/src/donnees/catalogue.js`, page `#dialogues` dans `simulateur/src/repliques.js`), 40 déclenchées au volant par un fait (`CAT` dans `echanges.js`) et 36 par une scène, 77 au total sans les doublons, avec les trois regards trop longs (`simulateur/src/scenettes.js` et `scenettes2.js`, 31 scènes, `LISTE` et `DITS`). Reste : brancher les autres quand la situation existe vraiment en 3D ; `SAUF` liste celles que la simulation ne constate pas entièrement. Une entrée sur la grande détresse est gardée hors du dépôt jusqu'à relecture par un professionnel.
 2. Séquence enregistrée par véhicule : `node scripts/sequence.mjs <modèle> <dossier>`, 31 gestes, environ 6 minutes par modèle ; vidéos remises hors du dépôt.
 3. Modes de conduite : faits sur 14 modèles (`simulateur/src/modes.js`, champ `mod` dans `donnees/postes.js`). Pour un autre modèle, trouver d'abord la page qui nomme ses modes.
 
