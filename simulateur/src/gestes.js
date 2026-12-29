@@ -97,7 +97,7 @@ G.poser=function(st,dt){ if(!st.occ||!st.eq||!st.sc2) return; miettes(st,Math.ma
 /* ---------- Chiens ---------- */
 /* Prévu avant la montée : le chien attend sur le trottoir avec la personne */
 const seulAr=st=>{ const E=Object.keys(VIE.equipage(st,true)); return E.length===2&&E.includes('4')&&PLACES.liste(st.voiture).includes(2)&&PLACES.liste(st.voiture).includes(3); };
-G.preparer=function(st){ if(st.chien!==undefined||!permis(st)||st.T.reseau) return; st.chien=null; const f=femme(st,4); let k=G.prochain; G.prochain=null; if(k==='aucun') return; if(!seulAr(st)||k==='compagnie'&&!f){ if(k) dire(st,k==='compagnie'&&!f?'Le petit chien voyage avec une cliente : choisissez une autre course':'Le chien a besoin d’un client seul, à l’arrière','warn'); return; } if(!k&&Math.random()<.14) k=f&&Math.random()<.5?'compagnie':'guide'; if(!k) return;
+G.preparer=function(st){ if(st.acp||st.chien!==undefined||!permis(st)||st.T.reseau) return; st.chien=null; const f=femme(st,4); let k=G.prochain; G.prochain=null; if(k==='aucun') return; if(!seulAr(st)||k==='compagnie'&&!f){ if(k) dire(st,k==='compagnie'&&!f?'Le petit chien voyage avec une cliente : choisissez une autre course':'Le chien a besoin d’un client seul, à l’arrière','warn'); return; } if(!k&&Math.random()<.14) k=f&&Math.random()<.5?'compagnie':'guide'; if(!k) return;
   const D=st.chien={k,etat:'trottoir',t:0,s0:st.car.s}; D.g=modele(k); D.g.scale.setScalar(k==='guide'?.95:.46); st.scene.add(D.g);
   if(k==='compagnie'){ const h=VIE.creer({sexe:'f',graine:.41,haut:0x3f6b57}); if(h){ D.ami=new T3.Group(); D.ami.add(h.obj); D.ami.userData.h=h; h.play('Idle_Loop',0); st.scene.add(D.ami); } } };
 /* Le chien guide porte son harnais blanc, dehors comme dans la voiture */

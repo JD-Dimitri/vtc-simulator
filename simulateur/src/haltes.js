@@ -15,7 +15,7 @@ const tarif=()=>typeof S!=='undefined'&&S.params||{parKm:0,parMin:0,minimum:0};
 const siege=st=>{ const O=PLACES.ordre(st.voiture); return O.includes(1)&&st.aBord&&!st.aBord[1]&&st.occ&&!st.occ[1]?1:null; }; // place avant : seule place libre qu'on atteint sans faire bouger les autres
 const place=(st,a,b)=>{ const c=st.car.s; for(const L of ['rue','route']){ const q=SCENETTES.lieu(st,L,a,Math.min(b,st.endS-c)); if(q) return q.s; } return null; };
 /* La demande peut-elle avoir une suite, ici et maintenant ? Une seule modification par course. */
-H.possible=function(st,k){ if(st.T.reseau||!AIDES.avecClient(st)||st.modif||st.halte||st.prise!=null||st.arrivalZone||!VIE.pret||st.opts.mode2==='guide'||st.opts.scenario||st.mode==='exam'||ENFANTS.seul(st)||k==='attente'&&st.enf||st.bord&&st.bord.etat!=='assis') return false; const r=st.endS-st.car.s;
+H.possible=function(st,k){ if(st.T.reseau||!AIDES.avecClient(st)||st.modif||st.halte||st.prise!=null||st.arrivalZone||!VIE.pret||st.opts.mode2==='guide'||st.opts.scenario||st.mode==='exam'||ENFANTS.seul(st)||k==='attente'&&(st.enf||st.acp)||st.bord&&st.bord.etat!=='assis') return false; const r=st.endS-st.car.s;
   if(k==='arret') return r>560&&siege(st)!=null&&place(st,130,r-230)!=null; if(k==='attente') return r>560&&place(st,130,r-230)!=null; return r>640&&place(st,300,r-190)!=null; };
 /* Suite de la réponse : enregistrée ou non. Sans réponse, rien ne change. */
 H.repondre=function(st,k,ok){ if(!H.possible(st,k)) return false; const c=st.car,r=st.endS-c.s,p=tarif(); st.modif={k,ok,plus:0};

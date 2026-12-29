@@ -1,18 +1,16 @@
 # Dialogues sans déclencheur au volant
 
-État au 29/12/2026. Le catalogue contient 220 situations : 128 peuvent arriver au volant, 92 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
+État au 29/12/2026. Le catalogue contient 220 situations : 130 peuvent arriver au volant, 90 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
 
-## Le fait n’existe pas dans le simulateur : état ou geste du client (13)
+## Le fait n’existe pas dans le simulateur : état ou geste du client (11)
 
-Le simulateur ne montre ni un handicap, une grossesse, une dispute, ni une langue étrangère, ni un bébé. Manger, boire, dormir, téléphoner, fumer et voyager avec un chien existent, eux, depuis le 29/12/2026. La réplique arriverait sans rien à voir. Il faudrait d’abord animer ces gestes ou ces objets.
+Le simulateur ne montre ni la surdité, le bégaiement ou les troubles de la mémoire, ni une grossesse, une dispute, ni une langue étrangère, ni un bébé. Manger, boire, dormir, téléphoner, fumer, voyager avec un chien, en fauteuil pliant ou avec une canne blanche existent, eux, depuis le 29/12/2026. La réplique arriverait sans rien à voir. Il faudrait d’abord animer ces gestes ou ces objets.
 
 - « On va au cimetière, pour l’enterrement de mon père. » (`conv-deuil`)
 - « Vous m’avez reconnue, n’est-ce pas ? » (`conv-celebrite`)
 - « Hello! Do you speak English? » (`conv-langue`)
 - « Mmh. » (`conv-muet`)
 - « Non mais dis-lui, toi, chauffeur, que j’ai raison ! » (`conv-dispute`)
-- « Bonjour, j’ai un fauteuil pliant. » (`fauteuil`)
-- « Bonjour, je suis non-voyant. Vous êtes le chauffeur ? » (`aveugle`)
 - « (Elle montre son oreille, puis son téléphone : « Je suis sourde. ») » (`sourd`)
 - « Je v-v-vais à la b-bi… » (`begaiement`)
 - « Vous êtes mon fils ? On va à la maison ? » (`memoire`)
@@ -141,6 +139,5 @@ Santé, violence, accident, alcool ou accueil d’une victime. Ces situations ne
 
 ## Ce qui en débloquerait le plus
 
-1. Un fauteuil pliant et une personne non voyante, avec une aide dehors.
-2. Un paiement et un après-course joués dans la voiture.
-3. La relecture par un professionnel des situations de santé et de violence.
+1. Un paiement et un après-course joués dans la voiture.
+2. La relecture par un professionnel des situations de santé et de violence.

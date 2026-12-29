@@ -150,7 +150,7 @@ C.exterieur=function(st){ const X=st.ext,ar=st.car.dim?st.car.dim.ar:2.7,G=st.ex
     const v=new T3.Mesh(new T3.BoxGeometry(.012,.15,.16),st.ouv&&st.carros); v.position.set(cote*.004,0,.08); g.add(v); const bo=new T3.Mesh(new T3.CylinderGeometry(.045,.045,.02,24),new T3.MeshBasicMaterial({color:elec?0x2f8fa6:0x1a1d20})); bo.rotation.z=Math.PI/2; bo.position.set(pt.x+cote*.002,.80,zt); G.add(bo); z(g,.05,.16,.17,0,0,.08,nom,ouvrir); return {g,bo,zone:z(G,.05,.12,.12,pt.x+cote*.03,-50,zt,nom2,agir)}; };
   const po=st.voiture.poste,k=c=>c==='d'?1:-1,el=C.electrique(st),pr=po&&po.prise,a=trappe(po?k(el?pr[0]:po.tr):-1,el&&pr&&pr[1]==='av',el,'Trappe d’énergie',()=>A.trappe(st),el?'Brancher la recharge':'Faire le plein',()=>A.plein(st)); st.trappe=a.g; st.bouchon=a.bo; st.zPlein=a.zone; // côté conducteur sans donnée propre au modèle [ESTIMÉ]
   if(MANUELLE.gpl(st)) MANUELLE.orificeGpl(st);
-  if(C.branchable(st)){ const b=trappe(k(pr[0]),pr[1]==='av',true,'Prise de recharge',()=>A.prise(st),'Brancher la recharge',()=>A.brancher(st)); st.prise=b.g; st.zPrise=b.zone; } };
+  if(C.branchable(st)){ const b=trappe(k(pr[0]),pr[1]==='av',true,'Prise de recharge',()=>A.prise(st),'Brancher la recharge',()=>A.brancher(st)); st.trappePrise=b.g; st.zPrise=b.zone; } };
 
 /* ---------- Mise à jour à chaque image ---------- */
 C.rendu=function(st,dt){ PALETTES.rendu(st,dt); MANUELLE.rendu(st,dt); const e=E(st),c=st.car,P=C.positions(st.voiture),li=q=>q*q*(3-2*q);
@@ -159,7 +159,7 @@ C.rendu=function(st,dt){ PALETTES.rendu(st,dt); MANUELLE.rendu(st,dt); const e=E
   const i=P.indexOf(c.gear); st.repere.visible=!!e.contact&&i>=0&&!st.levier; st.repere.position.x=-.085+.10*(i+.5)/P.length;
   st.tetesR.forEach(([k,g])=>{ g.rotation.y=(k<0?.42:-.62)-k*li(e.rabat)*1.15; }); [st.miroirG,st.miroirD].forEach(q=>q.material.color.setHex(e.rabat>.4?0x14181c:0xffffff));
   const o=st.occ&&st.occ[0]; if(o&&o.h){ if(st.ceinture&&!o.ceint&&!o.bouge) MONTEE.ceinture(st,0); if(o.ceint) o.ceint.visible=!!st.ceinture&&o.g.visible; } st.sangleC.visible=!(st.ceinture&&o&&o.ceint);
-  if(!st.extC&&st.car) C.exterieur(st); st.extC.visible=st.ext.visible; if(st.ext.visible){ st.recul.forEach(q=>q.material.color.setHex(c.gear==='R'&&e.contact?0xffffff:0x8d949a)); st.brouillard.material.color.setHex(e.brouillard?0xff1e12:0x4a0d0a); st.trappe.rotation.y=st.trappe.userData.k*li(e.trappe)*1.9; st.zPlein.position.y=e.trappe>.5?st.zPlein.userData.y||.80:-50; if(st.prise){ st.prise.rotation.y=st.prise.userData.k*li(e.prise)*1.9; st.zPrise.position.y=e.prise>.5?.80:-50; } }
+  if(!st.extC&&st.car) C.exterieur(st); st.extC.visible=st.ext.visible; if(st.ext.visible){ st.recul.forEach(q=>q.material.color.setHex(c.gear==='R'&&e.contact?0xffffff:0x8d949a)); st.brouillard.material.color.setHex(e.brouillard?0xff1e12:0x4a0d0a); st.trappe.rotation.y=st.trappe.userData.k*li(e.trappe)*1.9; st.zPlein.position.y=e.trappe>.5?st.zPlein.userData.y||.80:-50; if(st.trappePrise){ st.trappePrise.rotation.y=st.trappePrise.userData.k*li(e.prise)*1.9; st.zPrise.position.y=e.prise>.5?.80:-50; } }
   if(st.pres&&(Math.abs(c.v)>1||st.siege||st.dehors)) C.approcher(st,false); st.presT=(st.presT||0)+((st.pres?1:0)-(st.presT||0))*Math.min(1,dt*8); };
 /* Vue rapprochée de l'écran : sur un petit affichage, à l'arrêt seulement */
 C.petit=st=>{ if(Math.abs(st.car.v)>.6) return false; const a=new T3.Vector3(-.131,0,0),b=new T3.Vector3(.131,0,0); st.ecranG.updateMatrixWorld(true); [a,b].forEach(q=>{ st.ecranG.localToWorld(q); q.project(st.cam2); }); return Math.abs(a.x-b.x)/2*st.W<200; };
