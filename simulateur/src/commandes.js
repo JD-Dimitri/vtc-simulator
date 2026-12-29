@@ -67,7 +67,7 @@ C.debit=e=>.2+.8*e.aer.reduce((a,b)=>a+b,0)/4;
 C.derriere=st=>{ const c=st.car,ar=c.dim?c.dim.ar:2.7; let m=99; st.ai.forEach(a=>{ if(Math.abs(a.d-c.d)>1.9) return; const d=c.s-a.s-ar-(a.len||4.4)/2; if(d>-1&&d<m) m=Math.max(0,d); }); st.peds.forEach(p=>{ if(Math.abs(p.d-c.d)>1.2) return; const d=c.s-p.s-ar-.25; if(d>-.5&&d<m) m=Math.max(0,d); }); return m; };
 
 /* ---------- Écran central ---------- */
-C.PAGES=[['carte','Carte'],['climat','Climat'],['vehicule','Véhicule'],['feux','Feux'],['camera','Caméra'],['reglages','Réglages']];
+C.PAGES=[['carte','Carte'],['climat','Climat'],['vehicule','Véhicule'],['feux','Feux'],['camera','Caméra'],['audio','Audio'],['reglages','Réglages']];
 const W=1048,H=656,BAS=78;
 C.page=st=>{ const e=E(st); return st.car.gear==='R'&&e.camAuto?'camera':e.page; };
 C.actif=st=>{ const e=E(st); return e.contact&&(e.ecran||(st.car.gear==='R'&&e.camAuto)); };
@@ -92,6 +92,7 @@ C.ecran=function(st){ const g=st.cvG.getContext('2d'),e=E(st),c=st.car,Z=st.tact
     texte('Brouillard arrière : seulement par brouillard ou chute de neige.',50,470,30,'#a39a8a'); texte('Route : jamais face à un autre véhicule.',50,514,30,'#a39a8a'); }
   if(p==='reglages'){ [['LUMINOSITÉ DES ÉCRANS',e.lum,d=>A.lum(st,d),50,'Écrans '],['VOLUME DU SIMULATEUR',e.son,d=>A.son(st,d),554,'Volume ']].forEach(([n,q,f,x,k])=>{ texte(n,x,66,28,'#a39a8a'); texte(Math.round(q*100)+' %',x+444,66,34,'#5fd0e6','right',1); g.fillStyle='#1d242b'; rr(g,x,92,444,22,8); g.fill(); g.fillStyle='#5fd0e6'; rr(g,x,92,Math.max(16,444*q),22,8); g.fill(); bouton(x,146,212,120,'−',0,k==='Volume '?'Moins fort':'Moins lumineux',()=>f(-1)); bouton(x+232,146,212,120,'+',0,k==='Volume '?'Plus fort':'Plus lumineux',()=>f(1)); });
     bouton(50,330,444,130,'Compteur',0,'Changer la page du compteur',()=>A.info(st,1),['kilométrage total','trajet en cours','consommation'][e.info]); bouton(554,330,444,130,'Éteindre l’écran',0,'Éteindre l’écran',()=>A.ecran(st),'toucher pour rallumer'); const mo=MODES.actuel(st); if(mo) bouton(50,478,948,88,'Mode de conduite : '+mo[0],mo[1]!=='normal','Mode de conduite',()=>MODES.changer(st)); }
+  if(p==='audio') RADIO.ecran(st,{bouton,texte,g,rr});
   if(p==='camera') C.guides(st);
   g.fillStyle='#07090b'; g.fillRect(0,Hc,W,BAS); C.PAGES.forEach(([k,n],i)=>{ const w=W/C.PAGES.length,x=i*w,on=k===p; g.fillStyle=on?'#17596a':'#12161a'; g.fillRect(x+2,Hc+4,w-4,BAS-4); g.fillStyle=on?'#8be6f7':'#2b343c'; g.fillRect(x+2,Hc+2,w-4,4); texte(n,x+w/2,Hc+51,34,on?'#ffffff':'#c9c1b3','center'); Z.push({x,y:Hc,w,h:BAS,nom:'Écran : '+n,f:()=>A.page(st,k)}); }); };
 /* Luminosité et mise en veille, après tous les dessins */
@@ -119,7 +120,7 @@ C.construire=function(st,o){ const {G,m,arrondi,add,zone,col,ecran,toile}=o,e=E(
   const inv=new T3.PlaneGeometry(.262,hc),u=inv.attributes.uv; for(let i=0;i<u.count;i++) u.setX(i,1-u.getX(i)); st.camM=new T3.Mesh(inv,new T3.MeshBasicMaterial({map:st.camT.texture})); st.cvC=toile(W,H-BAS,()=>{}); st.texC=new T3.CanvasTexture(st.cvC); st.camG=new T3.Mesh(new T3.PlaneGeometry(.262,hc),new T3.MeshBasicMaterial({map:st.texC,transparent:true,depthWrite:false})); st.camM.position.set(0,yc,.0019); st.camG.position.set(0,yc,.0026); st.camM.visible=st.camG.visible=false; ecran.add(st.camM,st.camG);
   // boutons du volant
   const B=(k,i,j,t,nom,f)=>{ const x=k*.112+(i?.0135:-.0135),y=.002+(j?-.011:.011),b=new T3.Mesh(arrondi(.024,.019,.006,.004,.0015),m.noir); b.position.set(x,y,.0245); st.volant.add(b); const cv=toile(96,76,(g,w,h)=>{ g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#f1ece2'; g.font='600 '+(t.length<2?64:t.length>3?34:40)+'px '+COND; g.fillText(t,w/2,h/2+2); }); const q=new T3.Mesh(new T3.PlaneGeometry(.022,.0174),new T3.MeshBasicMaterial({map:new T3.CanvasTexture(cv),transparent:true,depthWrite:false})); q.position.set(x,y,.0281); st.volant.add(q); zone(st.volant,.026,.0205,.022,x,y,.028,nom,f); };
-  B(-1,0,0,'SON−','Volant : moins fort',()=>A.son(st,-1)); B(-1,1,0,'SON+','Volant : plus fort',()=>A.son(st,1)); B(-1,0,1,'INFO','Volant : page du compteur',()=>A.info(st,1)); B(-1,1,1,'TÉL','Volant : téléphone',()=>A.telephone(st));
+  B(-1,0,0,'SON−','Volant : moins fort',()=>A.sonVolant(st,-1)); B(-1,1,0,'SON+','Volant : plus fort',()=>A.sonVolant(st,1)); B(-1,0,1,'INFO','Volant : page du compteur',()=>A.info(st,1)); B(-1,1,1,'TÉL','Volant : téléphone',()=>A.telephone(st));
   B(1,0,0,'LIM','Volant : limiteur',()=>A.regulateur(st,'lim')); B(1,1,0,'RÉG','Volant : régulateur',()=>A.regulateur(st,'reg')); B(1,0,1,'−','Volant : consigne moins 5',()=>A.consigne(st,-5)); B(1,1,1,'+','Volant : consigne plus 5',()=>A.consigne(st,5));
   // commodos : la zone se partage en hauteur pour le clignotant, le bout commande les feux ou le lave-glace
   zone(col,.13,.032,.016,-.13,.042,-.062,'Commodo gauche : clignotant droit',()=>st.api.toggleBlink(st,'R')); zone(col,.13,.032,.016,-.13,.002,-.062,'Commodo gauche : clignotant',()=>st.api.toggleBlink(st,'L')); zone(col,.04,.055,.05,-.215,.022,-.062,'Commodo gauche : feux de croisement',()=>A.feux(st));

@@ -40,6 +40,7 @@ const commencer=G.commencer=(st,k)=>{ const g=etat(st),i=siege(st),o=occ(st,i); 
 const BR=['upperarm_r','lowerarm_r','hand_r']; G.noterRepos=o=>{ o.repos={}; BR.forEach(n=>{ const b=os(o.h,n); if(b) o.repos[n]=b.quaternion.clone(); }); };
 const reposer=(o,w)=>{ if(!o.repos) return; BR.forEach(n=>{ const b=os(o.h,n); if(b&&o.repos[n]) b.quaternion.slerp(o.repos[n],w); }); for(const n in o.doigts||{}){ const b=os(o.h,n); if(b) b.quaternion.slerp(o.doigts[n],w); } };
 const finir=(st,o)=>{ if(!o||!o.fait) return; const f=o.fait; o.fait=null; reposer(o,1); if(f.g) st.sc2.remove(f.g); o.h.obj.userData.sleep=false; };
+G.eveiller=(st,i)=>finir(st,occ(st,i));
 G.lacher=st=>{ for(const i in st.occ||{}) finir(st,st.occ[i]); if(st.gst) st.gst.quand=null; };
 /* À la demande de l'élève. Le même geste peut être revu : la réplique est posée de nouveau. */
 G.demander=function(st,k){ if(G.CHIENS[k]){ G.prochain=k; dire(st,k==='guide'?'Au prochain départ, votre client viendra avec son chien guide':'Au prochain départ, votre cliente viendra avec son petit chien'); return true; } if(k==='nettoyer') return G.nettoyer(st);

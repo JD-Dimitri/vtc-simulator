@@ -129,7 +129,7 @@ Ces lignes mesurent le calcul de conduite, sans clic.
 - L'habitacle est celui du simulateur, commun à toutes les voitures. Ce n'est pas la planche de bord de la Corolla ; l'écran central est une interface propre au simulateur.
 - Commandes du guide Toyota absentes : réglage du volant en hauteur et en profondeur, maintien automatique du frein, feux de route automatiques, arrêt du contrôle de stabilité, dégivrage du pare-brise, maintien dans la voie, régulateur à distance, commande vocale, levier du capot, désactivation de l'éclairage du compteur.
 - Selon la finition, donc à confirmer avant tout ajout : sièges chauffants, recharge sans fil. Modes de conduite : voir « Modes de conduite ».
-- Pas de radio, de musique ni de prise 12 volts.
+- Radio de bord propre au simulateur (stations inventées), commune à toutes les voitures : ce n'est pas le système audio Toyota. Pas de prise 12 volts.
 - Les rétroviseurs rabattus se voient de l'intérieur ; ceux de la carrosserie extérieure restent ouverts.
 - Emplacement de la trappe à carburant et capacité du réservoir estimés.
 - Guide consulté : version nord-américaine 2024. Le manuel européen reste à comparer.

@@ -385,7 +385,7 @@ function setupAudio(st){
     eng.connect(lp); lp.connect(eg); eg.connect(master); eng.start();
     const ev=ctx.createOscillator(); ev.type='sine'; const evg=ctx.createGain(); evg.gain.value=0; ev.connect(evg); evg.connect(master); ev.start();
     const h1=ctx.createOscillator(), h2=ctx.createOscillator(); h1.type=h2.type='square'; h1.frequency.value=415; h2.frequency.value=330; const hg=ctx.createGain(); hg.gain.value=0; h1.connect(hg); h2.connect(hg); hg.connect(master); h1.start(); h2.start();
-    st.audio={ctx,volume(x){ master.gain.setTargetAtTime(.25*x,ctx.currentTime,.05); },
+    st.audio={ctx,sortie:master,volume(x){ master.gain.setTargetAtTime(.25*x,ctx.currentTime,.05); },
       update(c){ const t=ctx.currentTime; const rpm=c.regime||0; const cy=st.voiture.cyl; eng.frequency.setTargetAtTime(rpm/120*cy,t,0.06); if(cy>4) lp.frequency.setTargetAtTime(500+c.throttle*1700,t,0.1); eg.gain.setTargetAtTime(c.engineOn?(cy>4?.12+.16*c.throttle:.18):0,t,0.12); ev.frequency.setTargetAtTime(200+Math.abs(c.v)*30,t,0.1); evg.gain.setTargetAtTime(Math.abs(c.v)>0.5?0.015:0,t,0.2); },
       tick(){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.value=1800; g.gain.value=0.08; o.connect(g); g.connect(master); o.start(); g.gain.setTargetAtTime(0,ctx.currentTime+0.01,0.01); o.stop(ctx.currentTime+0.05); },
       horn(on){ hg.gain.setTargetAtTime(on?0.25:0,ctx.currentTime,0.01); },
@@ -979,7 +979,7 @@ const T_=st=>st.T.reseau;
 function pas1(st,dt){
   st.t+=dt; st.vAvant=Math.abs(st.car.v);
   physics(st,dt);
-  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) { VIE.passants(st,dt,st.api); SCENES.maj(st,dt); } MONTEE.maj(st,dt); HALTES.maj(st,dt); GESTES.maj(st,dt); ENFANTS.maj(st,dt); ACCOMPAGNER.maj(st,dt); APRES.maj(st,dt); ACCESSOIRES.maj(st,dt); CHOCS.maj(st,dt); INFRACTIONS.maj(st,dt); POLICE.maj(st,dt);
+  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) { VIE.passants(st,dt,st.api); SCENES.maj(st,dt); } MONTEE.maj(st,dt); HALTES.maj(st,dt); GESTES.maj(st,dt); ENFANTS.maj(st,dt); ACCOMPAGNER.maj(st,dt); APRES.maj(st,dt); RADIO.maj(st,dt); ACCESSOIRES.maj(st,dt); CHOCS.maj(st,dt); INFRACTIONS.maj(st,dt); POLICE.maj(st,dt);
   if(st.mode!=='free' || st.opts.rulesInFree!==false) rules(st,dt);
   dialogs(st); if(T_(st)) RESEAU.maj(st,dt);
   if(st.audio) st.audio.update(st.car);

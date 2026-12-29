@@ -1,6 +1,6 @@
 # Dialogues sans déclencheur au volant
 
-État au 29/12/2026. Le catalogue contient 220 situations : 133 peuvent arriver au volant, 87 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
+État au 29/12/2026. Le catalogue contient 220 situations : 137 peuvent arriver au volant, 83 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
 
 ## Le fait n’existe pas dans le simulateur : état ou geste du client (11)
 
@@ -17,15 +17,6 @@ Le simulateur ne montre ni la surdité, le bégaiement ou les troubles de la mé
 - « Excusez-moi, je ne suis plus très rapide. » (`age`)
 - « Je suis à huit mois, je mets la ceinture comment ? » (`enceinte`)
 - « Vous pouvez m’aider avec la poussette ? J’ai le bébé dans les bras. » (`poussette`)
-
-## Ni radio ni musique (4)
-
-L’autoradio ne diffuse rien, donc personne ne peut s’en plaindre.
-
-- « Vous pouvez baisser la musique ? Je suis en réunion. » (`musique-forte`)
-- « Je peux mettre ma musique ? J’ai mon téléphone. » (`musique-choix`)
-- « Il y a des enfants dans la voiture. Ces paroles, ça ira. » (`paroles-choquantes`)
-- « Oh non, pas les infos… Vous en pensez quoi, vous, de tout ça ? » (`radio-politique`)
 
 ## Le client est toujours là, et c’est toujours le bon (8)
 
@@ -131,5 +122,5 @@ Santé, violence, accident, alcool ou accueil d’une victime. Ces situations ne
 
 ## Ce qui en débloquerait le plus
 
-1. Une radio et de la musique à bord, puis une grossesse visible.
+1. Une grossesse, un bébé et une poussette visibles.
 2. La relecture par un professionnel des situations de santé et de violence.
