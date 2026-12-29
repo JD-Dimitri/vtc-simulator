@@ -39,7 +39,7 @@ const voisin=st=>(st.passants||[]).find(q=>!q.scene&&!q.foot&&q.cote>0&&Math.abs
 const feu=st=>{ const i=st.T.inters.find(x=>x.kind==='feu'&&x.s-8.5-st.car.s>-2&&x.s-8.5-st.car.s<16); return i?st.api.lightState(i,st.t):null; };
 const secours=(st,re)=>(st.ai||[]).some(a=>a.urgent&&re.test(a.type||'')&&a.dir>0&&st.car.s-a.s>4&&st.car.s-a.s<45);
 /* Entrées dont la simulation ne constate pas tout ce qu'elles racontent : elles restent sur la page Dialogues */
-const SAUF=['jogger-demande','desaccord-temperature','arret-supplementaire','changement-destination','suivre-voiture','oubli-maison','vol-rate','hopital-urgence','pompiers-passager'];
+const SAUF=['jogger-demande','desaccord-temperature','arret-supplementaire','changement-destination','suivre-voiture','oubli-maison','vol-rate','hopital-urgence','pompiers-passager','mauvaise-adresse','depose-gene','voiture-sale','odeur-voiture'];
 const roule=st=>AIDES.avecClient(st)&&Math.abs(st.car.v)>3;
 const deux=(st,f)=>(st.ai||[]).some(a=>a.deux&&!a.hs&&f(a));
 const CAT=E.CAT={
@@ -63,9 +63,12 @@ const CAT=E.CAT={
   'moteur allume a l arret nuit':(st,dt)=>tient(st,'nuit',!!st.night&&!!st.car.engineOn&&Math.abs(st.car.v)<.2&&!feu(st)&&st.T.EN[st.api.idx(st.T,st.car.s)]===st.api.ENV.VILLE,dt,30),
   'portiere ouverte devant velo':st=>(st.eq.porte||[]).some(x=>x>.35)&&deux(st,a=>a.type==='velo'&&st.car.s-a.s>0&&st.car.s-a.s<14),
   'sirene derriere':st=>secours(st,/pompier/), 'ambulance derriere':st=>secours(st,/ambulance/),
+  // Au point de dépose, voiture arrêtée et client encore assis : posées par E.arrive, jamais en roulant
+  arrivee:()=>false, 'arrivee nuit':()=>false,
+  'client installe':(st,dt)=>{ const b=st.bord&&st.bord.etat==='assis'&&AIDES.avecClient(st); return tient(st,'inst',!!b,dt,1)&&E.etat(st).t.inst<45; },
   conversation:(st,dt)=>tient(st,'conv2',!E.etat(st).calme&&roule(st)&&!(st.dialogQ||[]).some(d=>!d.done),dt,75) };
 /* Une situation du catalogue n'est proposée que si elle décrit bien la voiture et les personnes présentes */
-const COLLE={electrique:st=>st.voiture.type==='electrique'};
+const COLLE={electrique:st=>st.voiture.type==='electrique','note-chantage':st=>(st.harsh||0)>=2,'carte-visite':st=>(st.harsh||0)<2,'arrivee-porte':st=>deux(st,a=>a.type==='velo'&&a.dir>0&&st.car.s-a.s>0&&st.car.s-a.s<40)};
 const AUTRES={passant:'Un passant',touriste:'Un touriste',riverain:'Un riverain, à sa fenêtre',automobiliste:'L’automobiliste derrière vous',pompier:'Un pompier',ambulancier:'Un ambulancier',pieton:'Piéton',cycliste:'Cycliste',motard:'Motard'};
 E.auVolant=d=>!!CAT[d.quand]&&!d.relire&&!SAUF.includes(d.id)&&(d.qui==='passager'||!!AUTRES[d.qui]);
 E.enScene=d=>SCENETTES.DITS.includes(d.id);
@@ -86,6 +89,9 @@ const avis=(st,p,x)=>{ if(x) st.api.toast(st,(p>=.5?'👍 ':'👎 ')+x,p>=.5?'in
 const repondre=(st,qui,siege,texte)=>st.api.dialogue(st,{id:'reponse',who:qui,siege,text:texte,choices:[{t:'Continuer',pts:0}],timeout:7,fin:()=>{}});
 E.dire=function(st,d,siege,autre){ const s=autre?0:sexe(st,siege),qui=autre||nom(st,siege),texte=E.ecrire(st,d.texte,s),e=E.etat(st); e.vus[d.id]=1; e.silence=25; e.t.conv=e.t.conv2=0;
   st.api.dialogue(st,{id:d.id,who:qui,siege,bas:d.quand==='scene',ordre:melange(d.choix.length),text:texte,choices:d.choix.map(c=>({t:E.ecrire(st,c.t,s),pts:c.pts})),timeout:18,fin:k=>{ const c=k>=0?d.choix[k]:null; noter(st,d,texte,c); if(!c){ avis(st,0,'Vous n’avez pas répondu. Même au volant, un mot suffit.'); return; } if(c.effet&&EFFETS[c.effet]) EFFETS[c.effet](st); avis(st,c.pts,c.retour); if(c.suite) repondre(st,qui,siege,E.ecrire(st,c.suite,s)); }}); };
+/* Au point de dépose : une dernière demande, une seule par course. Vrai tant que l'échange dure : le client ne descend qu'après, et sans réponse l'échange se ferme seul. */
+E.arrive=function(st){ const e=E.etat(st); if(e.but===2) return false; if(st.dialog) return true; if(e.but===1||!st.bord||st.bord.etat!=='assis'||!AIDES.avecClient(st)||st.opts.mode2==='guide'||!E.libre(st)){ e.but=2; return false; }
+  const P=presents(st),i=P.includes(4)?4:P[0],L=CATALOGUE.filter(d=>d.qui==='passager'&&(d.quand==='arrivee'||d.quand==='arrivee nuit'&&st.night)&&E.auVolant(d)&&!e.vus[d.id]&&(!COLLE[d.id]||COLLE[d.id](st))&&(!d.genre||(d.genre==='f')===(sexe(st,i)===0))); if(!L.length){ e.but=2; return false; } e.but=1; E.dire(st,L[(Math.random()*L.length)|0],i); return true; };
 /* Scène de rue : un passager en parle s'il y en a un, sinon la personne concernée ; sans personne pour parler, un conseil court */
 E.scene=function(st,k,qui){ const d=DIALOGUES.find(x=>x.quand==='scene'&&x.scene===k&&(qui||presents(st).length)); if(!d) return false; if(st.mode==='exam'||st.dialog) return false; const P=presents(st),i=qui?null:P.includes(4)?4:P[0]; if(!qui&&i==null) return false; E.dire(st,d,i,qui); return true; };
 /* Le chauffeur prend la parole : passager choisi dans la voiture, ou passant quand on est à l'arrêt, vitre baissée */
