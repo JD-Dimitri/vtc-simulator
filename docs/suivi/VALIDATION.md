@@ -172,6 +172,7 @@ Défaut trouvé par ces essais : l'agent de police, ou le client qui attend, res
 - Contrôle en ligne de 374cb1d : 7 parties réussies ; ordinateur 3, 681 réussis et 1 échec (la réplique du regard trop long attendait 80 images en deux minutes, trop pour une machine lente ; non reproduit ailleurs). Contrôle réécrit par pas de temps, avec la durée de quatre secondes vérifiée.
 - Contrôle en ligne de c96db59 : toutes les parties réussies (ordinateur et téléphone).
 - Dernière question du client à l'arrivée, client installé : essais par blocs, ordinateur et téléphone, aucun échec ; suite complète laissée au contrôle en ligne.
+- Contrôle en ligne de 8b3495b, téléphone 1 : 1 échec sur 313 (grand trajet de 300 km). L'essai roulait 1,6 km d'une traite sans laisser la carte se charger ; la voiture s'arrêtait à la fin de la carte lue, ce qui est le comportement voulu. Essai refait par étapes de 200 m, 37 contrôles réussis dans chaque format.
 - 31 scènes jouées une par une aux formats ordinateur et téléphone : placement, dialogue du catalogue, aucune personne heurtée quand le chauffeur s'arrête, puis tout est retiré et les feux reviennent.
 - Garde-fous vérifiés : aucune scène à l'examen ni sans circulation, aucune scène sensible au hasard, six scènes différentes d'affilée.
 - Au volant : 40 répliques déclenchées par un fait relu, avec pour plusieurs un contrôle du cas contraire (feu rouge sans passant, retard au vert sans voiture derrière, portière fermée, véhicule de secours sans sirène).
