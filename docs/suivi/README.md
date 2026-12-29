@@ -1,6 +1,6 @@
 # Suivi de la directive « GO GLOBAL » et du complément § 28
 
-Mise à jour : 28/12/2026 (Europe/Paris). Branche : `feature/design-habitacle`.
+Mise à jour : 29/12/2026 (Europe/Paris). Branche : `feature/design-habitacle`.
 
 | Document | Contenu |
 |---|---|
@@ -10,6 +10,7 @@ Mise à jour : 28/12/2026 (Europe/Paris). Branche : `feature/design-habitacle`.
 | `COUVERTURE.md` | Véhicule × équipement × siège × caméra ; personnage × animation × objet × terrain × caméra |
 | `MATRICE_VEHICULES.md` | Chaque commande du véhicule de référence : condition, conséquence, résultat ; état des 36 modèles et incohérences du catalogue |
 | `SEQUENCES.md` | Séquence filmée de chacun des 36 véhicules : gestes, effets, limites |
+| `DIALOGUES_SANS_DECLENCHEUR.md` | Les 115 dialogues qui restent sur leur page, avec la raison |
 | `VALIDATION.md` | Contrôles exécutés, résultats, ce qui n'a pas été vérifié |
 | `../../BILAN_BASCULE_HORS_LIMITE.md` | Passation |
 

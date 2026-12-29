@@ -326,7 +326,7 @@ Drive.stop=function(silent){
   st.chunks.forEach(ch=>disposeChunk(st,ch)); if(st.T.reseau) st.T.reseau.fini=true;
   try{ st.renderer.dispose(); }catch(e){}
   if(st.ui) st.ui.fin(); try{ st.renderer.forceContextLoss(); }catch(e){}
-  st.root.classList.remove('drive-on'); st.root.innerHTML='';
+  st.root.classList.remove('drive-on','dit'); st.root.innerHTML='';
 };
 
 function resize(st){
@@ -400,7 +400,7 @@ function resumeAudio(st){ try{ if(st.audio && st.audio.ctx.state==='suspended') 
 function idx(T,s){ return clamp(Math.floor(s),0,T.N-2); }
 function pose(T,s){ const i=idx(T,s), f=clamp(s-i,0,1); return {x:lerp(T.X[i],T.X[i+1],f), y:lerp(T.Y[i],T.Y[i+1],f), z:lerp(T.Z[i],T.Z[i+1],f), th:lerp(T.TH[i],T.TH[i+1],f), a:lerp(T.A[i],T.A[i+1],f), sl:T.SL[i]}; }
 function wpos(T,s,d,h){ const p=pose(T,s); return [p.x-Math.cos(p.th)*d, p.y+(h||0), p.z+Math.sin(p.th)*d]; }
-function lightState(it,t){ // pour notre axe
+function lightState(it,t){ if(it.force) return it.force; // pour notre axe
   const cyc=30, x=((t+it.off)%cyc+cyc)%cyc;
   if(x<12) return 'G'; if(x<15) return 'Y'; return 'Rd'; // vert 12, jaune 3, rouge 15 (dont 3 s de rouge intégral)
 }
@@ -685,7 +685,7 @@ function updateAI(st,dt){
     // feux, stops, piétons
     if(!a.urgence) for(const it of T.inters){ const line=it.s-8.5*a.dir; const ds=(line-a.s)*a.dir; if(ds<-0.5||ds>90) continue;
       let stop=false;
-      if(it.kind==='feu'){ const L=lightState(it,st.t); if(L==='Rd'||(L==='Y'&&ds>a.v*a.v/6+2)) stop=true; }
+      if(it.kind==='feu'){ const L=lightState(it,st.t); if(!it.agent&&(L==='Rd'||(L==='Y'&&ds>a.v*a.v/6+2))) stop=true; }
       else if(it.kind==='stop'){ if(!a.stoppedAt||a.stoppedAt!==it){ stop=true; if(ds<a.len/2+4.5&&a.v<0.3){ a.wait+=dt; if(a.wait>1.5 && (!crossBusy(st,it) || a.wait>6)){ a.stoppedAt=it; a.wait=0; } } } }
       else if(it.kind==='cedez'){ if(crossBusy(st,it) && ds<40){ if(a.v<0.3) a.wait+=dt; if(a.wait<6) stop=true; } else if(ds<40) a.wait=0; }
       if(stop && ds-a.len/2<gap){ gap=Math.max(0.1,ds-a.len/2-0.5); vl=0; }
@@ -846,7 +846,7 @@ function rules(st,dt){
     if(!tr.interDone.has(it) && c.s>=line){
       tr.interDone.add(it);
       if(c.d<0 || c.v<0) continue;
-      if(it.kind==='feu'){ const L=lightState(it,st.t); if(L==='Rd') fault(st,'Franchissement d’un feu rouge',0,'red',true); else if(L==='Y'){ const x=((st.t+it.off)%30+30)%30; if(x-12>1.3) fault(st,'Franchissement du feu jaune alors que l’arrêt était possible',1,'yellow'); } }
+      if(it.kind==='feu'){ const L=lightState(it,st.t); if(L==='Rd'){ if(!it.agent) fault(st,'Franchissement d’un feu rouge',0,'red',true); } else if(L==='Y'){ const x=((st.t+it.off)%30+30)%30; if(x-12>1.3) fault(st,'Franchissement du feu jaune alors que l’arrêt était possible',1,'yellow'); } }
       if(it.kind==='stop' && !tr.stopOk[it.s]) fault(st,'Non-respect de l’arrêt au panneau STOP',0,'stop',true);
       if(it.kind==='cedez' && v>35) fault(st,'Vitesse excessive à l’approche d’un cédez-le-passage',1,'cedezv');
       if(it.kind==='pd' && v>(it.env===ENV.VILLE?32:55)) fault(st,'Approche trop rapide d’une intersection à priorité à droite',0.5,'pdv');
@@ -956,7 +956,7 @@ function dialogs(st){
   if(nx){ nx.done=true; st.dialog=Object.assign({t0:st.t},nx); renderDialog(st); if(st.audio) st.audio.ding(); }
 }
 function renderDialog(st){
-  const el=st.ctl.dialog, d=st.dialog; if(!d){ el.style.display='none'; return; }
+  const el=st.ctl.dialog, d=st.dialog; st.root.classList.toggle('dit',!!d); if(!d){ el.style.display='none'; return; }
   el.style.display='block'; el.classList.toggle('bas',d.id==='police'||!!d.bas||(d.siege!=null&&Math.abs(st.vue.y)>1.2)); el.setAttribute('aria-label',d.id==='police'?'Échange avec l’agent':d.id==='chauffeur'?'Ce que vous dites':'Échange avec le client'); // le visage de l'agent reste visible
   el.innerHTML=`<div class="dq"><b>${d.who||'Client'} :</b> ${d.text}</div>`+(d.ordre||d.choices.map((ch,i)=>i)).map(i=>`<button data-i="${i}">${d.choices[i].t}</button>`).join(''); // l'ordre affiché peut être mélangé, le numéro reste celui du catalogue
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>answer(st,+b.dataset.i)); if(st.croix) st.croix(el,()=>answer(st,-1),'Fermer sans répondre');

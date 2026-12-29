@@ -6,8 +6,8 @@ const rpqNom=(k,g)=>{ const n=RPQ_NOM[k]||[k]; return n[g==='f'&&n[1]?1:0]; };
 const rpqEssais=()=>S.dia||(S.dia={});
 const RPQ={qui:'',fam:'',id:null,g:'f',ordre:[],rep:null};
 /* Vrai quand la situation peut aussi arriver pendant la conduite : échange avec le passager ou scène de rue.
-   Les trois regards trop longs se jouent au volant avec leurs propres mots (donnees/dialogues.js) */
-const rpqVolant=d=>/^regard trop long/.test(d.quand)||ECHANGES.auVolant(d)||SCENETTES.DITS.includes(d.id);
+   Les trois regards trop longs et la demande de papiers VTC se jouent au volant avec leurs propres mots (donnees/dialogues.js, police.js) */
+const rpqVolant=d=>/^regard trop long/.test(d.quand)||d.id==='police-vtc'||ECHANGES.auVolant(d)||SCENETTES.DITS.includes(d.id);
 const rpqListe=()=>CATALOGUE.filter(x=>(!RPQ.qui||x.qui===RPQ.qui)&&(!RPQ.fam||x.famille===RPQ.fam));
 function rpqOuvrir(id){ const d=CATALOGUE.find(x=>x.id===id); RPQ.id=id; RPQ.rep=null; RPQ.g=d.genre||(Math.random()<.5?'f':'m'); RPQ.ordre=shuffle(d.choix.map((_,i)=>i)); rpqCarte(); const z=$('#rpq'); z.scrollIntoView({block:'start'}); z.focus({preventScroll:true}); }
 function rpqCarte(){ const z=$('#rpq'),d=CATALOGUE.find(x=>x.id===RPQ.id),t=x=>esc(psgTxt(x,RPQ.g)); z.hidden=!d; if(!d) return; const c=RPQ.rep==null?null:d.choix[RPQ.rep],q=c&&Math.round(c.pts*2);
