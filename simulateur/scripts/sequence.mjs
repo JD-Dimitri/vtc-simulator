@@ -87,6 +87,7 @@ try {
   await agir('allumer les feux', 'Commodo gauche : feux de croisement', 'c.lights===true', 'feux de croisement allumés');
   await agir('essuie-glaces', 'Commodo droit : essuie-glaces', 'q.essuie===1&&q.phaseE>.2', 'balayage intermittent');
   await agir('baisser la vitre', 'Vitre avant gauche', 'q.vitre[0]>.6', 'vitre du conducteur baissée');
+  { const o = await vers('Écran central', 0); if (o) await regard(o[0], o[1], 0.5); } // la taille de l'écran se juge les yeux dessus
   if (await lire('COMMANDES.petit(s)')) await agir('approcher l’écran central', 'Écran central', 's.presT>.99', 'écran vu de près');
   await agir('écran : page Climat', 'touche:Écran : Climat', 'COMMANDES.page(s)==="climat"', 'page Climat affichée');
   await agir('écran : plus chaud', 'touche:Plus chaud', 'q.cons===a+.5', 'consigne augmentée de 0,5 °C', { a: 'q.cons' });

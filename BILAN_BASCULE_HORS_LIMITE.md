@@ -44,12 +44,13 @@ Mise à jour : 29/12/2026 (Europe/Paris)
 - Visages (demande du propriétaire, 29/12/2026) : formes féminines adoucies, visage des enfants corrigé et paupières calculées sur les modèles d'origine, dans `simulateur/src/personnages/apparence.js` (`doux`, `sourcil`, `teint`, `ferme`). Rythme du clignement dans `humains.js` (`cligner`).
 
 - Échanges (29/12/2026) : `simulateur/src/echanges.js` (déclencheurs `QUAND`, effets `EFFETS`, tour de tête) et répliques dans `simulateur/src/donnees/dialogues.js`. Regard de quatre secondes sur une passagère : « Vous avez quelque chose à dire ? ». Bouton « Lui parler » en touchant un passager ou un passant.
+- Scènes de rue du catalogue (29/12/2026) : `simulateur/src/scenettes.js`. Une scène différente par rue, tirée sans répétition ; les scènes marquées `sensible` seulement par le panneau « Météo et incidents » de l'entraînement. Les personnes sont des piétons du moteur (état `scene`), les voitures des véhicules de la circulation avec une fonction `scn`.
 - Scènes de rue (29/12/2026) : `simulateur/src/scenes.js`. Vélos et motos avec pilote, qui dépassent ; vol de sac ; accident dans une rue transversale ; joggeur. Absentes de l'examen, de la course guidée et quand la circulation est coupée. Pas encore de rue transversale occupée dans le monde réel.
 
 ## Prochaine action
 
 0. Surveiller l'essai « course réelle » : un arrêt rare avant le client, non expliqué, est décrit à la fin de `docs/suivi/DIAGNOSTICS.md`.
-1. Catalogue de dialogues : 220 situations jouables (`simulateur/src/donnees/catalogue.js`, page `#dialogues` dans `simulateur/src/repliques.js`), 20 déclenchées aussi au volant (`CAT` dans `echanges.js`). Reste : brancher les autres quand la situation existe vraiment en 3D, et dessiner les scènes restantes. Une entrée sur la grande détresse est gardée hors du dépôt jusqu'à relecture par un professionnel.
+1. Catalogue de dialogues : 220 situations jouables (`simulateur/src/donnees/catalogue.js`, page `#dialogues` dans `simulateur/src/repliques.js`), 40 déclenchées au volant par un fait (`CAT` dans `echanges.js`) et 21 par une scène (`simulateur/src/scenettes.js`, 18 scènes, `LISTE` et `DITS`). Reste : brancher les autres quand la situation existe vraiment en 3D ; `SAUF` liste celles que la simulation ne constate pas entièrement. Une entrée sur la grande détresse est gardée hors du dépôt jusqu'à relecture par un professionnel.
 2. Séquence enregistrée par véhicule (`simulateur/scripts/sequence.mjs`, enregistreur à terminer).
 3. Modes de conduite : faits sur 14 modèles (`simulateur/src/modes.js`, champ `mod` dans `donnees/postes.js`). Pour un autre modèle, trouver d'abord la page qui nomme ses modes.
 

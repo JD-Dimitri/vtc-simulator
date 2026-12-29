@@ -17,6 +17,8 @@ const G=PO.gestes={
  course(s,c){ J.legs[0].rotation.x=-.8*s-.1; J.legs[1].rotation.x=.8*s-.1; J.knees[0].rotation.x=.25+1.3*Math.max(0,c); J.knees[1].rotation.x=.25+1.3*Math.max(0,-c); J.ankles[0].rotation.x=.25*s; J.ankles[1].rotation.x=-.25*s; bras(0,.7*s,.1,-1.35); bras(1,-.7*s,-.1,-1.35); J.hips.position.y=.79+.025*Math.abs(s); J.torso.rotation.y=.12*s; return .16; },
  velo(s,c){ [s,-s].forEach((k,i)=>{ J.legs[i].rotation.x=-1.08-.38*k; J.legs[i].rotation.z=i?-.04:.04; J.knees[i].rotation.x=1.22+.50*k; J.ankles[i].rotation.x=-.05-.12*k; }); bras(0,-1.15,.05,-.25); bras(1,-1.15,-.05,-.25); J.headX=-.42; return .52; },
  moto(){ [0,1].forEach(i=>{ J.legs[i].rotation.x=-1.12; J.legs[i].rotation.z=i?-.24:.24; J.knees[i].rotation.x=1.30; J.ankles[i].rotation.x=-.15; }); bras(0,-1.05,.12,-.5); bras(1,-1.05,-.12,-.5); J.headX=-.18; return .22; },
+ accordeon(s){ debout(); bras(0,-.75,.35,-1.05); bras(1,-.75,-.35,-1.05); J.headX=.12; J.headY=.10*s; return .02; },
+ photo(s,c,a){ debout(); bras(0,-1.25*a,-.22,-1.45*a); bras(1,-1.25*a,.22,-1.45*a); J.headX=-.10*a; return -.03*a; },
  montre(s,c,a){ debout(); bras(0,.04,.07,-.12); bras(1,-1.45*a,-.15,-.12); J.headY=-.2*a; return .02; },
  surpris(s,c,a){ debout(.1); bras(0,-1.9*a,-.25,-1.7*a); bras(1,-1.9*a,.25,-1.7*a); J.headX=-.12*a; return -.08*a; }};
 /* repos : jambes [x,y,z], genoux, chevilles, bras [x,z], coudes, hauteur du bassin, inclinaison, tête */
@@ -24,6 +26,7 @@ const REPOS={
  accroupi:{legs:[[-2.05,0,.32],[-2.05,0,-.32]],knees:[2.55,2.55],ankles:[-.45,-.45],arms:[[-.95,-.25],[-.95,.25]],elbows:[-.75,-.75],h:.30,lean:.55,tete:-.35},
  lacet:{legs:[[-1.5,0,0],[.05,0,0]],knees:[1.5,1.6],ankles:[0,-.9],arms:[[-1.05,-.1],[-1.15,.1]],elbows:[-.3,-.25],h:.47,lean:.55,tete:.25},
  tailleur:{legs:[[-1.45,.25,.85],[-1.45,-.25,-.85]],knees:[2.35,2.35],ankles:[-.3,-.3],arms:[[-.55,-.2],[-.55,.2]],elbows:[-.9,-.9],h:.12,lean:.12,tete:-.08},
+ sol:{legs:[[-2.3,0,.13],[-2.3,0,-.13]],knees:[1.58,1.58],ankles:[.72,.72],arms:[[-.85,-.12],[-.85,.12]],elbows:[-.55,-.55],h:.12,lean:.10,tete:.12},
  seiza:{legs:[[-1.5,0,0],[-1.5,0,0]],knees:[2.9,2.9],ankles:[-1.35,-1.35],arms:[[-.35,-.15],[-.35,.15]],elbows:[-.6,-.6],h:.36,lean:.05}};
 for(const k in REPOS) G[k]=(s,c,a)=>{ const T=REPOS[k],L=(x,y)=>x+(y-x)*a; for(let i=0;i<2;i++){ const g=T.legs[i]; Object.assign(J.legs[i].rotation,{x:L(-.04,g[0]),y:L(0,g[1]),z:L(0,g[2])}); J.knees[i].rotation.x=L(.08,T.knees[i]); J.ankles[i].rotation.x=L(-.04,T.ankles[i]); bras(i,L(.04,T.arms[i][0]),L(i?-.07:.07,T.arms[i][1]),L(-.12,T.elbows[i])); } J.hips.position.y=L(.818,T.h); J.headX=L(0,T.tete||0); return L(0,T.lean); };
 /* ---------- Application aux os ---------- */

@@ -14,7 +14,7 @@ function accessoire(h,role){ // sac de courses ou casque : accroché à l'os, il
     [-.08,.08].forEach(z=>{ const a=new T3.Mesh(new T3.BoxGeometry(.012,.22,.012),matS.anse||(matS.anse=new T3.MeshLambertMaterial({color:0x3a2b1c}))); a.position.set(0,-.10,z); g.add(a); });
     h.sac={g,m}; h.monde=true; }
 }
-V.creer=function(o){ if(!V.pret) return null; o=o||{}; const h=P().make({sex:o.sexe||(Math.random()<.5?'f':'m'),seed:o.graine!=null?o.graine:Math.random(),top:o.haut,pants:o.bas,hairStyle:o.coupe}); if(!h) return null; h.role=o.role||'marche'; accessoire(h,h.role); return h; };
+V.creer=function(o){ if(!V.pret) return null; o=o||{}; const h=P().make({sex:o.sexe||(Math.random()<.5?'f':'m'),seed:o.graine!=null?o.graine:Math.random(),top:o.haut,pants:o.bas,hairStyle:o.coupe,hair:o.cheveux,child:!!o.enfant}); if(!h) return null; h.role=o.role||'marche'; accessoire(h,h.role); return h; };
 /* ---------- Piétons ---------- */
 let gr=Math.random(),tour=0; const suite=()=>gr=(gr+.61803398875)%1; // tirages bien répartis : deux passants voisins n'ont pas la même apparence
 V.pieton=function(st,ancien){ // remplace la silhouette simple dès que les modèles sont chargés
@@ -45,7 +45,7 @@ function geste(q,dt,st,h){ const A=q.act;
 V.anime=function(g,v){ const h=g.userData.h; if(!h) return false; const n=v<.15?'Idle_LookAround_Loop':'Walk_Loop'; if(h.nom!==n){ h.play(n,.25); h.nom=n; } h.mixer.timeScale=v<.15?1:Math.max(.6,v/1.35);
   if(h.sac){ const p=new T3.Vector3(); h.sac.m.getWorldPosition(p); g.worldToLocal(p); h.sac.g.position.copy(p); } return true; };
 /* Aucun personnage ne traverse un objet : arbres, lampadaires, panneaux, voitures et autres personnes le repoussent. */
-V.gene=function(st,s,ray,sauf){ const L=[]; st.chunks.forEach(ch=>(ch&&ch.obst||[]).forEach(o=>{ if(o.k==='poteau'&&Math.abs(o.s-s)<ray) L.push([o.s,o.d,o.r]); })); if(st.bord&&!['assis','fini'].includes(st.bord.etat)) for(const i in st.occ||{}){ const o=st.occ[i]; if(o!==sauf&&o.bouge&&o.g.position.x>1) L.push([st.car.s-o.g.position.z,st.car.d+o.g.position.x,.26]); } if(st.police&&st.police.g&&st.police.pos) L.push([...st.police.pos,.26]); return L.filter(o=>Math.abs(o[0]-s)<ray); };
+V.gene=function(st,s,ray,sauf){ const L=[]; st.chunks.forEach(ch=>(ch&&ch.obst||[]).forEach(o=>{ if(o.k==='poteau'&&Math.abs(o.s-s)<ray) L.push([o.s,o.d,o.r]); })); if(st.bord&&!['assis','fini'].includes(st.bord.etat)) for(const i in st.occ||{}){ const o=st.occ[i]; if(o!==sauf&&o.bouge&&o.g.position.x>1) L.push([st.car.s-o.g.position.z,st.car.d+o.g.position.x,.26]); } if(st.police&&st.police.g&&st.police.pos) L.push([...st.police.pos,.26]); SCENETTES.genent(st).forEach(o=>L.push(o)); return L.filter(o=>Math.abs(o[0]-s)<ray); };
 V.degager=function(st,s,d,r,sauf){ for(let n=0;n<3;n++) for(const o of V.gene(st,s,3,sauf)){ let a=s-o[0],b=d-o[1],L=Math.hypot(a,b),R=r+o[2]; if(L>=R) continue; if(L<.01){ a=0; b=1; L=1; } s=o[0]+a/L*R; d=o[1]+b/L*R; }
   const boite=(x,y,a,hl,hw)=>{ const c=Math.cos(a),q=Math.sin(a),u=(s-x)*c+(d-y)*q,v=-(s-x)*q+(d-y)*c,U=hl+r-Math.abs(u),W=hw+r-Math.abs(v); if(U<=0||W<=0) return; let nu=u,nv=v; if(W<U) nv=Math.sign(v||1)*(hw+r); else nu=Math.sign(u||1)*(hl+r); s=x+nu*c-nv*q; d=y+nu*q+nv*c; }; if(!sauf) boite(st.car.s,st.car.d,-st.car.psi,2.75,.95); st.ai.forEach(o=>{ if(Math.abs(o.s-s)<9) boite(o.s,o.d,o.ang||0,o.len/2,o.truck?1.25:.92); }); return [s,d]; };
 V.demiTour=q=>{ q.sens=-q.sens; q.va=0; q.tourne=true; q.o0=q.sens>0?1.75:2.45; q.repos=10+Math.random()*20; q.act=null; q.face=null; };
@@ -106,7 +106,7 @@ V.occupants=function(st,SIEGES,dt){
   for(const i in O){ const o=O[i]; if(i!=='0'&&o.h&&o.g.visible&&o.g.position.x<1.2&&!o.geste) repousser(o.h); }
   if(window.CHOCS) CHOCS.poser(st,dt||.016);
 };
-V.viser=viser; V.bras=bras; V.main=h=>{ let m=null; h.obj.traverse(x=>{ if(x.isBone&&x.name==='hand_r') m=x; }); return m; };
+V.viser=viser; V.bras=bras; V.leger=()=>!!LEGER(); V.main=h=>{ let m=null; h.obj.traverse(x=>{ if(x.isBone&&x.name==='hand_r') m=x; }); return m; };
 V.mainsVolant=function(st,o){ const vo=st.volant; if(!vo) return; vo.updateMatrixWorld(true); [['l',2.95],['r',.19]].forEach(k=>bras(o.h,k[0],vo.localToWorld(new T3.Vector3(Math.cos(k[1])*.184,Math.sin(k[1])*.184,.055)))); };
 window.VIE=V;
 })();

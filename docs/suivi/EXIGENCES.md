@@ -18,7 +18,7 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 
 | Section | État | Ce qui existe | Ce qui manque |
 |---|---|---|---|
-| 02 Personnages | partiel | Rotations sans accumulation, os propres à chaque personnage, marche en pente, demi-tours, apparences variées ; visages de femmes adoucis et clignement des yeux pour tous ; échanges entre chauffeur, passagers et passants ; scènes de rue : vol de sac, accident, joggeur, vélo et moto qui dépassent (29/12/2026) | Livreurs, éboueurs ; variété des visages |
+| 02 Personnages | partiel | Rotations sans accumulation, os propres à chaque personnage, marche en pente, demi-tours, apparences variées ; visages de femmes adoucis et clignement des yeux pour tous ; échanges entre chauffeur, passagers et passants ; scènes de rue : vol de sac, accident, joggeur, vélo et moto qui dépassent, puis dix-huit autres (29/12/2026) | Livreurs, éboueurs ; variété des visages |
 | 03 Téléphone du chauffeur | partiel | Voir lot 1 | Téléphone tenu en main ; saisie directement dans la scène (elle passe par la vue agrandie) |
 | 04 Téléphones des passagers | partiel | Réservation, destination et trajet | Notifications liées au scénario, gestes variés |
 | 05 Vues | partiel | Cinq places, regard libre, passagers, passants, vue extérieure | Occupants des autres véhicules |
@@ -34,7 +34,7 @@ Mise à jour : 28/12/2026. Les numéros sont ceux de la directive. Un état ne v
 | 15 Physique et chocs | partiel | Voir § 28 D | Moteur 3D complet, tonneaux, contacts avec une porte ouverte |
 | 16 Routes et reliefs réels | partiel | Réseau réel sur 20 km autour de la voiture, avec relief | Plusieurs voies, structure des ponts, tunnels et échangeurs |
 | 17 GPS commun | partiel | Position commune, sortie de route signalée, carte réelle ou inventée annoncée | Itinéraire vers une adresse et nouveau calcul ; la rue se choisit à chaque carrefour |
-| 18 Situations professionnelles | partiel | Passagers difficiles, dialogues, bilan | Nausées avec nettoyage, avances, guet-apens fictif |
+| 18 Situations professionnelles | partiel | Passagers difficiles, dialogues, bilan ; 61 situations du catalogue au volant sur 220, les 220 sur leur page | Nausées avec nettoyage, avances, guet-apens fictif |
 | 19 Mode fantaisiste | partiel | Titre demandé, cinq voitures, circuit fermé, contrôle et refus d'obtempérer | Poursuite sur autoroute |
 | 20 Car History | partiel | 12 faits sourcés | Marques, modèles, liens avec les voitures |
 | 21 Sources et droits | partiel | `SOURCES_ET_LICENCES.md` | Registre étendu aux ressources les plus anciennes |

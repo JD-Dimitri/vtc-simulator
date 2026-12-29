@@ -389,6 +389,7 @@ function setupAudio(st){
       update(c){ const t=ctx.currentTime; const rpm=c.regime||0; const cy=st.voiture.cyl; eng.frequency.setTargetAtTime(rpm/120*cy,t,0.06); if(cy>4) lp.frequency.setTargetAtTime(500+c.throttle*1700,t,0.1); eg.gain.setTargetAtTime(c.engineOn?(cy>4?.12+.16*c.throttle:.18):0,t,0.12); ev.frequency.setTargetAtTime(200+Math.abs(c.v)*30,t,0.1); evg.gain.setTargetAtTime(Math.abs(c.v)>0.5?0.015:0,t,0.2); },
       tick(){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.value=1800; g.gain.value=0.08; o.connect(g); g.connect(master); o.start(); g.gain.setTargetAtTime(0,ctx.currentTime+0.01,0.01); o.stop(ctx.currentTime+0.05); },
       horn(on){ hg.gain.setTargetAtTime(on?0.25:0,ctx.currentTime,0.01); },
+      note(f,d,v){ const t=ctx.currentTime,g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.03); g.gain.setTargetAtTime(0,t+d,.05); g.connect(master); [1,1.004,2].forEach(k=>{ const o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=f*k; o.connect(g); o.start(); o.stop(t+d+.4); }); },
       ding(){ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=880; g.gain.value=0.15; o.connect(g); g.connect(master); o.start(); g.gain.setTargetAtTime(0,ctx.currentTime+0.1,0.15); o.stop(ctx.currentTime+0.8); }
     };
   }catch(e){ st.audio=null; }
@@ -500,9 +501,9 @@ function buildChunk(st,ci){
     });
     // ligne d'effet sur notre voie
     const ls=-8.5;
-    if(it.kind==='stop'||it.kind==='feu'){ inter.quad(W(ls-0.5,0.1,0.02),W(ls,0.1,0.02),W(ls,e-0.1,0.02),W(ls-0.5,e-0.1,0.02),C.line); }
+    if(it.kind==='stop'||it.kind==='feu'||it.eteint){ inter.quad(W(ls-0.5,0.1,0.02),W(ls,0.1,0.02),W(ls,e-0.1,0.02),W(ls-0.5,e-0.1,0.02),C.line); }
     if(it.kind==='cedez'){ for(let d=0.3;d<e-0.4;d+=1.0) inter.quad(W(ls-0.5,d,0.02),W(ls,d,0.02),W(ls,d+0.5,0.02),W(ls-0.5,d+0.5,0.02),C.line); }
-    if(it.kind==='feu'){ // poteau + feu
+    if(it.kind==='feu'||it.eteint){ // poteau + feu
       const o1=ob(it.s-9,e+.9,.1,'un feu tricolore'),o2=ob(it.s-9,-e-.9,.1,'un feu tricolore');
       const c=W(ls-0.5,e+0.9,0); morceau(o1,interL,()=>interL.box(c[0],c[1],c[2],p.th,0.14,3.2,0.14,hex(0x2a2d30)));
       const hd=W(ls-0.5,e+0.9,3.2); morceau(o1,interL,()=>interL.box(hd[0],hd[1],hd[2],p.th,0.36,1.1,0.25,hex(0x1a1a1a)));
@@ -672,6 +673,7 @@ function updateAI(st,dt){
   for(const a of st.ai){
     if(a.mesh.userData.gyro&&!a.police) VEHICULES.gyrophares(a.mesh,a.urgent==null?(a.urgent=tirage(a.s+7)<.5):a.urgent,st.t);
     if(a.lib||a.hs){ CHOCS.tiers(st,a,dt); continue; }
+    if(a.scn){ SCENETTES.rouler(st,a,dt); continue; }
     const i=idx(T,a.s); const A_=T.A[i];
     let vd=Math.min(a.vd, (Math.min(130,T.LIM[i])/3.6)*(a.truck?0.75:1.0)*(a.lane==='L'?1.1:1));
     // trouver le leader
@@ -689,7 +691,7 @@ function updateAI(st,dt){
       if(stop && ds-a.len/2<gap){ gap=Math.max(0.1,ds-a.len/2-0.5); vl=0; }
     }
     for(const p of st.peds){ const ds=(p.s-a.s)*a.dir; if(ds<0||ds>50) continue; const pd=p.d; const onMyHalf = a.dir>0 ? (pd>-1 && pd<edgeR(A_)+1.5) : (pd<1 && pd>-edgeR(A_)-1.5);
-      if(p.state==='crossing' || (p.state==='wait' && ds<30)){ if(ds-a.len/2-2<gap){ gap=Math.max(0.1,ds-a.len/2-2.5); vl=0; } } }
+      if(p.state==='crossing' || p.route || (p.state==='wait' && ds<30)){ if(ds-a.len/2-2<gap){ gap=Math.max(0.1,ds-a.len/2-2.5); vl=0; } } }
     // IDM
     const s0=2.5, Tg=1.4, am=1.6, bm=2.2;
     const dv=a.v-vl; const sstar=s0+Math.max(0,a.v*Tg+a.v*dv/(2*Math.sqrt(am*bm)));
@@ -722,7 +724,7 @@ function updateCrossers(st,dt){
     const active = dist>-40 && dist<200;
     if(!active){ if(it.crossers.length){ it.crossers.forEach(x=>x.mesh.visible=false); it.crossers=[]; } continue; }
     const e=edgeR(T.A[idx(T,it.s)]);
-    for(const sd of T.reseau||it.scene==='accident'?[]:it.sides){ // monde réel : pas encore de voiture sur les rues transversales
+    for(const sd of T.reseau||it.scene==='accident'||it.ferme?[]:it.sides){ // monde réel : pas encore de voiture sur les rues transversales
       // sd=+1 : la route transversale part à droite ; les véhicules venant de la droite y circulent
       it.spawnT[sd]=(it.spawnT[sd]||st.rnd()*3)-dt;
       const rate = it.kind==='ab2'?0.12 : it.env===ENV.VILLE?0.22:0.12;
@@ -770,6 +772,7 @@ function updatePeds(st,dt){
   }
   for(const p of st.peds){
     if(p.chute) continue;
+    if(p.scn){ SCENETTES.marcher(st,p,dt); continue; }
     if(p.state==='wait'){ p.t-=dt; const carClose = st.ai.some(a=>{const ds=(p.s-a.s)*a.dir; return ds>0&&ds<12&&a.v>3;}) || ((p.s-c.s)>0 && (p.s-c.s)<9 && c.v>3); if(p.t<=0 && !carClose) p.state='crossing'; }
     else if(p.state==='crossing'){ p.d+=Math.sign(p.to-p.d)*p.v*dt; if(Math.abs(p.to-p.d)<0.2) p.state='done'; }
     const w=wpos(T,p.s,p.d,T.EN[idx(T,p.s)]===ENV.VILLE&&p.state!=='crossing'?0.15:0); const th=pose(T,p.s).th;
@@ -1001,7 +1004,7 @@ Drive.getState=()=>R;
 function render(st,dt){
   if(st.monde) st.monde.maj(dt);
   updateChunks(st);
-  if(st.lightRefs) st.lightRefs.forEach(l=>{ const L=lightState(l.it,st.t); l.lens.forEach(x=>{ x.m.material = x.col===L ? (L==='Rd'?st.mats.red:L==='Y'?st.mats.yel:st.mats.grn) : st.mats.lensOff; }); });
+  if(st.lightRefs) st.lightRefs.forEach(l=>{ const L=l.it.eteint?'':lightState(l.it,st.t); l.lens.forEach(x=>{ x.m.material = x.col===L ? (L==='Rd'?st.mats.red:L==='Y'?st.mats.yel:st.mats.grn) : st.mats.lensOff; }); });
   if(st.eauMer){ const z=st.T.zones.find(z=>z.cote); st.eauMer.position.set(st.cam.position.x,st.T.Y[Math.floor(z.s0)+5]-3.75,st.cam.position.z); }
   if(window.VIE&&VIE.pret) VIE.poser(st,st.paused?0:dt); CHOCS.personnes(st); NATURE.maj(st,dt); window.HABITACLE.rendu(st,dt,wpos);
 }

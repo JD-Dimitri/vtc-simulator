@@ -166,3 +166,11 @@ Défaut trouvé par ces essais : l'agent de police, ou le client qui attend, res
 - Modes de conduite : 14 modèles contrôlés un par un au format ordinateur, aucun échec ; Corolla et Cayenne aussi au format téléphone. Un modèle sans source (Chiron, Série 3) ne montre pas le bouton.
 - Défaut trouvé en intégration continue : sur une machine lente, la première image portait une heure antérieure à la fin de la préparation. Le temps reculait et une erreur survenait dans les échanges. La durée d'une image est maintenant toujours positive ; un contrôle le vérifie.
 - Regard vers la passagère : le contrôle attend trois images calculées au lieu d'une durée fixe, trop courte sur une machine lente.
+
+## Scènes de rue du catalogue et dialogues au volant (29/12/2026)
+
+- 18 scènes jouées une par une aux formats ordinateur et téléphone : placement, dialogue du catalogue, aucune personne heurtée quand le chauffeur s'arrête, puis tout est retiré et les feux reviennent.
+- Garde-fous vérifiés : aucune scène à l'examen ni sans circulation, aucune scène sensible au hasard, six scènes différentes d'affilée.
+- Au volant : 40 répliques déclenchées par un fait relu, avec pour plusieurs un contrôle du cas contraire (feu rouge sans passant, retard au vert sans voiture derrière, portière fermée, véhicule de secours sans sirène).
+- Défaut corrigé : la personne assise au sol, dans la scène d'accident, tenait en équilibre sur ses pieds ; elle est maintenant vraiment assise.
+- Non validé : essai à la main par le propriétaire ; relecture des conseils de santé et de sécurité par un professionnel.

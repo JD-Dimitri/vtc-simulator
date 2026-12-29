@@ -8,6 +8,7 @@ const T3=THREE,E={},A=new T3.Vector3(),B=new T3.Vector3(),D=new T3.Vector3(),Q=n
 const tete=o=>{ if(!o||!o.h) return null; if(o.osT===undefined||o.osTh!==o.h){ o.osTh=o.h; o.osT=null; o.h.obj.traverse(x=>{ if(x.isBone&&/^head$/i.test(x.name)) o.osT=x; }); } return o.osT; };
 /* Direction du visage dans le repère de l'os de la tête : au repos, le modèle regarde vers +z */
 const QI=new T3.Quaternion(),face=(o,H)=>{ if(!o.face||o.faceH!==H){ o.faceH=H; o.face=new T3.Vector3(0,0,1); o.h.obj.traverse(m=>{ if(m.isSkinnedMesh){ const k=m.skeleton.bones.indexOf(H); if(k>=0) o.face.set(0,0,1).transformDirection(m.skeleton.boneInverses[k]); } }); } return o.face; };
+E.presents=st=>presents(st);
 E.etat=st=>st.ech||(st.ech={regard:0,qui:null,vus:{},n:0,t:{},silence:12,harsh:st.harsh||0,note:{}});
 const presents=st=>Object.keys(st.occ||{}).filter(i=>i!=='0'&&st.occ[i].h&&st.occ[i].g.visible&&!st.occ[i].bouge&&!st.occ[i].enfant).map(Number);
 /* Peut-on se parler ? Jamais pendant l'examen, un contrôle, un choc, une montée ou une descente */
@@ -30,6 +31,15 @@ const QUAND=E.QUAND={
    Seulement les situations que la simulation constate vraiment. Clé : le « quand » du catalogue. Valeur : la condition, relue à chaque fois.
    nouvelle(k) : une observation de conduite de la clé k vient d'être relevée par le moteur. */
 const nouvelle=k=>st=>{ const t=st.lastFault&&st.lastFault[k],e=E.etat(st); if(t==null||st.t-t>8||e.t['f'+k]===t) return false; e.t['f'+k]=t; return true; };
+const deja=(st,id)=>!!E.etat(st).vus[id];
+const ecran=st=>deja(st,'metier')&&Object.keys(st.telP||{}).some(i=>+i&&st.telP[i]&&st.telP[i].g&&st.telP[i].g.visible);
+/* Passant à portée de voix, pas occupé par une scène */
+const voisin=st=>(st.passants||[]).find(q=>!q.scene&&!q.foot&&q.cote>0&&Math.abs(q.s-st.car.s)<7);
+/* Couleur du feu devant lequel on attend, ou rien */
+const feu=st=>{ const i=st.T.inters.find(x=>x.kind==='feu'&&x.s-8.5-st.car.s>-2&&x.s-8.5-st.car.s<16); return i?st.api.lightState(i,st.t):null; };
+const secours=(st,re)=>(st.ai||[]).some(a=>a.urgent&&re.test(a.type||'')&&a.dir>0&&st.car.s-a.s>4&&st.car.s-a.s<45);
+/* Entrées dont la simulation ne constate pas tout ce qu'elles racontent : elles restent sur la page Dialogues */
+const SAUF=['jogger-demande','desaccord-temperature','arret-supplementaire','changement-destination','suivre-voiture','oubli-maison','vol-rate','hopital-urgence','pompiers-passager'];
 const roule=st=>AIDES.avecClient(st)&&Math.abs(st.car.v)>3;
 const deux=(st,f)=>(st.ai||[]).some(a=>a.deux&&!a.hs&&f(a));
 const CAT=E.CAT={
@@ -39,16 +49,31 @@ const CAT=E.CAT={
   'pluie forte':(st,dt)=>tient(st,'pluie',st.weather==='pluie'&&roule(st),dt,15),
   'moto depasse':st=>deux(st,a=>a.type==='moto'&&a.passe&&Math.abs(a.s-st.car.s)<12),
   'velo remonte par la droite avant virage':st=>st.car.blinkState==='R'&&deux(st,a=>a.type==='velo'&&a.s<st.car.s&&st.car.s-a.s<18&&Math.abs(st.car.v)<3.2),
+  // Second avis du client sur le même fait, une fois la première demande passée
+  'trop chaud':(st,dt)=>deja(st,'chaud')&&tient(st,'chaud2',st.eq.temp>25.5,dt,30), 'trop froid':(st,dt)=>deja(st,'froid')&&tient(st,'froid2',st.eq.temp<17,dt,30), 'excès de vitesse':(st,dt)=>deja(st,'vitesse')&&QUAND.vitesse(st,dt), 'vitre ouverte à vive allure':(st,dt)=>deja(st,'vitre')&&QUAND.vitre(st,dt), 'arrivée proche':st=>deja(st,'arrivee')&&QUAND.arrivee(st),
+  'regard hors route en roulant':(st,dt)=>tient(st,'route',roule(st)&&!!(E.etat(st).vise!=null||Math.abs(st.vue.y)>1.1),dt,1.6),
+  'client nauseeux':st=>roule(st)&&(st.harsh||0)-(st.ech.h0==null?(st.ech.h0=st.harsh||0):st.ech.h0)>=6,
+  'telephone client faible':(st,dt)=>tient(st,'tel',roule(st)&&ecran(st),dt,45), 'client travaille':(st,dt)=>tient(st,'tel2',roule(st)&&ecran(st),dt,110),
+  'client presse':(st,dt)=>/gare/i.test(st.opts.arrivee||'')&&tient(st,'presse',AIDES.avecClient(st)&&Math.abs(st.car.v)*3.6<(st.limit||50)*.6&&reste(st)>800,dt,50),
+  'itineraire en cours':(st,dt)=>deja(st,'metier')&&tient(st,'iti',roule(st),dt,60)&&st.T.inters.some(i=>i.sides.includes(-1)&&i.s-st.car.s>45&&i.s-st.car.s<120),
+  'pieton laisse passer':st=>{ const c=st.car,L=st.peds||[]; for(const p of L){ if(p.scn||p.chute) continue; if(p.state==='crossing'&&Math.abs(c.v)<.6&&p.s-c.s>1&&p.s-c.s<14) p.cede=true; if(p.cede&&p.state==='done'){ p.cede=false; return true; } } return false; },
+  'arret fenetre ouverte':(st,dt)=>tient(st,'fen',Math.abs(st.car.v)<.2&&Math.max(st.eq.vitre[0]||0,st.eq.vitre[1]||0)>.5&&!!voisin(st),dt,4),
+  'feu rouge arrete':(st,dt)=>tient(st,'rouge',Math.abs(st.car.v)<.2&&feu(st)==='Rd'&&!!voisin(st),dt,3),
+  'demarrage lent au vert':(st,dt)=>tient(st,'vert',Math.abs(st.car.v)<.3&&feu(st)==='G'&&(st.ai||[]).some(a=>a.dir>0&&!a.deux&&st.car.s-a.s>3&&st.car.s-a.s<22),dt,4),
+  'moteur allume a l arret nuit':(st,dt)=>tient(st,'nuit',!!st.night&&!!st.car.engineOn&&Math.abs(st.car.v)<.2&&!feu(st)&&st.T.EN[st.api.idx(st.T,st.car.s)]===st.api.ENV.VILLE,dt,30),
+  'portiere ouverte devant velo':st=>(st.eq.porte||[]).some(x=>x>.35)&&deux(st,a=>a.type==='velo'&&st.car.s-a.s>0&&st.car.s-a.s<14),
+  'sirene derriere':st=>secours(st,/pompier/), 'ambulance derriere':st=>secours(st,/ambulance/),
   conversation:(st,dt)=>tient(st,'conv2',!E.etat(st).calme&&roule(st)&&!(st.dialogQ||[]).some(d=>!d.done),dt,75) };
 /* Une situation du catalogue n'est proposée que si elle décrit bien la voiture et les personnes présentes */
 const COLLE={electrique:st=>st.voiture.type==='electrique'};
-const AUTRES={pieton:'Piéton',cycliste:'Cycliste',motard:'Motard'};
-E.auVolant=d=>!!CAT[d.quand]&&!d.relire&&(d.qui==='passager'||!!AUTRES[d.qui]);
+const AUTRES={passant:'Un passant',touriste:'Un touriste',riverain:'Un riverain, à sa fenêtre',automobiliste:'L’automobiliste derrière vous',pompier:'Un pompier',ambulancier:'Un ambulancier',pieton:'Piéton',cycliste:'Cycliste',motard:'Motard'};
+E.auVolant=d=>!!CAT[d.quand]&&!d.relire&&!SAUF.includes(d.id)&&(d.qui==='passager'||!!AUTRES[d.qui]);
+E.enScene=d=>SCENETTES.DITS.includes(d.id);
 function catalogue(st,dt,i){ const e=E.etat(st),faits={}; const L=CATALOGUE.filter(d=>E.auVolant(d)&&!e.vus[d.id]&&!(d.id==='conv-metier'&&e.vus.metier)&&(!COLLE[d.id]||COLLE[d.id](st))&&(d.qui!=='passager'||!d.genre||(d.genre==='f')===(sexe(st,i)===0)));
-  const ok=L.filter(d=>{ if(!(d.quand in faits)) faits[d.quand]=!!CAT[d.quand](st,dt); return faits[d.quand]; }); if(!ok.length) return false; const d=ok[(Math.random()*ok.length)|0]; E.dire(st,d,AUTRES[d.qui]?null:i,AUTRES[d.qui]); return true; }
+  const ok=L.filter(d=>{ if(!(d.quand in faits)) faits[d.quand]=!!CAT[d.quand](st,dt); return faits[d.quand]; }); if(!ok.length) return false; const d=ok[(Math.random()*ok.length)|0],q=(d.quand==='arret fenetre ouverte'||d.quand==='feu rouge arrete')&&voisin(st); if(q){ VIE.pause(q,'parle'); q.act.d=20; q.act.voiture=true; q.face=null; } if(d.quand==='client nauseeux') e.h0=st.harsh; if(d.quand==='demarrage lent au vert'&&st.audio){ st.audio.horn(true); setTimeout(()=>{ if(st.audio) st.audio.horn(false); },450); } E.dire(st,d,AUTRES[d.qui]?null:i,AUTRES[d.qui]); return true; }
 const SI={chaud:st=>st.eq.temp>23.5,froid:st=>st.eq.temp<18.5,calme:st=>!!E.etat(st).calme,pluie:st=>st.weather==='pluie',reserve:(st,i)=>{ const p=((VIE.equipage(st,true)||{})[i]||{}).graine||0; return (p*17)%1<.5; }};
 const cons=(st,d)=>{ st.eq.clim=true; st.eq.vent=Math.max(1,st.eq.vent); st.eq.cons=cl(st.eq.cons+d,16,28); EQUIP.maj(st); };
-const EFFETS=E.EFFETS={temperature_moins:st=>cons(st,-2),temperature_plus:st=>cons(st,2),vitre_fermer:st=>{ st.eq.vitreBut=[0,0,0,0]; },frais:st=>cons(st,-2),chaud:st=>cons(st,2),vitres:st=>{ st.eq.vitreBut=[0,0,0,0]; },air:st=>{ st.eq.vent=Math.min(5,st.eq.vent+1); EQUIP.maj(st); },calme:st=>{ E.etat(st).calme=true; },bavard:st=>{ E.etat(st).calme=false; }};
+const EFFETS=E.EFFETS={temperature_moins:st=>cons(st,-2),temperature_plus:st=>cons(st,2),regard_route:st=>{ st.vue.but=[0,0]; st.vue.t=0; },fermer_porte:st=>{ st.eq.porteBut=st.eq.porteBut.map(()=>0); },couper_moteur:st=>{ if(st.eq.contact===2) EQUIP.actions.contact(st); },vitre_fermer:st=>{ st.eq.vitreBut=[0,0,0,0]; },frais:st=>cons(st,-2),chaud:st=>cons(st,2),vitres:st=>{ st.eq.vitreBut=[0,0,0,0]; },air:st=>{ st.eq.vent=Math.min(5,st.eq.vent+1); EQUIP.maj(st); },calme:st=>{ E.etat(st).calme=true; },bavard:st=>{ E.etat(st).calme=false; }};
 /* ---------- Dire ---------- */
 const sexe=(st,i)=>((VIE.equipage(st,true)||{})[i]||{}).sexe==='f'?0:1;
 E.ecrire=function(st,x,s){ const r=reste(st),km=r<950?Math.max(50,Math.round(r/50)*50)+' m':(r/1000).toFixed(1).replace('.',',')+' km'; return x.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,f,h)=>s?h:f).replace('[reste]',km).replace('[temperature]',Math.round(st.eq.temp)).replace('[destination]',st.opts.arrivee||'Hôtel du Parc').replace('[chauffeur]','Christophe'); };
