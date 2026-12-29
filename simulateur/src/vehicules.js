@@ -88,6 +88,7 @@ V.SECOURS={
 const COULEURS=[0xeceeef,0xeceeef,0x1d2024,0x1d2024,0x8b9298,0x5b6167,0x22395f,0x8c1f1f,0x2f4a3c,0xb9a98a];
 /* type : car, truck, police, gendarmerie, ambulance, pompiers */
 V.creer=function(st,type,choix){
+  if(type==='velo'||type==='moto') return SCENES.creer(st,type);
   const R=Math.random,g=new T3.Group(),mt=materiaux(); let k=choix,col=COULEURS[R()*COULEURS.length|0],serv=null;
   if(type==='police'||type==='gendarmerie'){ k=R()<.5?'suv':'berline'; if(k==='suv') k='berline'; col=type==='police'?0xf2f4f5:0x16305f; serv=type; }
   else if(type==='ambulance'){ k='ambulance'; col=0xf4f6f7; serv='ambulance'; } else if(type==='pompiers'){ k=choix||(R()<.5?'ambulance':'cabine'); col=0xb3160f; serv=k==='cabine'?'fourgonPompe':'vsav'; }

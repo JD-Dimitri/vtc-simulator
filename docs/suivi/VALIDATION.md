@@ -141,3 +141,16 @@ Voitures à deux places : banquette, portes et vitres arrière retirées, avec l
 Boîte manuelle et deux carburants, mesurés en roulant sur les deux Dacia : retenue de chaque rapport, force en première et en troisième, refus d'un rapport trop court ou de la marche arrière en roulant, refus sans pédale d'embrayage, calage puis redémarrage, passage au GPL à la première accélération, consommations séparées, retour à l'essence quand le GPL est vide, arrêt et refus de démarrer sans essence. Mesure à part, en passant les rapports près du régime maximal : 0 à 100 km/h en 14,2 s (Jogger) et 13,0 s (Bigster), pour 11 à 12 s et 10 s publiés ; l'écart vient des passages de rapport simulés, assez lents.
 
 Non validé : essai à la main par le propriétaire ; vrai téléphone ; séquence filmée par véhicule ; fidélité des planches de bord ; valeurs signalées comme estimées.
+
+## Personnages, échanges et scènes de rue (29/12/2026)
+
+- Yeux : pour onze visages, l'œil est peint en couleur vive et les points visibles sont comptés. Fermé, il en reste au plus 3 %. Un premier essai a échoué chez les hommes et l'enfant (6 à 11 % visibles) : la paupière du bas a été corrigée.
+- Tous les personnages présents dans la rue et la voiture clignent, chacun à son rythme.
+- Regard trop long : réplique exacte, tête tournée vers le chauffeur, téléphone baissé. Un coup d'œil de deux secondes et une marche arrière ne déclenchent rien.
+- Demandes du client : aucune sans raison ; vitesse, freinages, chaleur, froid, vitre, conversation et arrivée, chacune avec sa conséquence relue.
+- Moto : dépassement par la gauche à plus de 50 cm, puis retour sur la file. Vélo : passage à droite de la voiture arrêtée, sans contact.
+- Vol de sac : le sac change réellement de main. Accident : tous les objets sont hors de notre route.
+
+Non validé : essai à la main par le propriétaire ; réalisme des répliques auprès de chauffeurs en exercice.
+
+Défaut trouvé par ces essais : l'agent de police, ou le client qui attend, restait en mémoire quand on quittait la conduite pendant sa présence. Corrigé dans `simulateur/src/vie.js` (`V.fin`).

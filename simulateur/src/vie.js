@@ -14,14 +14,14 @@ function accessoire(h,role){ // sac de courses ou casque : accroché à l'os, il
     [-.08,.08].forEach(z=>{ const a=new T3.Mesh(new T3.BoxGeometry(.012,.22,.012),matS.anse||(matS.anse=new T3.MeshLambertMaterial({color:0x3a2b1c}))); a.position.set(0,-.10,z); g.add(a); });
     h.sac={g,m}; h.monde=true; }
 }
-V.creer=function(o){ if(!V.pret) return null; o=o||{}; const h=P().make({sex:o.sexe||(Math.random()<.5?'f':'m'),seed:o.graine!=null?o.graine:Math.random(),top:o.haut,pants:o.bas}); if(!h) return null; h.role=o.role||'marche'; accessoire(h,h.role); return h; };
+V.creer=function(o){ if(!V.pret) return null; o=o||{}; const h=P().make({sex:o.sexe||(Math.random()<.5?'f':'m'),seed:o.graine!=null?o.graine:Math.random(),top:o.haut,pants:o.bas,hairStyle:o.coupe}); if(!h) return null; h.role=o.role||'marche'; accessoire(h,h.role); return h; };
 /* ---------- Piétons ---------- */
 let gr=Math.random(),tour=0; const suite=()=>gr=(gr+.61803398875)%1; // tirages bien répartis : deux passants voisins n'ont pas la même apparence
 V.pieton=function(st,ancien){ // remplace la silhouette simple dès que les modèles sont chargés
   const r=Math.random(), role=r<.28?'courses':'marche', h=V.creer({role,graine:suite(),sexe:(tour++%2)?'m':'f'}); if(!h) return ancien; const g=new T3.Group(); g.add(h.obj); if(h.sac) g.add(h.sac.g); g.userData.h=h; st.scene.add(g); return g; };
 const allure={}; // vitesse réelle de chaque pas : le pied ne doit pas glisser
 /* Que fait un passant quand il s'arrête : durée (s), animation de fond, geste, sans sac */
-const PAUSES={lacet:[5.5,'Idle_Loop','lacet'],repos:[9,'Idle_Loop','accroupi'],phone:[9,'Idle_TalkingPhone_Loop'],bras:[7,'Idle_FoldArms_Loop'],regarde:[5,'Idle_LookAround_Loop'],montre:[3.4,'Idle_Loop','montre'],signe:[3,'Idle_Loop','signe'],salut:[3.2,'Idle_Loop','salut'],parle:[11,'Idle_Talking_Loop','parle'],ecoute:[11,'Idle_Loop','ecoute']}; V.PAUSES=PAUSES;
+const PAUSES={lacet:[5.5,'Idle_Loop','lacet'],repos:[9,'Idle_Loop','accroupi'],phone:[9,'Idle_TalkingPhone_Loop'],bras:[7,'Idle_FoldArms_Loop'],regarde:[5,'Idle_LookAround_Loop'],montre:[3.4,'Idle_Loop','montre'],signe:[3,'Idle_Loop','signe'],salut:[3.2,'Idle_Loop','salut'],parle:[11,'Idle_Talking_Loop','parle'],ecoute:[11,'Idle_Loop','ecoute'],surpris:[4,'Idle_Loop','surpris']}; V.PAUSES=PAUSES;
 const cl1=(x,m)=>Math.max(-m,Math.min(m,x));
 const lisse=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
 V.pause=(q,k)=>{ q.act={k,t:0,d:PAUSES[k][0]*(.85+Math.random()*.3)}; };
@@ -67,13 +67,13 @@ V.passants=function(st,dt,A){
     // contourner à temps ce qui barre le passage, du côté où il y a la place
     if(!q.act){ const e0=A.edgeR(T.A[q.s|0]||0); q.o0=q.o0==null?q.o:q.o0; let vise=q.o0; for(const o of V.gene(st,q.s+q.sens*1.4,2.6)){ if((o[0]-q.s)*q.sens<-.4||Math.sign(o[1])!==q.cote) continue; const oo=Math.abs(o[1])-e0,R=o[2]+.36; if(Math.abs(oo-vise)<R) vise=oo-R>.45&&(oo+R>2.85||vise<oo)?oo-R:oo+R; } q.o=Math.max(.4,Math.min(2.9,vise)); const dv=(q.s-c.s)*-q.sens; if(dv>2.6&&dv<4.4&&Math.abs(c.d-q.cote*(e0+q.o))<1.3) but=0; }
     q.va+=(but-q.va)*Math.min(1,dt*4); q.s+=q.va*q.sens*dt; q.oa=q.oa==null?q.o:q.oa+cl1(q.o-q.oa,.9*dt*Math.min(1,q.va/.6)); { const e=A.edgeR(T.A[q.s|0]||0),z=V.degager(st,q.s,q.cote*(e+q.oa),.26); q.s=z[0]; q.oa=Math.abs(z[1])-e; }
-    const e=A.edgeR(T.A[q.s|0]||0), enRue=it&&Math.abs(it.s-q.s)<5, w=A.wpos(T,q.s,q.cote*(e+q.oa),enRue?0:.15), th=A.pose(T,q.s).th; q.g.position.set(w[0],w[1],w[2]); let cap=th+(q.sens>0?0:Math.PI); if(q.act){ if(q.face&&q.face.act) cap=Math.atan2(q.face.g.position.x-w[0],q.face.g.position.z-w[2]); else if(q.act.k==='signe'||q.act.k==='salut'){ const v=A.wpos(T,c.s,c.d,0); cap=Math.atan2(v[0]-w[0],v[2]-w[2]); } }
+    const e=A.edgeR(T.A[q.s|0]||0), enRue=it&&Math.abs(it.s-q.s)<5, w=A.wpos(T,q.s,q.cote*(e+q.oa),enRue?0:.15), th=A.pose(T,q.s).th; q.g.position.set(w[0],w[1],w[2]); let cap=th+(q.sens>0?0:Math.PI); if(q.act){ if(q.face&&q.face.act) cap=Math.atan2(q.face.g.position.x-w[0],q.face.g.position.z-w[2]); else if(q.act.voiture||q.act.k==='signe'||q.act.k==='salut'){ const v=A.wpos(T,c.s,c.d,0); cap=Math.atan2(v[0]-w[0],v[2]-w[2]); } }
     if(q.cap==null) q.cap=cap; let dc=cap-q.cap; dc=Math.atan2(Math.sin(dc),Math.cos(dc)); q.cap+=cl1(dc*Math.min(1,dt*4.5),2.6*dt); q.tourne=Math.abs(dc)>.5; /* 150° par seconde au plus */ q.g.rotation.y=q.cap; if(!q.act||q.va>=.12) V.anime(q.g,q.va); q.g.updateMatrixWorld(true); }
   st.passants=L.filter(q=>{ const ok=ville(q.s)&&q.s>c.s-45&&q.s<c.s+135; if(!ok) V.oter(st,q.g); return ok; });
 };
-V.poser=function(st,dt){ (st.passants||[]).forEach(q=>V.gestes(q,dt,st)); };
+V.poser=function(st,dt){ (st.passants||[]).forEach(q=>V.gestes(q,dt,st)); SCENES.poser(st,dt); };
 V.oter=function(st,g){ const h=g.userData.h; st.scene.remove(g); if(h) P().drop(h); };
-V.fin=function(st){ (st.passants||[]).forEach(q=>V.oter(st,q.g)); st.passants=[]; Object.values(st.occ||{}).forEach(o=>o.h&&P()&&P().drop(o.h)); (st.pedPool||[]).forEach(g=>g.userData.h&&P().drop(g.userData.h)); };
+V.fin=function(st){ SCENES.fin(st); [st.police,st.attente].forEach(x=>{ if(x&&x.g){ V.oter(st,x.g); x.g=null; } }); (st.passants||[]).forEach(q=>V.oter(st,q.g)); st.passants=[]; Object.values(st.occ||{}).forEach(o=>o.h&&P()&&P().drop(o.h)); (st.pedPool||[]).forEach(g=>g.userData.h&&P().drop(g.userData.h)); };
 /* ---------- Occupants de la voiture ---------- */
 const _a=new T3.Vector3(),_b=new T3.Vector3(),_c=new T3.Vector3(),_q=new T3.Quaternion(),_p=new T3.Quaternion(),_e=new T3.Quaternion();
 function viser(os,bout,cible){ os.getWorldPosition(_a); bout.getWorldPosition(_b); _q.setFromUnitVectors(_b.sub(_a).normalize(),_c.copy(cible).sub(_a).normalize()); os.parent.getWorldQuaternion(_p); os.getWorldQuaternion(_e); os.quaternion.copy(_p.invert().multiply(_q.multiply(_e))); os.updateMatrixWorld(true); }
@@ -100,13 +100,13 @@ V.occupants=function(st,SIEGES,dt){
   for(const i in veut){ const a=O[i]; if(a&&a.h) continue; const h=V.pret?V.creer(veut[i]):null; if(!h){ if(!a){ const g=simple(veut[i],SIEGES[i]); st.sc2.add(g); O[i]={g}; } continue; }
     if(a) st.sc2.remove(a.g); h.play('Sitting_Idle_Loop',0); h.mixer.update(0); const g=new T3.Group(); g.add(h.obj); st.sc2.add(g); h.obj.updateMatrixWorld(true); let b=null; h.obj.traverse(x=>{ if(x.isBone&&x.name==='pelvis') b=x; }); const p=b.getWorldPosition(new T3.Vector3()), S=SIEGES[i]; g.rotation.y=Math.PI; let t=null; h.obj.traverse(x=>{ if(x.isBone&&/^head$/i.test(x.name)) t=x; }); const ht=t?t.getWorldPosition(new T3.Vector3()).y-p.y+S.assise+.075+.235:0,k=ht>1.385?Math.max(.86,(1.385-S.assise-.075)/(ht-S.assise-.075)):1; g.scale.setScalar(k); g.position.set(S.x+p.x*k,S.assise+.075-p.y*k,S.dos-.10+p.z*k); O[i]={g,h,siege:{p,k,pos:g.position.clone()}}; } // une personne grande tient sous le pavillon
   // les passagers vivent : l'un parle, les autres écoutent ou regardent dehors
-  const attend=st.bord&&st.bord.etat==='attend',P=Object.keys(O).filter(i=>i!=='0'&&O[i].h&&!O[i].bouge&&!attend),cl=st.dialog||(st.opts.scenario&&st.opts.scenario.dit); if((st._to=(st._to||0)-(dt||.016))<=0||cl!==st._cl){ st._cl=cl; st._to=4+Math.random()*5; const qui=cl?'4':P.length>1?P[(Math.random()*P.length)|0]:null; P.forEach(i=>{ const n=i===qui?'Sitting_Talking_Loop':qui&&Math.random()<.5?'Sitting_Nodding_Loop':'Sitting_Idle_Loop'; if(O[i].nom!==n){ O[i].h.play(n,.5); O[i].nom=n; } }); }
+  const attend=st.bord&&st.bord.etat==='attend',P=Object.keys(O).filter(i=>i!=='0'&&O[i].h&&!O[i].bouge&&!attend),cl=st.dialog||(st.opts.scenario&&st.opts.scenario.dit); if((st._to=(st._to||0)-(dt||.016))<=0||cl!==st._cl){ st._cl=cl; st._to=4+Math.random()*5; const qui=cl?String(cl.siege!=null?cl.siege:4):P.length>1?P[(Math.random()*P.length)|0]:null; P.forEach(i=>{ const n=i===qui?'Sitting_Talking_Loop':qui&&Math.random()<.5?'Sitting_Nodding_Loop':'Sitting_Idle_Loop'; if(O[i].nom!==n){ O[i].h.play(n,.5); O[i].nom=n; } }); }
   for(const i in O){ const o=O[i], moi=+i===st.siege; o.g.visible=(st.temoin!=='ar'||!PLACES.avant(i))&&(!moi||i!=='0'||!!st.temoin||!!st.dehors||!!o.bouge)&&!(attend&&i!=='0'); if(i==='0'){ const r=st.eq.siege; if(o.z0==null){ o.z0=o.g.position.z; o.y0=o.g.position.y; } o.g.position.z=o.z0+r.l; o.g.position.y=o.y0+r.h; } if(o.h&&o.g.visible&&i==='0'&&st.volant){ o.g.updateMatrixWorld(true); const vo=st.volant; vo.updateMatrixWorld(true); [['l',2.95],['r',.19]].forEach(k=>{ const p=new T3.Vector3(Math.cos(k[1])*.184,Math.sin(k[1])*.184,.055); bras(o.h,k[0],vo.localToWorld(p)); }); } }
   if(window.MONTEE) MONTEE.poser(st);
   for(const i in O){ const o=O[i]; if(i!=='0'&&o.h&&o.g.visible&&o.g.position.x<1.2&&!o.geste) repousser(o.h); }
   if(window.CHOCS) CHOCS.poser(st,dt||.016);
 };
-V.viser=viser; V.bras=bras;
+V.viser=viser; V.bras=bras; V.main=h=>{ let m=null; h.obj.traverse(x=>{ if(x.isBone&&x.name==='hand_r') m=x; }); return m; };
 V.mainsVolant=function(st,o){ const vo=st.volant; if(!vo) return; vo.updateMatrixWorld(true); [['l',2.95],['r',.19]].forEach(k=>bras(o.h,k[0],vo.localToWorld(new T3.Vector3(Math.cos(k[1])*.184,Math.sin(k[1])*.184,.055)))); };
 window.VIE=V;
 })();

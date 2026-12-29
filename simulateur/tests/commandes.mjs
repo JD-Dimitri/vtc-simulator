@@ -250,3 +250,4 @@ export async function commandes({ p, e, t, v, n, jusqua, tactile }) {
   await e(() => { clearInterval(window.SUI); Drive.stop(true); S.auto = 'hybride'; save(); });
   if (process.env.MATRICE) writeFileSync(process.env.MATRICE.replace('*', tactile ? 'telephone' : 'ordinateur'), JSON.stringify(lignes));
 }
+export { MODELES, DEUX, HAYON, RANGS };

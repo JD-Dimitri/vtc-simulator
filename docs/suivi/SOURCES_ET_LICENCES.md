@@ -118,3 +118,10 @@ Les adresses exactes sont dans `MATRICE_VEHICULES.md`, sous chaque modèle, et d
 - Portes coulissantes : Toyota Proace, notice https://s3.amazonaws.com/cd-content.cd-1.prod.tweddle.com/ad4da4a2-1a3b-4cd1-82f5-3b8e5fc512dc/pdf/en_gb/6d605cc0_4353_4a72_9899_197197efb4e4.pdf (pages 46 et 47 : à l'arrêt seulement, verrou de fin de course, jamais au-delà du pare-chocs ; page 197 : trappe ouverte, porte gauche à mi-course) ; Mercedes-Benz Classe V, https://manualslib.com/manual/1549567/Mercedes-Benz-V-Class.html?page=85 (porte motorisée selon l'équipement, arrêt, réouverture devant un obstacle).
 - Droits : pages publiques consultées pour des faits techniques. Aucun texte, image, logo ou fichier de constructeur n'est repris.
 - Limites : une notice peut décrire une autre finition ou un autre pays ; un forum de conducteurs n'est pas une source du constructeur, il est signalé quand il est utilisé.
+
+## Dialogues, vélos et motos, scènes de rue (29/12/2026)
+
+- Écart latéral pour dépasser un cycliste, au moins 1 m en agglomération et 1,5 m hors agglomération : article R414-4 du code de la route [OFFICIEL], à relire sur https://www.legifrance.gouv.fr (page non ouverte depuis l'environnement de développement, le réseau la refuse).
+- Répliques de `simulateur/src/donnees/dialogues.js` : rédigées pour le simulateur, sans texte repris d'une page extérieure. La première phrase du regard insistant a été demandée par le propriétaire.
+- Vélo, moto, casque, sac : formes dessinées par calcul, sans fichier extérieur ni marque.
+- Durées de regard, vitesses et fréquences des deux-roues, distances d'écoute : repères de jeu [ESTIMÉ].

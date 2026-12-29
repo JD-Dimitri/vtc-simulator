@@ -43,11 +43,15 @@ Mise à jour : 29/12/2026 (Europe/Paris)
 
 - Visages (demande du propriétaire, 29/12/2026) : formes féminines adoucies, visage des enfants corrigé et paupières calculées sur les modèles d'origine, dans `simulateur/src/personnages/apparence.js` (`doux`, `sourcil`, `teint`, `ferme`). Rythme du clignement dans `humains.js` (`cligner`).
 
+- Échanges (29/12/2026) : `simulateur/src/echanges.js` (déclencheurs `QUAND`, effets `EFFETS`, tour de tête) et répliques dans `simulateur/src/donnees/dialogues.js`. Regard de quatre secondes sur une passagère : « Vous avez quelque chose à dire ? ». Bouton « Lui parler » en touchant un passager ou un passant.
+- Scènes de rue (29/12/2026) : `simulateur/src/scenes.js`. Vélos et motos avec pilote, qui dépassent ; vol de sac ; accident dans une rue transversale ; joggeur. Absentes de l'examen, de la course guidée et quand la circulation est coupée. Pas encore de rue transversale occupée dans le monde réel.
+
 ## Prochaine action
 
 0. Surveiller l'essai « course réelle » : un arrêt rare avant le client, non expliqué, est décrit à la fin de `docs/suivi/DIAGNOSTICS.md`.
-1. Séquence enregistrée par véhicule.
-2. Modes de conduite, là où une source les décrit.
+1. Catalogue de dialogues préparé (221 entrées, 19 scènes) : à intégrer, sans les adresses de sources qui citent une plateforme.
+2. Séquence enregistrée par véhicule (`simulateur/scripts/sequence.mjs`, enregistreur à terminer).
+3. Modes de conduite, là où une source les décrit.
 
 ## Fonctionnalités réunies dans une seule application
 

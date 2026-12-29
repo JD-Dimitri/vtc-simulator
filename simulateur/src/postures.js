@@ -15,6 +15,8 @@ const G=PO.gestes={
  ecoute(s,c){ debout(); bras(0,-.25,-.12,-1.5); bras(1,-.25,.12,-1.5); J.headX=.06+.05*s; return .02; },
  signe(s,c,a){ debout(); bras(0,.04,.07,-.12); bras(1,-2.75*a,-.25-.22*s*a,-.35-.35*a+.25*s*a); return -.03; },               // fait signe de la main
  course(s,c){ J.legs[0].rotation.x=-.8*s-.1; J.legs[1].rotation.x=.8*s-.1; J.knees[0].rotation.x=.25+1.3*Math.max(0,c); J.knees[1].rotation.x=.25+1.3*Math.max(0,-c); J.ankles[0].rotation.x=.25*s; J.ankles[1].rotation.x=-.25*s; bras(0,.7*s,.1,-1.35); bras(1,-.7*s,-.1,-1.35); J.hips.position.y=.79+.025*Math.abs(s); J.torso.rotation.y=.12*s; return .16; },
+ velo(s,c){ [s,-s].forEach((k,i)=>{ J.legs[i].rotation.x=-1.08-.38*k; J.legs[i].rotation.z=i?-.04:.04; J.knees[i].rotation.x=1.22+.50*k; J.ankles[i].rotation.x=-.05-.12*k; }); bras(0,-1.15,.05,-.25); bras(1,-1.15,-.05,-.25); J.headX=-.42; return .52; },
+ moto(){ [0,1].forEach(i=>{ J.legs[i].rotation.x=-1.12; J.legs[i].rotation.z=i?-.24:.24; J.knees[i].rotation.x=1.30; J.ankles[i].rotation.x=-.15; }); bras(0,-1.05,.12,-.5); bras(1,-1.05,-.12,-.5); J.headX=-.18; return .22; },
  montre(s,c,a){ debout(); bras(0,.04,.07,-.12); bras(1,-1.45*a,-.15,-.12); J.headY=-.2*a; return .02; },
  surpris(s,c,a){ debout(.1); bras(0,-1.9*a,-.25,-1.7*a); bras(1,-1.9*a,.25,-1.7*a); J.headX=-.12*a; return -.08*a; }};
 /* repos : jambes [x,y,z], genoux, chevilles, bras [x,z], coudes, hauteur du bassin, inclinaison, tête */

@@ -399,7 +399,7 @@ H.rendu=function(st,dt,wpos){
   if(st._deh!==!!st.dehors){ st._deh=!!st.dehors; st.ext.visible=st._deh; VEHICULES.dehors(st); st.cam2.far=st._deh?60:8; st.cam2.updateProjectionMatrix(); }
   [vx,vy,vz,vry,vrx]=COMMANDES.oeil(st,[vx,vy,vz,vry,vrx]);
   mettre(st.cam,vx,vy,vz,vry,(st.dehors?0:pente*cy)+vrx);
-  if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES,st.paused?.016:dt); REGARDS.maj(st); }
+  if(window.VIE){ VIE.charger(); VIE.occupants(st,SIEGES,st.paused?.016:dt); REGARDS.maj(st); ECHANGES.maj(st,st.paused?0:dt); }
   st.solLoin.position.set(b[0],b[1]-9,b[2]);
   if(st.headlight){ st.headlight.visible=c.lights; st.headlight.position.set(b[0]+fx*2,b[1]+.8,b[2]+fz*2); st.headlight.target.position.set(b[0]+fx*40,b[1]-1,b[2]+fz*40); }
   R.setScissorTest(false);

@@ -646,7 +646,7 @@ function meteo(st,w){
   st.chunks.forEach(ch=>disposeChunk(st,ch)); st.chunks.clear();
 }
 function spawnTraffic(st,dt){
-  if(st.opts.sansTrafic) return;
+  if(st.opts.sansTrafic) return; SCENES.trafic(st,dt);
   const T=st.T, c=st.car, env=T.EN[idx(T,c.s)];
   const dens = env===ENV.AUTO?1.0: env===ENV.VILLE?0.8: env===ENV.PERI?0.6: env===ENV.CAMP?0.45:0.3;
   const sameAhead=st.ai.filter(a=>a.dir>0 && a.s>c.s).length, opp=st.ai.filter(a=>a.dir<0).length;
@@ -676,8 +676,8 @@ function updateAI(st,dt){
     let vd=Math.min(a.vd, (Math.min(130,T.LIM[i])/3.6)*(a.truck?0.75:1.0)*(a.lane==='L'?1.1:1));
     // trouver le leader
     let gap=1e9, vl=0;
-    for(const b of st.ai){ if(b===a||b.dir!==a.dir) continue; if(Math.sign(b.d)!==Math.sign(a.d)) continue; if(Math.abs(b.d-a.d)>1.8) continue; const ds=(b.s-a.s)*a.dir; if(ds>0&&ds<gap){gap=ds-(a.len+b.len)/2; vl=b.v;} }
-    if(a.dir>0 && Math.abs(c.d-a.d)<2.0){ const ds=c.s-a.s; if(ds>0 && ds-(a.len+4.5)/2<gap){ gap=ds-(a.len+4.5)/2; vl=Math.max(0,c.v);} }
+    for(const b of st.ai){ if(b===a||b.dir!==a.dir) continue; if(Math.sign(b.d)!==Math.sign(a.d)) continue; if(Math.abs(b.d-a.d)>(a.deux||b.deux?1.32:1.8)) continue; const ds=(b.s-a.s)*a.dir; if(ds>0&&ds<gap){gap=ds-(a.len+b.len)/2; vl=b.v;} }
+    if(a.dir>0 && Math.abs(c.d-a.d)<(a.deux?SCENES.ecart(a):2.0)){ const ds=c.s-a.s; if(ds>0 && ds-(a.len+4.5)/2<gap){ gap=ds-(a.len+4.5)/2; vl=Math.max(0,c.v);} }
     if(a.dir<0 && Math.abs(c.d-a.d)<2.0){ const ds=a.s-c.s; if(ds>0 && ds-(a.len+4.5)/2<gap){ gap=ds-(a.len+4.5)/2; vl=-c.v;} }
     if(a.arret!=null){ const ds=(a.arret-a.s)*a.dir; if(ds>-3&&ds<120&&ds<gap){ gap=Math.max(.1,ds); vl=0; } }
     // feux, stops, piétons
@@ -703,8 +703,8 @@ function updateAI(st,dt){
       else if(a.lane==='L' && !laneBusy(st,a,'R',60)) { a.lane='R'; }
     }
     if(A_<0.5) a.lane='R';
-    const td=a.dir*(a.lane==='L'?laneLeft(A_):laneRight(A_));
-    a.d+=clamp(td-a.d,-1.2*dt,1.2*dt);
+    const td=a.deux?SCENES.vise(st,a):a.dir*(a.lane==='L'?laneLeft(A_):laneRight(A_));
+    { const la=(a.type==='moto'?1.9:1.2)*Math.min(1,a.deux?a.v/1.5:1); a.d+=clamp(td-a.d,-la*dt,la*dt); }
     // pose
     const p=pose(T,a.s); const w=wpos(T,a.s,a.d,0);
     a.mesh.position.set(w[0],w[1],w[2]); a.mesh.rotation.set(0,p.th+(a.dir<0?Math.PI:0),0);
@@ -722,7 +722,7 @@ function updateCrossers(st,dt){
     const active = dist>-40 && dist<200;
     if(!active){ if(it.crossers.length){ it.crossers.forEach(x=>x.mesh.visible=false); it.crossers=[]; } continue; }
     const e=edgeR(T.A[idx(T,it.s)]);
-    for(const sd of T.reseau?[]:it.sides){ // monde réel : pas encore de voiture sur les rues transversales
+    for(const sd of T.reseau||it.scene==='accident'?[]:it.sides){ // monde réel : pas encore de voiture sur les rues transversales
       // sd=+1 : la route transversale part à droite ; les véhicules venant de la droite y circulent
       it.spawnT[sd]=(it.spawnT[sd]||st.rnd()*3)-dt;
       const rate = it.kind==='ab2'?0.12 : it.env===ENV.VILLE?0.22:0.12;
@@ -954,8 +954,8 @@ function dialogs(st){
 }
 function renderDialog(st){
   const el=st.ctl.dialog, d=st.dialog; if(!d){ el.style.display='none'; return; }
-  el.style.display='block'; el.classList.toggle('bas',d.id==='police'); el.setAttribute('aria-label',d.id==='police'?'Échange avec l’agent':'Échange avec le client'); // le visage de l'agent reste visible
-  el.innerHTML=`<div class="dq"><b>${d.who||'Client'} :</b> ${d.text}</div>`+d.choices.map((ch,i)=>`<button data-i="${i}">${ch.t}</button>`).join('');
+  el.style.display='block'; el.classList.toggle('bas',d.id==='police'||!!d.bas||(d.siege!=null&&Math.abs(st.vue.y)>1.2)); el.setAttribute('aria-label',d.id==='police'?'Échange avec l’agent':d.id==='chauffeur'?'Ce que vous dites':'Échange avec le client'); // le visage de l'agent reste visible
+  el.innerHTML=`<div class="dq"><b>${d.who||'Client'} :</b> ${d.text}</div>`+(d.ordre||d.choices.map((ch,i)=>i)).map(i=>`<button data-i="${i}">${d.choices[i].t}</button>`).join(''); // l'ordre affiché peut être mélangé, le numéro reste celui du catalogue
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>answer(st,+b.dataset.i)); if(st.croix) st.croix(el,()=>answer(st,-1),'Fermer sans répondre');
 }
 function answer(st,i){
@@ -976,7 +976,7 @@ const T_=st=>st.T.reseau;
 function pas1(st,dt){
   st.t+=dt; st.vAvant=Math.abs(st.car.v);
   physics(st,dt);
-  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) VIE.passants(st,dt,st.api); MONTEE.maj(st,dt); ACCESSOIRES.maj(st,dt); CHOCS.maj(st,dt); INFRACTIONS.maj(st,dt); POLICE.maj(st,dt);
+  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) { VIE.passants(st,dt,st.api); SCENES.maj(st,dt); } MONTEE.maj(st,dt); ACCESSOIRES.maj(st,dt); CHOCS.maj(st,dt); INFRACTIONS.maj(st,dt); POLICE.maj(st,dt);
   if(st.mode!=='free' || st.opts.rulesInFree!==false) rules(st,dt);
   dialogs(st); if(T_(st)) RESEAU.maj(st,dt);
   if(st.audio) st.audio.update(st.car);

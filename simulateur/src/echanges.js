@@ -1,0 +1,62 @@
+/* VTC SIMULATOR : échanges entre le chauffeur, ses passagers et les passants.
+   Les répliques sont dans donnees/dialogues.js. Ici : ce qui les déclenche, qui parle, la conséquence dans la voiture et le tour de tête de la personne.
+   Une réplique part toujours d'un fait relu dans la simulation (vitesse, température, vitre, freinage, regard), jamais d'une minuterie seule.
+   Seuils [ESTIMÉ] : regard direct 4 s, dans le rétroviseur intérieur 8 s ; ce sont des repères de jeu. */
+(function(){
+'use strict';
+const T3=THREE,E={},A=new T3.Vector3(),B=new T3.Vector3(),D=new T3.Vector3(),Q=new T3.Quaternion(),Q2=new T3.Quaternion(),cl=(v,a,b)=>v<a?a:v>b?b:v;
+const tete=o=>{ if(!o||!o.h) return null; if(o.osT===undefined||o.osTh!==o.h){ o.osTh=o.h; o.osT=null; o.h.obj.traverse(x=>{ if(x.isBone&&/^head$/i.test(x.name)) o.osT=x; }); } return o.osT; };
+/* Direction du visage dans le repère de l'os de la tête : au repos, le modèle regarde vers +z */
+const QI=new T3.Quaternion(),face=(o,H)=>{ if(!o.face||o.faceH!==H){ o.faceH=H; o.face=new T3.Vector3(0,0,1); o.h.obj.traverse(m=>{ if(m.isSkinnedMesh){ const k=m.skeleton.bones.indexOf(H); if(k>=0) o.face.set(0,0,1).transformDirection(m.skeleton.boneInverses[k]); } }); } return o.face; };
+E.etat=st=>st.ech||(st.ech={regard:0,qui:null,vus:{},n:0,t:{},silence:12,harsh:st.harsh||0,note:{}});
+const presents=st=>Object.keys(st.occ||{}).filter(i=>i!=='0'&&st.occ[i].h&&st.occ[i].g.visible&&!st.occ[i].bouge&&!st.occ[i].enfant).map(Number);
+/* Peut-on se parler ? Jamais pendant l'examen, un contrôle, un choc, une montée ou une descente */
+E.libre=st=>st.mode!=='exam'&&!st.dialog&&!st.accident&&!st.choc&&!st.rejeu&&!st.temoin&&!st.oeil&&!st.ended&&!st.police&&st.prise==null&&!st.opts.scenario&&!st.opts.fantaisie&&!(window.MONTEE&&MONTEE.actif(st))&&presents(st).length>0;
+/* Qui le chauffeur regarde-t-il ? Centre de son regard, directement ou dans le rétroviseur intérieur */
+E.regarde=function(st){ if(st.siege!==0||st.dehors||st.vue.mode!=='3d'||st.pres||st.car.gear==='R'||!st.cam2) return null; st.cam2.updateMatrixWorld(); st.cam2.getWorldDirection(D); st.cam2.getWorldPosition(A); let m=null,a0=.20;
+  for(const i of presents(st)){ const H=tete(st.occ[i]); if(!H) continue; H.getWorldPosition(B); B.y+=.08; const a=B.sub(A).normalize().angleTo(D); if(a<a0){ a0=a; m={siege:i,direct:true}; } } if(m) return m;
+  if(st.miroirI){ st.miroirI.getWorldPosition(B); if(B.sub(A).normalize().angleTo(D)<.10){ const L=presents(st).filter(i=>!PLACES.avant(i)); if(L.length) return {siege:L.includes(4)?4:L[0],direct:false}; } } return null; };
+/* ---------- Ce que la simulation constate ---------- */
+const tient=(st,k,vrai,dt,s)=>{ const T=E.etat(st).t; T[k]=vrai?(T[k]||0)+dt:0; return T[k]>=s; };
+const reste=st=>GEO.position(st).jusque;
+const QUAND=E.QUAND={
+  vitesse:(st,dt)=>tient(st,'vitesse',Math.abs(st.car.v)*3.6>(st.limit||50)+10,dt,3),
+  secousse:st=>(st.harsh||0)>=E.etat(st).harsh+2,
+  chaud:(st,dt)=>tient(st,'chaud',st.eq.temp>25.5,dt,10), froid:(st,dt)=>tient(st,'froid',st.eq.temp<17,dt,10),
+  vitre:(st,dt)=>tient(st,'vitre',st.eq.vitre.some(v=>v>.4)&&Math.abs(st.car.v)*3.6>60,dt,4),
+  conversation:(st,dt)=>tient(st,'conv',!E.etat(st).calme&&AIDES.avecClient(st)&&Math.abs(st.car.v)>3&&!(st.dialogQ||[]).some(d=>!d.done),dt,75),
+  arrivee:st=>{ const r=reste(st); return AIDES.avecClient(st)&&r<700&&r>250&&st.car.dist>600&&Math.abs(st.car.v)>3; } };
+const SI={chaud:st=>st.eq.temp>23.5,froid:st=>st.eq.temp<18.5,calme:st=>!!E.etat(st).calme,pluie:st=>st.weather==='pluie',reserve:(st,i)=>{ const p=((VIE.equipage(st,true)||{})[i]||{}).graine||0; return (p*17)%1<.5; }};
+const cons=(st,d)=>{ st.eq.clim=true; st.eq.vent=Math.max(1,st.eq.vent); st.eq.cons=cl(st.eq.cons+d,16,28); EQUIP.maj(st); };
+const EFFETS=E.EFFETS={frais:st=>cons(st,-2),chaud:st=>cons(st,2),vitres:st=>{ st.eq.vitreBut=[0,0,0,0]; },air:st=>{ st.eq.vent=Math.min(5,st.eq.vent+1); EQUIP.maj(st); },calme:st=>{ E.etat(st).calme=true; },bavard:st=>{ E.etat(st).calme=false; }};
+/* ---------- Dire ---------- */
+const sexe=(st,i)=>((VIE.equipage(st,true)||{})[i]||{}).sexe==='f'?0:1;
+E.ecrire=function(st,x,s){ const r=reste(st),km=r<950?Math.max(50,Math.round(r/50)*50)+' m':(r/1000).toFixed(1).replace('.',',')+' km'; return x.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,f,h)=>s?h:f).replace('[reste]',km).replace('[temperature]',Math.round(st.eq.temp)).replace('[destination]',st.opts.arrivee||'Hôtel du Parc').replace('[chauffeur]','Christophe'); };
+const nom=(st,i)=>REGARDS.nom(st,i).replace(' (passager fictif)','');
+/* Un même échange ne compte qu'une fois dans le bilan de la course */
+function noter(st,d,texte,ch){ const N=E.etat(st).note; if(N[d.id]) return; N[d.id]=1; st.dialogLog.push({id:d.id,text:texte,choice:ch?E.ecrire(st,ch.t,0):'(pas de réponse)',pts:ch?ch.pts:0,max:1,fb:ch?ch.retour:'Vous n’avez pas répondu.'}); }
+/* Les réponses changent de place : la bonne n'est pas toujours la première */
+const melange=n=>{ const L=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [L[i],L[j]]=[L[j],L[i]]; } return L; };
+const avis=(st,p,x)=>{ if(x) st.api.toast(st,(p>=.5?'👍 ':'👎 ')+x,p>=.5?'info':'warn'); };
+const repondre=(st,qui,siege,texte)=>st.api.dialogue(st,{id:'reponse',who:qui,siege,text:texte,choices:[{t:'Continuer',pts:0}],timeout:7,fin:()=>{}});
+E.dire=function(st,d,siege,autre){ const s=autre?0:sexe(st,siege),qui=autre||nom(st,siege),texte=E.ecrire(st,d.texte,s),e=E.etat(st); e.vus[d.id]=1; e.silence=25;
+  st.api.dialogue(st,{id:d.id,who:qui,siege,bas:d.quand==='scene',ordre:melange(d.choix.length),text:texte,choices:d.choix.map(c=>({t:E.ecrire(st,c.t,s),pts:c.pts})),timeout:18,fin:k=>{ const c=k>=0?d.choix[k]:null; noter(st,d,texte,c); if(!c){ avis(st,0,'Vous n’avez pas répondu. Même au volant, un mot suffit.'); return; } if(c.effet) EFFETS[c.effet](st); avis(st,c.pts,c.retour); if(c.suite) repondre(st,qui,siege,E.ecrire(st,c.suite,s)); }}); };
+/* Scène de rue : un passager en parle s'il y en a un, sinon la personne concernée ; sans personne pour parler, un conseil court */
+E.scene=function(st,k,qui){ const d=DIALOGUES.find(x=>x.quand==='scene'&&x.scene===k&&(qui||presents(st).length)); if(!d) return false; if(st.mode==='exam'||st.dialog) return false; const P=presents(st),i=qui?null:P.includes(4)?4:P[0]; if(!qui&&i==null) return false; E.dire(st,d,i,qui); return true; };
+/* Le chauffeur prend la parole : passager choisi dans la voiture, ou passant quand on est à l'arrêt, vitre baissée */
+E.refus=function(st,c){ if(typeof c==='object'){ if(Math.abs(st.car.v)>.3) return 'Arrêtez-vous avant de parler à un passant'; if(Math.hypot(c.s-st.car.s,c.cote*(st.api.edgeR(st.T.A[c.s|0]||0)+(c.oa||1.5))-st.car.d)>16) return 'Cette personne est trop loin pour vous entendre'; if(!st.eq.vitre[0]&&!st.eq.vitre[1]||Math.max(st.eq.vitre[0],st.eq.vitre[1])<.3) return 'Baissez une vitre avant pour lui parler'; } if(st.siege!==0||st.dehors) return 'Reprenez la place du conducteur pour parler'; if(st.dialog) return 'Terminez d’abord l’échange en cours'; if(st.mode==='exam') return 'Pendant l’examen, les échanges sont ceux du sujet'; return ''; };
+E.parler=function(st,c){ const x=E.refus(st,c); if(x){ st.api.toast(st,x,'warn'); return false; } const pie=typeof c==='object',L=DIALOGUES.filter(d=>d.quand==='chauffeur'&&d.qui===(pie?'passant':'passager')),s=pie?1:sexe(st,c),qui=pie?'Passant':nom(st,c); if(pie){ VIE.pause(c,'parle'); c.act.d=30; c.act.voiture=true; c.face=null; }
+  st.api.dialogue(st,{id:'chauffeur',who:pie?'Vous, à un passant':'Vous, à '+qui,siege:pie?null:c,text:'Que dites-vous ?',choices:L.map(d=>({t:E.ecrire(st,d.t,s),pts:0})),timeout:30,fin:k=>{ if(k<0){ if(pie&&c.act) c.act.d=c.act.t+.8; return; } const d=L[k],r=d.reponses.find(z=>!z.si||SI[z.si](st,c)),p=r.pts!=null?r.pts:d.pts,m=r.retour||d.retour; if(r.effet) EFFETS[r.effet](st); noter(st,d,'(vous) '+E.ecrire(st,d.t,s),{t:E.ecrire(st,d.t,s),pts:p,retour:m}); avis(st,p,m); repondre(st,qui,pie?null:c,E.ecrire(st,r.texte,s)); if(pie&&c.act) c.act.d=c.act.t+6; }}); return true; };
+/* ---------- À chaque image ---------- */
+E.maj=function(st,dt){ if(!st.sc2||!st.occ||!st.eq) return; const e=E.etat(st),lib=!st.paused&&E.libre(st),g=!st.paused?E.regarde(st):null; e.vise=g&&g.siege;
+  tourner(st,dt,g&&g.direct?g.siege:st.dialog&&st.dialog.siege); if(!lib) return;
+  // regard insistant : le compteur monte tant que la même personne est regardée, et redescend vite ensuite
+  if(g&&(e.qui==null||e.qui===g.siege||e.regard<.2)){ e.qui=g.siege; e.regard+=dt*(g.direct?1:.5); } else { e.regard=Math.max(0,e.regard-dt*2); if(!e.regard) e.qui=null; }
+  if(e.regard>=4){ e.regard=0; e.n=Math.min(3,e.n+1); const d=DIALOGUES.find(x=>x.quand==='regard'&&x.rang===e.n); E.dire(st,d,g.siege); return; }
+  if(st.opts.mode2==='guide'||(e.silence-=dt)>0) return; const P=presents(st),i=P.includes(4)?4:P[0];
+  for(const d of DIALOGUES){ if(d.qui!=='passager'||!QUAND[d.quand]||e.vus[d.id]) continue; if(QUAND[d.quand](st,dt)){ if(d.quand==='secousse') e.harsh=st.harsh; E.dire(st,d,i); return; } } };
+/* La personne regardée, ou qui parle, tourne la tête vers le chauffeur et relève les yeux : 55° au plus, sans accumuler de rotation */
+function tourner(st,dt,cible){ for(const i in st.occ){ if(i==='0') continue; const o=st.occ[i],H=tete(o); if(!H) continue; const but=cible!=null&&+i===+cible?1:0; o.mire=(o.mire||0)+(but-(o.mire||0))*Math.min(1,(dt||.016)*3.5); if(o.mire<.02&&!but){ o.mire=0; continue; } if(!o.mt0){ o.mt0=new T3.Quaternion(); o.mtA=new T3.Quaternion(9,9,9,9); } if(H.quaternion.equals(o.mtA)) H.quaternion.copy(o.mt0); o.mt0.copy(H.quaternion);
+    H.updateMatrixWorld(true); H.getWorldPosition(A); const S=HABITACLE.SIEGES[0],a=cl(Math.atan2(-(S.x-A.x),-(S.z-A.z)),-.96,.96); D.set(-Math.sin(a),cl((S.y-A.y-.08)/Math.hypot(S.x-A.x,S.z-A.z),-.35,.35),-Math.cos(a)).normalize(); H.getWorldQuaternion(Q); B.copy(face(o,H)).applyQuaternion(Q); QI.identity().slerp(Q2.setFromUnitVectors(B,D),o.mire); Q2.copy(QI).multiply(Q); H.parent.getWorldQuaternion(Q); H.quaternion.copy(Q.invert()).multiply(Q2); H.updateMatrixWorld(true); o.mtA.copy(H.quaternion); } }
+window.ECHANGES=E;
+})();
