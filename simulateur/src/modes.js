@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 const SORTES={eco:{r:1.1,g:.78,clim:.7},confort:{r:1.7,g:1,clim:1},normal:{r:2.2,g:1,clim:1},sport:{r:4,g:1,clim:1}},M={SORTES};
-M.liste=st=>(st.voiture.poste||{}).mod||[];
+M.liste=st=>((st.voiture||{}).poste||{}).mod||[];
 const defaut=st=>Math.max(0,M.liste(st).findIndex(x=>x[1]==='normal'));
 M.rang=st=>{ const e=EQUIP.etat(st); return e.mode==null?defaut(st):e.mode; };
 M.actuel=st=>M.liste(st)[M.rang(st)]||null;
