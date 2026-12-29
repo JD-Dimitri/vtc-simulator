@@ -17,7 +17,7 @@ const os=(h,n)=>{ const B=h.osG||(h.osG={}); if(!(n in B)){ B[n]=null; h.obj.tra
 const femme=(st,i)=>((VIE.equipage(st,true)||{})[i]||{}).sexe==='f',occ=(st,i)=>st.occ&&st.occ[i];
 /* Un seul client, à l'arrière droit : les gestes et le chien ont besoin des places voisines libres */
 const siege=st=>{ const P=Object.keys(st.occ||{}).filter(i=>i!=='0'&&st.occ[i].h); return P.includes('4')?4:P.length?+P[0]:null; };
-const permis=st=>VIE.pret&&AIDES.avecClient(st)&&st.mode!=='exam'&&st.opts.mode2!=='guide'&&!st.opts.scenario&&!st.opts.fantaisie;
+const permis=st=>!ENFANTS.seul(st)&&VIE.pret&&AIDES.avecClient(st)&&st.mode!=='exam'&&st.opts.mode2!=='guide'&&!st.opts.scenario&&!st.opts.fantaisie;
 const stable=(st,o)=>o&&o.h&&!o.bouge&&!o.dehors&&!st.choc&&!st.accident&&!st.rejeu;
 G.occupe=o=>!!(o&&o.fait); G.dort=(st,i)=>{ const o=occ(st,i); return !!(o&&o.fait&&o.fait.k==='dormir'&&o.fait.p==='dort'); };
 G.attend=(st,q)=>!!st.gst&&st.gst.quand===q;
@@ -43,13 +43,13 @@ const finir=(st,o)=>{ if(!o||!o.fait) return; const f=o.fait; o.fait=null; repos
 G.lacher=st=>{ for(const i in st.occ||{}) finir(st,st.occ[i]); if(st.gst) st.gst.quand=null; };
 /* À la demande de l'élève. Le même geste peut être revu : la réplique est posée de nouveau. */
 G.demander=function(st,k){ if(G.CHIENS[k]){ G.prochain=k; dire(st,k==='guide'?'Au prochain départ, votre client viendra avec son chien guide':'Au prochain départ, votre cliente viendra avec son petit chien'); return true; } if(k==='nettoyer') return G.nettoyer(st);
-  const i=siege(st); if(!permis(st)||!stable(st,occ(st,i))||st.halte||st.prise!=null){ dire(st,'Il faut un client installé dans la voiture, hors examen','warn'); return false; } if(st.gst&&occ(st,i).fait||st.dialog){ dire(st,'Votre client est déjà occupé','warn'); return false; } if(FAITS[k].f&&!femme(st,i)){ dire(st,'Cette situation est écrite pour une cliente : choisissez une course avec une cliente','warn'); return false; }
+  const i=siege(st); if(!permis(st)||!stable(st,occ(st,i))||st.halte||st.prise!=null){ dire(st,'Il faut un client installé dans la voiture, hors examen','warn'); return false; } if(st.gst&&occ(st,i).fait||st.dialog){ dire(st,'Votre client est déjà occupé','warn'); return false; } if(st.enf&&(k==='fumer'||k==='vapoter')){ dire(st,'Avec un mineur à bord, fumer en voiture est interdit : votre client ne le propose pas','warn'); return false; } if(FAITS[k].f&&!femme(st,i)){ dire(st,'Cette situation est écrite pour une cliente : choisissez une course avec une cliente','warn'); return false; }
   const e=ECHANGES.etat(st),D=k==='appel'?Object.keys(HUMEURS):[FAITS[k].id,'miettes']; D.forEach(x=>{ if(FAITS[k].id===x||x==='miettes'||D.every(y=>e.vus[y])) delete e.vus[x]; }); e.silence=0; const g=etat(st); g.plan=null; return commencer(st,k); };
 const humeur=(st,i)=>{ const e=ECHANGES.etat(st),L=Object.keys(HUMEURS).filter(k=>!e.vus[k]&&(k==='conv-secret'||femme(st,i))); return L[(Math.random()*L.length)|0]; };
 /* Chaque pas de simulation */
 G.maj=function(st,dt){ const g=etat(st); chien(st,dt); if(!st.occ||!st.eq) return; aerer(st,g,dt); if(!permis(st)) return;
   const i=g.s!=null?g.s:siege(st),o=occ(st,i); if(o&&o.fait&&!stable(st,o)){ finir(st,o); g.quand=null; return; } if(!stable(st,o)) return;
-  if(g.plan===undefined){ const L=Object.keys(FAITS).filter(k=>!FAITS[k].f||femme(st,i)); g.plan=!st.chien&&Math.random()<.5?L[(Math.random()*L.length)|0]:null; }
+  if(g.plan===undefined){ const L=Object.keys(FAITS).filter(k=>(!FAITS[k].f||femme(st,i))&&!(st.enf&&(k==='fumer'||k==='vapoter'))); g.plan=!st.chien&&Math.random()<.5?L[(Math.random()*L.length)|0]:null; }
   if(!o.fait){ if(!g.plan||st.halte||st.prise!=null||st.arrivalZone||st.dialog||st.police||MONTEE.actif(st)) return; if(Math.abs(st.car.v)>3) g.t+=dt; const r=GEO.position(st).jusque; if(g.t>80&&(g.plan!=='dormir'||r>900)&&r>450){ const k=g.plan; g.plan=null; commencer(st,k); } return; }
   const f=o.fait,F=FAITS[f.k],e=ECHANGES.etat(st); f.t+=dt;
   if(f.k==='appel'){ e.silence=Math.max(e.silence,.4); if(f.p==='debut'&&f.t>F.t){ const h=humeur(st,i); if(!h) return finir(st,o); f.p=h; f.t=0; } else if(f.p!=='debut'){ if(f.t>2.5&&!f.dit){ e.silence=0; g.quand=HUMEURS[f.p]; } if(f.t>(f.dit?f.fin:45)){ g.quand=null; finir(st,o); } } return; }

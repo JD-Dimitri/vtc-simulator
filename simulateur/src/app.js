@@ -385,7 +385,7 @@ function acceptOffer(i){
     ];
     const events=shuffle(evPool).slice(0,2).map((e,k)=>Object.assign({at:0.25+k*0.35},e));
     if(o.reel) return courseMonde(o,{events,acc,night,auto});
-    APPLI.va('trajet'); $('#drive').style.display=''; Drive.start({root:$('#drive'),montee:true,mode:'work',voiture:auto.id,prise:o.prise,lieu:o.lieu,zones:o.zones,seed:o.graine,prix:o.prix,events,clientName:o.client,passagers:o.pers||1,bagages:o.bagages,depart:o.nom.split(' → ')[0],arrivee:o.nom.split(' → ')[1],signHints:false,weather:SHIFT.meteo,night,winter:o.hiver,clockStart:night?22.6:(8+Math.random()*9),temp:SHIFT.hiver?-2:14,onEnd:res=>finishRide(o,res,acc)});
+    APPLI.va('trajet'); $('#drive').style.display=''; Drive.start({root:$('#drive'),montee:true,enfants:true,mode:'work',voiture:auto.id,prise:o.prise,lieu:o.lieu,zones:o.zones,seed:o.graine,prix:o.prix,events,clientName:o.client,passagers:o.pers||1,bagages:o.bagages,depart:o.nom.split(' → ')[0],arrivee:o.nom.split(' → ')[1],signHints:false,weather:SHIFT.meteo,night,winter:o.hiver,clockStart:night?22.6:(8+Math.random()*9),temp:SHIFT.hiver?-2:14,onEnd:res=>finishRide(o,res,acc)});
   };
 }
 function finishRide(o,res,acc){
@@ -599,7 +599,7 @@ async function coursesMonde(st){ const R=st.T.reseau; if(R.cherche===st||APPLI.b
   finally{ if(R.cherche===st) R.cherche=null; if(!fini()&&R.sansCourse&&st.pTel&&!st.pTel.hidden&&APPLI.vue==='courses') st.pTel.querySelector('.page p[role=status]').textContent='Aucune course possible autour de vous pour l’instant. Roulez un peu, puis revenez ici.'; } }
 /* Course acceptée : même carte, même endroit. L'approche et la course suivent l'itinéraire calculé ; le prix convenu ne change pas. */
 function courseMonde(o,x){ const av=Drive.getState(),point=RESEAU.ici(av),soc=av.car.soc,h=o.monde||{},R=o.R; Drive.stop(true); RESEAU.reprendre(R); R.offres=[]; R.annonce=false; APPLI.va('trajet'); $('#drive').style.display='';
-  Drive.start({root:$('#drive'),reseau:R,point,montee:true,mode:'work',voiture:x.auto.id,prise:1e9,prix:o.prix,events:x.events,clientName:o.client,passagers:o.pers,bagages:o.bagages,depart:o.reel.pr.nom,arrivee:o.reel.de.nom,signHints:false,weather:h.w||'sec',night:x.night,clockStart:x.night?22.6:14.5,qualite:h.q,gear:'P',onEnd:res=>{ o.prise=res.distPrise==null?1e9:res.distPrise; finishRide(o,res,x.acc); }});
+  Drive.start({root:$('#drive'),reseau:R,point,montee:true,enfants:true,mode:'work',voiture:x.auto.id,prise:1e9,prix:o.prix,events:x.events,clientName:o.client,passagers:o.pers,bagages:o.bagages,depart:o.reel.pr.nom,arrivee:o.reel.de.nom,signHints:false,weather:h.w||'sec',night:x.night,clockStart:x.night?22.6:14.5,qualite:h.q,gear:'P',onEnd:res=>{ o.prise=res.distPrise==null?1e9:res.distPrise; finishRide(o,res,x.acc); }});
   const st=Drive.getState(); st.car.soc=soc; ITI.service(st,o.reel); }
 /* Conduite libre sur une route réelle */
 function conduireLieu(id,o){ const L=LIEUX_REELS[id]; o=o||{}; $('#drive').style.display=''; Drive.start({root:$('#drive'),lieu:id,suite:5000,mode:'free',voiture:S.auto,relancer:n=>conduireLieu(id,{w:n.weather,n:n.night,q:n.qualite,vue:n.vue}),qualite:o.q,vue:o.vue,weather:o.w||'sec',night:!!o.n,clientName:'Sans client',zones:[],signHints:true,depart:L.zones.find(z=>z[3]<=50)[2],arrivee:'Après '+L.zones[L.zones.length-1][2],clockStart:o.n?21.5:10.5,onEnd:res=>{ route(); modal(`<h3>Fin de la conduite</h3><p>${num(res.dist/1000,1)} km parcourus sur une route réelle.</p><button onclick="closeModal()">Fermer</button>`); }}); }

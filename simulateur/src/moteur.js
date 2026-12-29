@@ -979,7 +979,7 @@ const T_=st=>st.T.reseau;
 function pas1(st,dt){
   st.t+=dt; st.vAvant=Math.abs(st.car.v);
   physics(st,dt);
-  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) { VIE.passants(st,dt,st.api); SCENES.maj(st,dt); } MONTEE.maj(st,dt); HALTES.maj(st,dt); GESTES.maj(st,dt); ACCESSOIRES.maj(st,dt); CHOCS.maj(st,dt); INFRACTIONS.maj(st,dt); POLICE.maj(st,dt);
+  spawnTraffic(st,dt); updateAI(st,dt); updateCrossers(st,dt); updatePeds(st,dt); if(window.VIE) { VIE.passants(st,dt,st.api); SCENES.maj(st,dt); } MONTEE.maj(st,dt); HALTES.maj(st,dt); GESTES.maj(st,dt); ENFANTS.maj(st,dt); ACCESSOIRES.maj(st,dt); CHOCS.maj(st,dt); INFRACTIONS.maj(st,dt); POLICE.maj(st,dt);
   if(st.mode!=='free' || st.opts.rulesInFree!==false) rules(st,dt);
   dialogs(st); if(T_(st)) RESEAU.maj(st,dt);
   if(st.audio) st.audio.update(st.car);

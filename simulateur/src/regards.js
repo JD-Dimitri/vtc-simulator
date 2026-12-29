@@ -7,7 +7,7 @@
 const T3=THREE,R={},C="'Barlow Condensed',sans-serif",v=()=>new T3.Vector3(),q=()=>new T3.Quaternion(),PRENOMS=['Camille','Sacha','Lou','Noa','','Alix','Charlie','Eden','Morgan'];
 const os=(h,n)=>{ const B=h.osR||(h.osR={}); if(!(n in B)){ B[n]=null; h.obj.traverse(o=>{ if(!B[n]&&o.isBone&&o.name.toLowerCase()===n) B[n]=o; }); } return B[n]; };
 const client=i=>+i===4;
-R.nom=(st,i)=>+i===0?'Chauffeur':client(i)&&AIDES.avecClient(st)?st.opts.clientName:PRENOMS[i-1]+' (passager fictif)';
+R.nom=(st,i)=>+i===0?'Chauffeur':ENFANTS.place(st)===+i?ENFANTS.nom(st):client(i)&&AIDES.avecClient(st)?st.opts.clientName:PRENOMS[i-1]+' (passager fictif)';
 /* ---------- Écran du passager ---------- */
 R.dessiner=function(st,i,t){ const g=t.cv.getContext('2d'),W=t.cv.width,H=t.cv.height,p=GEO.position(st),L=(y,a,b)=>{ g.fillStyle='#5a6570'; g.font='600 20px '+C; g.fillText(a,20,y); g.fillStyle='#14181c'; g.font='600 29px '+C; g.fillText(b,20,y+31,W-40); };
   g.fillStyle='#f3f1ec'; g.fillRect(0,0,W,H); g.textBaseline='alphabetic'; g.textAlign='left'; g.fillStyle='#14181c'; g.font='600 27px '+C; g.fillText(client(i)?'Ma réservation':'Trajet partagé',20,38); g.textAlign='right'; g.fillText(HABITACLE.heure(st),W-20,38); g.textAlign='left';
@@ -37,7 +37,7 @@ function tenir(st,i,o,t){ const h=o.h,H=os(h,'head'); if(!H) return false; o.g.u
   const u=Math.sin(b*.23)>.72?.15:1; o.pen=(o.pen||0)+(u-(o.pen||0))*.06; if(!o.tete0) o.tete0=q(); if(o.teteA&&H.quaternion.equals(o.teteA)) H.quaternion.copy(o.tete0); o.tete0.copy(H.quaternion); H.updateMatrixWorld(true); H.getWorldQuaternion(Q2); monde(H,Q1.setFromAxisAngle(A.set(1,0,0),-.34*o.pen).multiply(Q2.clone())); (o.teteA||(o.teteA=q())).copy(H.quaternion); return true; }
 /* ---------- À chaque image ---------- */
 R.maj=function(st){ if(!st.sc2||!st.occ) return; const L=st.telP||(st.telP={}); st._nr=(st._nr||0)+1;
-  for(const i in st.occ){ if(i==='0') continue; const o=st.occ[i]; if(!o.h) continue; const t=L[i]||(L[i]=objet(st,i)),occupe=o.bouge||!o.ceint||MONTEE.actif(st)||(st.dialog&&(st.dialog.siege!=null?+i===st.dialog.siege:client(i)))||o.mire>.15||GESTES.occupe(o)||st.opts.scenario||st.rejeu||st.choc||!o.g.visible; t.g.visible=!occupe&&tenir(st,i,o,t); { const H=os(o.h,'head'),la=H&&o.g.visible&&+i!==st.siege; if(la){ H.getWorldPosition(A); t.tete.position.set(A.x,A.y+.08,A.z); } else t.tete.position.y=-50; } if(!t.g.visible) t.g.position.y=-50; else if((st._nr+ +i)%12===0||!t.plan) R.dessiner(st,i,t); }
+  for(const i in st.occ){ if(i==='0') continue; const o=st.occ[i]; if(!o.h) continue; const t=L[i]||(L[i]=objet(st,i)),occupe=o.bouge||!o.ceint||MONTEE.actif(st)||(st.dialog&&(st.dialog.siege!=null?+i===st.dialog.siege:client(i)))||o.mire>.15||GESTES.occupe(o)||o.enfant||ENFANTS.tient(st,i)||st.opts.scenario||st.rejeu||st.choc||!o.g.visible; t.g.visible=!occupe&&tenir(st,i,o,t); { const H=os(o.h,'head'),la=H&&o.g.visible&&+i!==st.siege; if(la){ H.getWorldPosition(A); t.tete.position.set(A.x,A.y+.08,A.z); } else t.tete.position.y=-50; } if(!t.g.visible) t.g.position.y=-50; else if((st._nr+ +i)%12===0||!t.plan) R.dessiner(st,i,t); }
   // la tête de la personne dont on prend les yeux ne cache pas la vue ; ses mains et son téléphone restent visibles
   for(const i in st.occ){ const o=st.occ[i],H=o.h&&os(o.h,'head'); if(!H) continue; const moi=+i===st.siege&&i!=='0'&&!st.dehors&&!st.temoin; H.scale.setScalar(moi?.001:1); if(i!=='0'&&o.ceint) o.ceint.visible=o.g.visible&&!moi; } }; // sa propre ceinture passerait devant l'œil
 /* Hauteur réelle des yeux de la personne assise */

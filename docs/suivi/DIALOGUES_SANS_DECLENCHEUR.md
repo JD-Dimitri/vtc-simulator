@@ -1,10 +1,10 @@
 # Dialogues sans déclencheur au volant
 
-État au 29/12/2026. Le catalogue contient 220 situations : 122 peuvent arriver au volant, 98 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
+État au 29/12/2026. Le catalogue contient 220 situations : 128 peuvent arriver au volant, 92 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
 
 ## Le fait n’existe pas dans le simulateur : état ou geste du client (13)
 
-Le simulateur ne montre ni un handicap, une grossesse, une dispute, ni une langue étrangère. Manger, boire, dormir, téléphoner, fumer et voyager avec un chien existent, eux, depuis le 29/12/2026. La réplique arriverait sans rien à voir. Il faudrait d’abord animer ces gestes ou ces objets.
+Le simulateur ne montre ni un handicap, une grossesse, une dispute, ni une langue étrangère, ni un bébé. Manger, boire, dormir, téléphoner, fumer et voyager avec un chien existent, eux, depuis le 29/12/2026. La réplique arriverait sans rien à voir. Il faudrait d’abord animer ces gestes ou ces objets.
 
 - « On va au cimetière, pour l’enterrement de mon père. » (`conv-deuil`)
 - « Vous m’avez reconnue, n’est-ce pas ? » (`conv-celebrite`)
@@ -19,17 +19,6 @@ Le simulateur ne montre ni un handicap, une grossesse, une dispute, ni une langu
 - « Excusez-moi, je ne suis plus très rapide. » (`age`)
 - « Je suis à huit mois, je mets la ceinture comment ? » (`enceinte`)
 - « Vous pouvez m’aider avec la poussette ? J’ai le bébé dans les bras. » (`poussette`)
-
-## Aucun enfant à bord (6)
-
-Les passagers sont tous adultes.
-
-- « Bonjour, c’est ma mère qui a commandé. Elle est au travail. » (`mineur-seul`)
-- « Il a quatre ans, je le prends sur mes genoux, on a l’habitude. » (`enfant-sans-siege`)
-- « Ça serre ! J’ai enlevé la ceinture tout seul ! » (`enfant-se-detache`)
-- « Pourquoi t’as une grosse voiture ? Elle va vite ? T’as déjà vu un dinosaure ? » (`conv-enfant-questions`)
-- « C’est quand qu’on arrive ? » (`combien-temps`)
-- « Ouah, les pompiers ! On peut les suivre ? » (`pompiers-passager`)
 
 ## Ni radio ni musique (4)
 
@@ -152,6 +141,6 @@ Santé, violence, accident, alcool ou accueil d’une victime. Ces situations ne
 
 ## Ce qui en débloquerait le plus
 
-1. Des enfants à bord avec leur siège.
-2. Un fauteuil pliant et une personne non voyante, avec une aide dehors.
+1. Un fauteuil pliant et une personne non voyante, avec une aide dehors.
+2. Un paiement et un après-course joués dans la voiture.
 3. La relecture par un professionnel des situations de santé et de violence.
