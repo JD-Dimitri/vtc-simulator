@@ -18,11 +18,11 @@ A.k=st=>st.acp?st.acp.k:null; A.aveugle=st=>A.k(st)==='canne'; A.dehors=st=>!!(s
 /* Avant que les personnes soient créées. Au hasard seulement dans les vraies courses de l'application (option enfants), jamais avec un enfant. */
 A.prevoir=function(st){ if(st.acp!==undefined) return; st.acp=null; let k=A.prochain; A.prochain=null; if(k==='aucun'||st.enf) return; const voulu=!!k;
   if(!AIDES.avecClient(st)||st.mode==='exam'||st.opts.mode2==='guide'||st.opts.scenario||st.opts.fantaisie||!st.opts.montee) return; const L=VIE.equipage(st,true),P=PLACES.liste(st.voiture),f=L[4]&&L[4].sexe==='f';
-  if(!k){ if(!st.opts.enfants||Math.random()>.18) return; const L2=(f?['enceinte']:['canne']).concat(parseInt(st.opts.bagages,10)>0?[]:f?['fauteuil','poussette']:['poussette']); k=L2[(Math.random()*L2.length)|0]; }
-  const g=k==='poussette'?null:k!=='canne';
+  if(!k){ if(!st.opts.enfants||Math.random()>.18) return; const L2=(f?['enceinte']:['canne','age']).concat(parseInt(st.opts.bagages,10)>0?[]:f?['fauteuil','poussette']:['poussette']); k=L2[(Math.random()*L2.length)|0]; }
+  const g=k==='poussette'?null:!['canne','age'].includes(k);
   const non=Object.keys(L).length!==2||!L[4]?'Cette aide se joue avec une seule personne à bord':!P.includes(2)||PLACES.rangs(st.voiture)||PLACES.portes(st.voiture)<4?'Cette aide se joue dans une voiture à quatre portes et cinq places':g!=null&&g!==f?(f?'Cette situation est écrite pour un client : choisissez une course avec un homme':'Cette situation est écrite pour une cliente : choisissez une course avec une femme'):'';
-  if(non){ if(voulu) dire(st,non,'warn'); return; } if(k==='fauteuil'||k==='poussette') { st.opts.bagages='Aucun'; if(st.acc) st.acc.n=0; } /* plié, le fauteuil ou la poussette prend la place des valises */ st.acp={k,vues:{},soin:{}}; };
-A.demander=function(st,k){ A.prochain=k; dire(st,k==='enceinte'?'Au prochain départ, votre cliente attendra un bébé':k==='poussette'?'Au prochain départ, votre client viendra avec un bébé et une poussette':k==='fauteuil'?'Au prochain départ, votre cliente viendra avec un fauteuil pliant':'Au prochain départ, votre client viendra avec sa canne blanche'); return true; };
+  if(non){ if(voulu) dire(st,non,'warn'); return; } if(k==='fauteuil'||k==='poussette') { st.opts.bagages='Aucun'; if(st.acc) st.acc.n=0; } /* plié, le fauteuil ou la poussette prend la place des valises */ st.acp={k,vues:{},soin:{}}; if(SC(st)&&SC(st).prevoir) SC(st).prevoir(st,L); };
+A.demander=function(st,k){ A.prochain=k; dire(st,k==='age'?'Au prochain départ, votre client sera âgé et marchera lentement':k==='enceinte'?'Au prochain départ, votre cliente attendra un bébé':k==='poussette'?'Au prochain départ, votre client viendra avec un bébé et une poussette':k==='fauteuil'?'Au prochain départ, votre cliente viendra avec un fauteuil pliant':'Au prochain départ, votre client viendra avec sa canne blanche'); return true; };
 /* ---------- Fauteuil pliant ----------
    Origine au sol, sous le bassin ; l'avant vers +z. pli : 0 ouvert, 1 plié. */
 const mats={},mat=(c,s)=>mats[c]||(mats[c]=new T3.MeshPhongMaterial({color:c,shininess:s==null?20:s,side:T3.DoubleSide}));
@@ -126,7 +126,7 @@ const marcheO=(st,o,v)=>{ M().clip(o,v>.15?'Walk_Loop':'Idle_Loop',.22); o.h.mix
 const pasA=(st,o,x,z,cap,dt)=>{ const g=o.g,dx=x-g.position.x,dz=z-g.position.z,L=Math.hypot(dx,dz),p=Math.min(L,.75*dt); if(L>.02){ g.position.x+=dx/L*p; g.position.z+=dz/L*p; } marcheO(st,o,L>.03?.75:0); g.rotation.y=tourne(g.rotation.y,cap,3*dt); return L-p<.02&&ecart(g.rotation.y,cap)<.08; };
 /* Le guide se place devant et à droite de la personne, sans la toucher */
 const aCote=(o,d)=>{ const g=o.g.position,a=o.g.rotation.y; return [g.x-Math.cos(a)*(d||.46)+Math.sin(a)*.42,g.z+Math.sin(a)*(d||.46)+Math.cos(a)*.42]; };
-const guider=(st,o,L,n)=>{ let i=0; return E(dt=>{ const D=st.acp,c=D.chf; D.bras=1; let av=i<L.length; if(av&&vaA(st,c,L[i][0],L[i][1],dt,.95)) i++; if(!av) anim(c,'Idle_Loop'); const r=suivre(st,o,dt); return i>=L.length&&r; },n); };
+const guider=(st,o,L,n,v)=>{ let i=0; return E(dt=>{ const D=st.acp,c=D.chf; D.bras=1; let av=i<L.length; if(av&&vaA(st,c,L[i][0],L[i][1],dt,v||.95)) i++; if(!av) anim(c,'Idle_Loop'); const r=suivre(st,o,dt,v&&v*1.25); return i>=L.length&&r; },n); };
 function departCanne(st){ const D=st.acp,p=personne(st),o=occ(st,4),zE=M().entree(4),L=D.acc===0?[E((dt,t)=>{ const c=D.chf; face(st,c,o.g.position.x,o.g.position.z,dt); D.tire=t<1.3; o.geste=t<1.3?['surpris',0,li(t/.3)]:null; return t>1.6; },'Vous l’avez saisi sans prévenir'),E((dt,t)=>t>.8,'Vous vous excusez et proposez votre bras')]:[E((dt,t)=>{ face(st,D.chf,o.g.position.x,o.g.position.z,dt); return t>1; },'Vous proposez votre bras')];
   return [...sortir(st),chemin(st,parDevant(st,[2.15,-.2],[2.05,1.2],[1.66,zE+.66]),'Vous rejoignez votre client'),ouvrir(st,3),vite(()=>{ D.garde=1; }),E(dt=>{ const [x,z]=aCote(o); return vaA(st,D.chf,x,z,dt); },'Vous rejoignez votre client'),...L,
     E(dt=>{ const c=D.chf,b=Math.atan2(1.98-c.x,zE+.62-c.z); c.cap=tourne(c.cap,b,2*dt); placer(st,c); D.bras=1; suivre(st,o,dt); return ecart(c.cap,b)<.05; },'Il prend votre bras'),guider(st,o,[[1.98,zE+.62]],'Vous le guidez, un pas devant'),vite(()=>{ D.fx=o.g.position.x; D.fz=o.g.position.z; }),question(st,'aveugle-porte','La portière est ouverte ? Où est le siège ?',PORTIERE),
@@ -177,7 +177,7 @@ A.camera=function(st){ const D=st.acp,c=D&&D.chf; if(!c||!D.vue) return null; c.
 /* Solides sur le trottoir, contournés par les passants : [position le long de la route, écart, rayon] */
 A.genent=st=>{ const D=st.acp,s=SC(st); if(!D) return []; const L=s&&s.genent?s.genent(st,D):[]; if(D.chf) L.push([st.car.s-D.chf.z,st.car.d+D.chf.x,.26]); if(D.ch&&!D.ch['rangé']&&D.ch.x>1&&st.prise==null) L.push([st.car.s-D.ch.z,st.car.d+D.ch.x,.48]); if(D.ami&&D.amiP) L.push([D.amiP[0],D.amiP[1],.26]); return L; };
 /* Pour la fin de course (apres.js) : le chauffeur sort seul, avec les mêmes étapes */
-A.outils={li,loc,ouvrir,hayon,question,rouler,pasA,parDevant,E,vite,chemin,sortir,rentrer,face,anim,vaA,bout,mains,rendre,os};
+A.outils={suivre,marcheO,aCote,guider,placer,tourne,li,loc,ouvrir,hayon,question,rouler,pasA,parDevant,E,vite,chemin,sortir,rentrer,face,anim,vaA,bout,mains,rendre,os};
 A.lancer=function(st,L){ st.acp={k:'chauffeur',plan:L,i:0,t:0,vues:{},soin:{},fait:1,fini:1,mot:''}; const n=L[0]&&L[0].n; if(typeof n==='string') st.acp.mot=n; };
 window.ACCOMPAGNER=A;
 })();

@@ -1,10 +1,10 @@
 # Dialogues sans déclencheur au volant
 
-État au 29/12/2026. Le catalogue contient 220 situations : 142 peuvent arriver au volant, 78 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
+État au 30/12/2026. Le catalogue contient 220 situations : 145 peuvent arriver au volant, 75 se jouent seulement sur la page « Dialogues du métier ». Aucune n’est perdue. Une réplique n’arrive au volant que si la simulation constate vraiment le fait dont elle parle.
 
-## Le fait n’existe pas dans le simulateur : état ou geste du client (9)
+## Le fait n’existe pas dans le simulateur : état ou geste du client (8)
 
-Le simulateur ne montre ni la surdité, le bégaiement ou les troubles de la mémoire, ni une dispute, ni une langue étrangère. Manger, boire, dormir, téléphoner, fumer, voyager avec un chien, en fauteuil pliant, avec une canne blanche, enceinte ou avec un bébé et sa poussette existent, eux, depuis le 29/12/2026. La réplique arriverait sans rien à voir. Il faudrait d’abord animer ces gestes ou ces objets.
+Le simulateur ne montre ni la surdité, le bégaiement ou les troubles de la mémoire, ni une dispute, ni une langue étrangère. Manger, boire, dormir, téléphoner, fumer, marcher lentement, voyager avec un chien, en fauteuil pliant, avec une canne blanche, enceinte ou avec un bébé et sa poussette existent, eux, depuis la fin décembre 2026. La réplique arriverait sans rien à voir. Il faudrait d’abord animer ces gestes ou ces objets.
 
 - « On va au cimetière, pour l’enterrement de mon père. » (`conv-deuil`)
 - « Vous m’avez reconnue, n’est-ce pas ? » (`conv-celebrite`)
@@ -14,14 +14,11 @@ Le simulateur ne montre ni la surdité, le bégaiement ou les troubles de la mé
 - « (Elle montre son oreille, puis son téléphone : « Je suis sourde. ») » (`sourd`)
 - « Je v-v-vais à la b-bi… » (`begaiement`)
 - « Vous êtes mon fils ? On va à la maison ? » (`memoire`)
-- « Excusez-moi, je ne suis plus très rapide. » (`age`)
 
-## Groupe, bagages ou places qui ne varient pas (5)
+## Chauffeur ou places qui ne varient pas (3)
 
-Il n’y a ni passagers ni bagages en trop. Le client en retard, introuvable et la mauvaise personne existent, eux, depuis le 29/12/2026. Le chauffeur et l’occupation des places ne varient pas.
+Le client en retard, introuvable, la mauvaise personne, le groupe trop nombreux et les bagages en trop existent depuis le 30/12/2026. Le chauffeur et l’occupation des places ne varient pas.
 
-- « On a six valises, un vélo pliant et une guitare. Ça rentre, non ? » (`trop-bagages`)
-- « On est cinq, mais on se serre, c’est à côté ! » (`trop-passagers`)
 - « Ah, c’est une femme qui conduit ? Je préférerais un homme. » (`refus-conductrice`)
 - « Je peux m’asseoir devant ? J’ai de grandes jambes. » (`place-avant`)
 - « Salut, collègue ! Ça roule, aujourd’hui ? » (`vtc-collegue`)
@@ -118,4 +115,4 @@ Santé, violence, accident, alcool ou accueil d’une victime. Ces situations ne
 ## Ce qui en débloquerait le plus
 
 1. La relecture par un professionnel des situations de santé et de violence.
-2. Un groupe trop nombreux ou trop chargé au point de prise en charge, et un client âgé qui monte lentement.
+2. Un client qui demande la place avant, une dispute entre passagers et une langue étrangère : le reste demande de nouvelles scènes de rue.
