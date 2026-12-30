@@ -4,7 +4,7 @@
    Avertisseur en agglomération : réservé au danger immédiat [OFFICIEL], code de la route, article R416-1. Contrôle de réservation avant de rouler : code des transports, article L3120-2. */
 (function(){
 'use strict';
-const T3=THREE,R={prochain:null},ACC=10,MIN=2; // une minute d'attente jouée en six secondes, l'horloge de bord avance d'autant
+let moi=null; const T3=THREE,R={prochain:null},ACC=10,MIN=2; // une minute d'attente jouée en six secondes, l'horloge de bord avance d'autant
 R.NOMS={retard:'Client en retard',introuvable:'Client introuvable',autre:'Une autre personne'};
 const ID={retard:'client-retard',introuvable:'client-introuvable',autre:'mauvais-client'},dire=(st,t,k)=>st.api.toast(st,t,k||'info'),nom=st=>st.opts.clientName||'Votre client',qui=st=>{ const L=VIE.equipage(st,true); return Object.keys(L).find(i=>i!=='0'); },femme=st=>(VIE.equipage(st,true)[qui(st)]||{}).sexe==='f';
 R.k=st=>st.ren?st.ren.k:null; const vif=st=>!!(st.ren&&st.ren.e!=='fini');
@@ -20,7 +20,7 @@ const bord=(st,s)=>st.api.edgeR(st.T.A[st.api.idx(st.T,s)]);
 function pose(st,q,cap,dt){ const w=st.api.wpos(st.T,q.s,q.d,q.d>bord(st,q.s)+.05?.15:0),p=q.g.position; if(q.cap==null){ p.set(w[0],w[1],w[2]); } else { p.x=w[0]; p.z=w[2]; p.y+=(w[1]-p.y)*Math.min(1,(dt||.05)*9); } if(cap!=null){ q.cap=q.cap==null?cap:q.cap+Math.max(-5*dt,Math.min(5*dt,Math.atan2(Math.sin(cap-q.cap),Math.cos(cap-q.cap)))); q.g.rotation.y=q.cap; } }
 const anim=(q,n,v)=>{ if(q.n!==n){ q.h.play(n,.25); q.n=n; } q.h.mixer.timeScale=v?v/1.35:1; };
 const versPoint=(st,q,s,d)=>{ const a=st.api.wpos(st.T,q.s,q.d,0),b=st.api.wpos(st.T,s,d,0); return Math.atan2(b[0]-a[0],b[2]-a[2]); };
-function marche(st,q,s,d,v,dt){ const a=s-q.s,b=d-q.d,L=Math.hypot(a,b),p=Math.min(L,v*dt); if(L<.04){ anim(q,'Idle_Loop'); return true; } const c=versPoint(st,q,q.s+a/L,q.d+b/L); q.s+=a/L*p; q.d+=b/L*p; if(L>1.2&&q.d>bord(st,q.s)+.1){ const g=VIE.degager(st,q.s,q.d,.24); if(Math.hypot(g[0]-q.s,g[1]-q.d)<.2){ q.s=g[0]; q.d=Math.max(g[1],bord(st,g[0])+.3); } } pose(st,q,c,dt); anim(q,'Walk_Loop',v); return L-p<.04; }
+function marche(st,q,s,d,v,dt){ const a=s-q.s,b=d-q.d,L=Math.hypot(a,b),p=Math.min(L,v*dt); if(L<.04){ anim(q,'Idle_Loop'); return true; } const c=versPoint(st,q,q.s+a/L,q.d+b/L); q.s+=a/L*p; q.d+=b/L*p; if(L>1.2&&q.d>bord(st,q.s)+.1){ moi=q; const g=VIE.degager(st,q.s,q.d,.24); moi=null; if(Math.hypot(g[0]-q.s,g[1]-q.d)<.2){ q.s=g[0]; q.d=Math.max(g[1],bord(st,g[0])+.3); } } pose(st,q,c,dt); anim(q,'Walk_Loop',v); return L-p<.04; }
 const attend=(st,q,n,dt)=>{ anim(q,n); pose(st,q,versPoint(st,q,st.car.s,st.car.d),dt); };
 const oter=(st,q)=>{ if(q) VIE.oter(st,q.g); return null; };
 const va=(D,e)=>{ D.e=e; D.t=0; };
@@ -33,7 +33,7 @@ R.repondre=function(st,id,pts){ const D=st.ren; if(!D||!vif(st)||id!==ID[D.k]) r
 /* Le client est à la voiture : la montée ordinaire prend le relais, à l'endroit exact où il se tient */
 function joindre(st){ const D=st.ren,q=D.c,c=st.car,i=qui(st),o=st.occ[i]; va(D,'fini'); st.eq.porteBut[3]=0; o.dehors=false; st.bord.s0=c.s; MONTEE.preparer(st); if(q){ o.g.position.x=q.d-c.d; o.g.position.z=c.s-q.s; D.c=oter(st,q); } }
 /* Passer, ou départ forcé : tout de suite à la voiture */
-R.immediat=st=>{ const D=st.ren; if(!vif(st)||!st.occ||!st.bord||st.bord.etat!=='attend') return; if(D.dit&&st.dialog) st.api.dialogue(st,null); D.c=oter(st,D.c); D.x=oter(st,D.x); joindre(st); };
+R.immediat=st=>{ const D=st.ren; if(!vif(st)||!st.bord||st.bord.etat!=='attend') return; const o=st.occ&&st.occ[qui(st)]; if(!o||!o.h||!o.siege||!st.eq){ /* personnages pas encore chargés : la montée se termine sans eux */ R.fin(st); va(D,'fini'); return; } if(D.dit&&st.dialog) st.api.dialogue(st,null); D.c=oter(st,D.c); D.x=oter(st,D.x); joindre(st); };
 R.fin=st=>{ const D=st.ren; if(D){ D.c=oter(st,D.c); D.x=oter(st,D.x); } };
 function partir(st){ const D=st.ren; if(D.parti) return; D.parti=1; R.fin(st); va(D,'parti'); st.fauter('Départ sans prévenir le client : prévenez toujours, puis suivez la procédure d’annulation',1,'sansclient'); st.api.endRun(st,'sansclient'); }
 const pres=st=>Math.abs(st.car.s-st.bord.s0)<25,temps=(st,D,dt)=>{ if(st.opts.clockStart==null) st.opts.clockStart=14.5; const x=dt*(ACC-1); st.opts.clockStart+=x/3600; st.attenteS=(st.attenteS||0)+x; };
@@ -50,7 +50,7 @@ R.maj=function(st,dt){ const D=st.ren,b=st.bord,c=st.car; if(D&&D.x&&D.e==='fini
     if(!D.c) D.c=venir(st,15); if(!D.c){ joindre(st); return true; } const s=c.s-1.25,d=Math.max(c.d+2.35,bord(st,s)+.35),pret=!D.x||D.x.s<c.s-7; if(!pret&&D.c.s-c.s<4){ attend(st,D.c,'Idle_Loop',dt); return true; } if(marche(st,D.c,s,d,D.k==='autre'?1.3:1.9,dt)&&Math.abs(c.v)<.3&&pret) joindre(st); else if(D.c.s-c.s<9) MONTEE.regarder(st,'trottoir'); return true; }
   return true; };
 R.phrase=function(st){ const D=st.ren; if(!vif(st)||!st.bord||st.bord.etat!=='attend') return ''; return {debut:D.k==='autre'?'Une personne s’approche':'Personne au point de prise en charge',sonne:'Appel simulé : '+nom(st),attente:D.k==='retard'?nom(st)+' arrive dans '+Math.max(1,Math.ceil(MIN-D.t*ACC/60))+' min (temps accéléré)':nom(st)+' vous cherche',porte:'Une personne ouvre votre porte',client:nom(st)+(D.k==='autre'&&D.x?' attend que la porte se libère':' arrive à pied'),parti:'Vous êtes parti sans votre client'}[D.e]||''; };
-R.genent=st=>[st.ren&&st.ren.c,st.ren&&st.ren.x].filter(Boolean).map(q=>[q.s,q.d,.26]);
+R.genent=st=>[st.ren&&st.ren.c,st.ren&&st.ren.x].filter(q=>q&&q!==moi).map(q=>[q.s,q.d,.26]);
 R.bilan=(raison,n)=>raison==='sansclient'?['Vous êtes parti sans '+n+' : la course n’a pas eu lieu, rien n’est encaissé.']:[];
 window.RENCONTRE=R;
 })();
