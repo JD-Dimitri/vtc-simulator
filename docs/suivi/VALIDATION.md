@@ -33,7 +33,7 @@ Mise à jour : 28/12/2026. Formats : ordinateur 1366 × 768 et téléphone 390 �
 - Essai à la main du parcours complet par le propriétaire.
 - Comparaison de la physique avec un logiciel ou des mesures de référence. Ces contrôles prouvent la cohérence du calcul, pas l'exactitude d'une voiture réelle.
 
-La suite complète se lance d'un bloc (`npm run test:navigateur`) ou en trois parties (`PARTIE=1`, `2`, `3`). GitHub lance les six combinaisons en parallèle ; aucun contrôle n'a été retiré.
+La suite complète se lance d'un bloc (`npm run test:navigateur`) ou en quatre parties (`PARTIE=1`, `2`, `3`, `4`). GitHub lance les huit combinaisons en parallèle ; aucun contrôle n'a été retiré.
 
 ## Modèles de marque (28/12/2026)
 
@@ -202,3 +202,4 @@ Défaut trouvé par ces essais : l'agent de police, ou le client qui attend, res
 - Contrôle en ligne de ac83bcf : toutes les parties réussies, 2 448 contrôles.
 - Point de prise en charge : client en retard (attendu, sans réponse, chauffeur qui part), introuvable (guidé, avertisseur), autre personne à la porte (nom vérifié ou non), arrivée après l'approche, bouton « Passer », cas refusés, comptes sans recette ; ordinateur et téléphone, 15 contrôles chacun, aucun échec. Images relues de l'intérieur et de l'extérieur. Défaut corrigé pendant l'essai : la personne restait devant la porte sans l'atteindre.
 - Contrôle en ligne de ba97d62 : 1 échec par écran dans la partie des scènes, et la partie « téléphone 1 » interrompue. Deux défauts du nouveau lot, corrigés : une personne restait en mémoire quand on quittait la course pendant la rencontre ; « Passer » avant le chargement des personnages arrêtait l'application. Contrôle ajouté pour les deux ; les passants contournent aussi ces personnes.
+- Contrôle en ligne de 4df11c4 : aucun échec sur les 1 656 contrôles terminés, mais « ordinateur 3 » a été coupée par la limite de 40 minutes avant son résultat ; ce lot n'est donc pas validé sur elle. Cette partie est maintenant coupée en deux (3 et 4), avec les mêmes contrôles.
